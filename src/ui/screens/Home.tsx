@@ -382,6 +382,19 @@ export function Home() {
         </section>
       ) : null}
 
+      <section className="home__fun" aria-labelledby="home-fun-heading">
+        <h2 id="home-fun-heading">Just for fun</h2>
+        <Link to={{ pathname: '/fun/competition', search }} className="home__row" data-testid="home-fun-competition">
+          <span className="home__row-main">
+            <span className="home__row-title">Competition</span>
+            <span className="home__row-notes">Who can sing do–re–mi best? Pass the phone around.</span>
+          </span>
+          <span className="home__fun-arrow" aria-hidden="true">
+            ›
+          </span>
+        </Link>
+      </section>
+
       <p className="home__link-row">
         <Link to={{ pathname: '/import', search }} className="nav-link" data-testid="import-midi-link">
           Import a MIDI file

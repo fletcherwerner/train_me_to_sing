@@ -84,7 +84,8 @@ export function setLoseMicHook(fn: (() => void) | null): void {
 if (typeof window !== 'undefined') {
   const hash = window.location.hash;
   const q = hash.includes('?') ? hash.slice(hash.indexOf('?')) : '';
-  if (new URLSearchParams(q).has('sim') || new URLSearchParams(window.location.search).has('sim')) {
+  const asksForSim = (s: string) => ['sim', 'simSeq'].some((k) => new URLSearchParams(s).has(k));
+  if (asksForSim(q) || asksForSim(window.location.search)) {
     window.__tmtsTest = {
       suspendAudio: () => getAudioContext().suspend(),
       resumeAudio: () => getAudioContext().resume(),

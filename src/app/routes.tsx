@@ -7,6 +7,7 @@ import { Practice } from '../ui/screens/Practice';
 import { Progress } from '../ui/screens/Progress';
 import { Lesson } from '../ui/screens/Lesson';
 import { ImportMidi } from '../ui/screens/ImportMidi';
+import { Competition } from '../ui/screens/fun/Competition';
 import { PianoDev } from '../ui/screens/dev/PianoDev';
 import { MicCheck } from '../ui/screens/MicCheck';
 import { TunerDev } from '../ui/screens/dev/TunerDev';
@@ -25,6 +26,7 @@ export function AppRoutes() {
       <Route path="/practice" element={<Practice />} />
       <Route path="/progress" element={<Progress />} />
       <Route path="/mic-check" element={<MicCheck />} />
+      <Route path="/fun/competition" element={<Competition />} />
       <Route path="/import" element={<ImportMidi />} />
       <Route path="/dev/piano" element={<PianoDev />} />
       <Route path="/dev/tuner" element={<TunerDev />} />

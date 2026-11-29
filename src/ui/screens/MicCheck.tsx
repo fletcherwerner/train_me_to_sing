@@ -7,6 +7,7 @@ import type { PitchFrame, PitchSource } from '../../audio/pitch/PitchSource';
 import { PianoKeyboard } from '../components/PianoKeyboard';
 import { midiToName } from '../../core/music/notes';
 import { createNoteCatcher, type CaughtNote } from '../../core/session/noteCatcher';
+import { markMicCheckPassed } from '../../storage/micCheck';
 import './MicCheck.css';
 
 const KB_LOW = 36; // C2
@@ -61,7 +62,12 @@ export function MicCheck() {
     const src = createPitchSource();
     sourceRef.current = src;
     let lastShown = -Infinity;
+    let passed = false;
     const unsub = src.subscribe((f) => {
+      if (!passed && statusOf(f).kind === 'good') {
+        passed = true;
+        markMicCheckPassed();
+      }
       const note = catcher.current.push(f);
       if (note) setCaught((c) => [note, ...c].slice(0, MAX_CAUGHT));
       // About 30 updates a second is enough for the bar and the note.

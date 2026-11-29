@@ -1,9 +1,9 @@
 import { createMicPitchSource } from './MicPitchSource';
 import { constantPitch, createSyntheticPitchSource } from './SyntheticPitchSource';
 import type { PitchSource } from './PitchSource';
-import { isSimBehaviour, simBehaviour, simRms } from './simSinger';
+import { isSimBehaviour, parseSimSeq, simBehaviour, simRms, simSeqBehaviour, simSeqRms } from './simSinger';
 
-export { registerSimExercise, clearSimExercise } from './simSinger';
+export { registerSimExercise, clearSimExercise, advanceSimSeq } from './simSinger';
 export { recordFrames } from './frameRecorder';
 
 // Module-level state for range simulation mode.
@@ -28,9 +28,9 @@ function urlParams(): URLSearchParams {
   return new URLSearchParams(hashParams || window.location.search);
 }
 
-/** True when the URL asks for a simulated singer (`?sim=...`) instead of the microphone. */
+/** True when the URL asks for a simulated singer (`?sim=...` or `?simSeq=...`) instead of the microphone. */
 export function isSimulated(): boolean {
-  return urlParams().get('sim') !== null;
+  return urlParams().get('sim') !== null || parseSimSeq(urlParams().get('simSeq')) !== null;
 }
 
 /** Simulated runs keep the centred key (stable tests) unless the URL adds `key=random`. */
@@ -41,6 +41,12 @@ export function wantsRandomKey(): boolean {
 export function createPitchSource(): PitchSource {
   // HashRouter puts query params inside the hash: /#/dev/tuner?sim=const:60
   const sim = urlParams().get('sim');
+
+  const seq = parseSimSeq(urlParams().get('simSeq'));
+  if (seq) {
+    // No read-ahead: each frame carries the pitch at exactly its own time, so a perfect singer scores 100%.
+    return createSyntheticPitchSource(simSeqBehaviour(seq), simSeqRms(seq), { readAhead: false });
+  }
 
   if (sim?.startsWith('const:')) {
     const midi = parseFloat(sim.slice(6));

@@ -1,0 +1,65 @@
+/* The party competition (E18). */
+.competition { text-align: center; }
+.competition-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; margin: 12px 0; }
+
+/* Setup. */
+.competition-setup__count { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0; }
+.competition-setup__label { font-weight: 700; }
+.dev-page .competition-setup__step { font-size: 1.5rem; padding: 0; width: 48px; }
+.competition-setup__number { min-width: 2ch; font-size: 1.5rem; font-weight: 700; }
+.competition-setup__names { list-style: none; margin: 0 auto; padding: 0; max-width: 360px; display: flex; flex-direction: column; gap: 8px; }
+.competition-setup__names label { display: flex; align-items: center; gap: 8px; }
+.competition-setup__index { width: 2ch; text-align: right; color: var(--muted); }
+.dev-page.competition .competition-setup__names input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 1.1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+}
+.competition-setup__tip { color: var(--muted); }
+/* A quiet link beside Start. */
+.competition-setup__mic { border-color: transparent; color: var(--muted); text-decoration: underline; font-size: 0.95rem; }
+
+/* Hand-off and result cards. */
+.competition-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 16px; margin: 16px 0; }
+.competition-card__count { margin: 4px 0; color: var(--muted); overflow-wrap: anywhere; }
+.competition-card__title { font-size: 2rem; margin: 12px 0; overflow-wrap: anywhere; }
+.competition-card__score { font-size: 2.6rem; margin: 8px 0 0; overflow-wrap: anywhere; }
+.competition-card__hits { font-size: 1.3rem; font-weight: 700; margin: 4px 0; }
+.competition-card__line { font-size: 1.3rem; font-weight: 600; }
+.dev-page .competition-ready { font-size: 1.4rem; min-height: 72px; width: 100%; max-width: 360px; }
+.competition-status { font-size: 1.4rem; }
+/* One octave is a narrow keyboard: let it grow taller so it is readable at arm's length. */
+.dev-page.lesson-page.competition .piano { max-height: 180px; }
+.competition .sequence-strip { justify-content: center; }
+
+/* Leaderboard: rank, name, %, notes on one row, with the accuracy bar under them. */
+.leaderboard { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.leaderboard__row {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) 3.4rem 5.2rem;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.leaderboard__rank { display: flex; gap: 4px; align-items: center; font-weight: 700; }
+.leaderboard__name { font-weight: 600; overflow-wrap: anywhere; }
+.leaderboard__percent { font-weight: 700; font-size: 1.15rem; text-align: right; }
+.leaderboard__hits { color: var(--muted); font-size: 0.9rem; text-align: right; white-space: nowrap; }
+.leaderboard__skipped { grid-column: 3 / -1; color: var(--muted); text-align: right; }
+.leaderboard__track { grid-column: 2 / -1; height: 5px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.leaderboard__bar { display: block; height: 100%; background: var(--theme); }
+.leaderboard__winner { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
+
+.competition-leave { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.55); }
+.competition-leave .settings__dialog { max-width: 420px; text-align: center; }
+.competition-leave .settings__dialog-actions { justify-content: center; }
