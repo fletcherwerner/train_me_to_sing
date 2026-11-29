@@ -564,6 +564,175 @@ The phone flat40 results did capture (`screenshots/results-flat40-phone-full.png
 - `comms/E17/turn-01/screenshots/results-perfect-phone-full.png`
 - `comms/E17/turn-01/screenshots/results-perfect-phone.png`
 
+## E18 — Just for fun: a singing competition
+
+Approved after turn 1, 2026-11-29. Review: `comms/E18/turn-01/ui-review.md`.
+
+### Not verified by the UI reviewer
+
+- **Review script step 1:** walked through with simulated singers (5 competitors, key C). I did not try another key by eye.
+- **Step 2:** hearing do–re–mi and the count-in clicks, singing into a real microphone, and whether the dot responds well to a real voice.
+- **Step 3:** whether a real person singing an octave lower scores well. Only the simulated lower singer was seen. Also whether "‹ Lessons", Stop and the note names are comfortable to use and read while passing a real phone.
+- **Step 4:** whether scores and ranking feel fair for real voices. A leaderboard with 20 scored rows was not captured; my 20-row capture has all singers skipped.
+- **Step 5:** "Play again" was used and started again at singer 1. I did not recheck by eye that the week ring and progress are unchanged, or that the setup is cleared after leaving with scores. The coder reports automated tests for both; I did not run them.
+- **iPhone:** real Safari or the installed app, including the keyboard covering name fields, the key picker, safe areas, the microphone permission prompt, interruptions from a call or app switch, and the swipe-back gesture with the leave question. Phone captures come from a desktop browser at phone size. The lost-microphone and stopped-sound states were triggered by test hooks.
+
+### Screens reviewed
+
+Most states were also captured in dark mode, with the same file names ending in `-dark.png`. I opened only a sample of the dark captures.
+
+| Screen / state | Laptop | iPhone | Screenshot files |
+|----------------|--------|--------|------------------|
+| Home, "Just for fun" card (below the lesson stages) | OK | OK | `screenshots/laptop-02-home-card.png`, `screenshots/phone-02-home-card.png` |
+| Setup, 5 names | OK | OK | `screenshots/laptop-04-setup-five.png`, `screenshots/phone-04-setup-five.png`, `screenshots/phone-04-setup-five-dark.png` |
+| Setup, 20 competitors, + disabled | OK (scrolls) | OK (scrolls) | `screenshots/laptop-25-setup-20.png`, `screenshots/phone-25-setup-20.png` |
+| Setup, microphone denied | OK | OK | `screenshots/laptop-31-mic-denied.png`, `screenshots/phone-31-mic-denied.png` |
+| "Check the mic first" and back | Issue | Issue | `screenshots/phone-32-miccheck-from-setup.png`, `screenshots/phone-33-setup-after-miccheck.png`, `screenshots/laptop-33-setup-after-miccheck.png` |
+| Hand-off, short and 20-character names | OK | OK | `screenshots/phone-05-handoff.png`, `screenshots/phone-27-handoff-wide-name.png`, `screenshots/laptop-27-handoff-wide-name.png` |
+| Listen | OK | OK | `screenshots/laptop-06-listen.png`, `screenshots/phone-06-listen.png` |
+| Count-in | OK | OK | `screenshots/laptop-07-sing-countin.png`, `screenshots/phone-07-sing-countin.png` |
+| Singing: on the note, too high, lower octave | OK | OK | `screenshots/phone-08-sing-perfect.png`, `screenshots/phone-18-sing-sharp.png`, `screenshots/laptop-18-sing-sharp.png`, `screenshots/phone-14-sing-octavedown-longname.png`, `screenshots/phone-18-sing-sharp-dark.png` |
+| Singing, short phone viewport (393×659) | — | OK | `screenshots/phone-29-sing-short-viewport.png` |
+| Result card: 100%, 67%, 0%, long names | OK | OK | `screenshots/phone-09-result-100.png`, `screenshots/phone-12-result-flat.png`, `screenshots/phone-19-result-sharp.png`, `screenshots/phone-15-result-longname.png`, `screenshots/phone-30-result-short-viewport.png`, `screenshots/laptop-12-result-flat-dark.png` |
+| Silent take, one retry, then 0% | OK | OK | `screenshots/phone-16-silent-retry.png`, `screenshots/phone-17-result-0.png` |
+| Leave question | OK | OK | `screenshots/laptop-13-leave-dialog.png`, `screenshots/phone-13-leave-dialog.png`, `screenshots/phone-13-leave-dialog-dark.png` |
+| Microphone lost, sound stopped | OK | OK | `screenshots/phone-22-mic-lost.png`, `screenshots/phone-23-sound-stopped.png`, `screenshots/phone-23-sound-stopped-dark.png` |
+| Leaderboard: shared gold, ties, winner line | OK | OK | `screenshots/laptop-20-leaderboard.png`, `screenshots/phone-21-leaderboard-full.png`, `screenshots/phone-21-leaderboard-full-dark.png` |
+| Leaderboard: all skipped, 20 skipped rows | OK | OK | `screenshots/laptop-24-leaderboard-allskipped.png`, `screenshots/laptop-28-leaderboard-20.png`, `screenshots/phone-28-leaderboard-20.png` |
+
+I also sampled one full simulated turn at both sizes (`ui-scripts/extra.mjs`):
+
+- **Listen:** the target note, the lit key and the current chip stepped through C4, D4 and E4, with no dot or sung key.
+- **Count-in:** it showed 4, 3, 2, 1.
+- **Singing:** the dot and the sung key followed each note.
+
+### Screenshots
+
+- `comms/E18/turn-01/screenshots/laptop-01-home-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-01-home.png`
+- `comms/E18/turn-01/screenshots/laptop-02-home-card-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-02-home-card.png`
+- `comms/E18/turn-01/screenshots/laptop-03-setup-default-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-03-setup-default.png`
+- `comms/E18/turn-01/screenshots/laptop-04-setup-five-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-04-setup-five.png`
+- `comms/E18/turn-01/screenshots/laptop-05-handoff-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-05-handoff.png`
+- `comms/E18/turn-01/screenshots/laptop-06-listen-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-06-listen.png`
+- `comms/E18/turn-01/screenshots/laptop-07-sing-countin-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-07-sing-countin.png`
+- `comms/E18/turn-01/screenshots/laptop-08-sing-perfect-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-08-sing-perfect.png`
+- `comms/E18/turn-01/screenshots/laptop-09-result-100-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-09-result-100.png`
+- `comms/E18/turn-01/screenshots/laptop-10-handoff-2-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-10-handoff-2.png`
+- `comms/E18/turn-01/screenshots/laptop-11-sing-flat-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-11-sing-flat.png`
+- `comms/E18/turn-01/screenshots/laptop-12-result-flat-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-12-result-flat.png`
+- `comms/E18/turn-01/screenshots/laptop-13-leave-dialog-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-13-leave-dialog.png`
+- `comms/E18/turn-01/screenshots/laptop-14-sing-octavedown-longname-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-14-sing-octavedown-longname.png`
+- `comms/E18/turn-01/screenshots/laptop-15-result-longname-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-15-result-longname.png`
+- `comms/E18/turn-01/screenshots/laptop-16-silent-retry-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-16-silent-retry.png`
+- `comms/E18/turn-01/screenshots/laptop-17-result-0-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-17-result-0.png`
+- `comms/E18/turn-01/screenshots/laptop-18-sing-sharp-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-18-sing-sharp.png`
+- `comms/E18/turn-01/screenshots/laptop-19-result-sharp-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-19-result-sharp.png`
+- `comms/E18/turn-01/screenshots/laptop-20-leaderboard-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-20-leaderboard.png`
+- `comms/E18/turn-01/screenshots/laptop-21-leaderboard-full-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-21-leaderboard-full.png`
+- `comms/E18/turn-01/screenshots/laptop-22-mic-lost-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-22-mic-lost.png`
+- `comms/E18/turn-01/screenshots/laptop-23-sound-stopped-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-23-sound-stopped.png`
+- `comms/E18/turn-01/screenshots/laptop-24-leaderboard-allskipped-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-24-leaderboard-allskipped.png`
+- `comms/E18/turn-01/screenshots/laptop-25-setup-20-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-25-setup-20.png`
+- `comms/E18/turn-01/screenshots/laptop-26-sing-wide-name-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-26-sing-wide-name.png`
+- `comms/E18/turn-01/screenshots/laptop-27-handoff-wide-name-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-27-handoff-wide-name.png`
+- `comms/E18/turn-01/screenshots/laptop-28-leaderboard-20-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-28-leaderboard-20.png`
+- `comms/E18/turn-01/screenshots/laptop-31-mic-denied-dark.png`
+- `comms/E18/turn-01/screenshots/laptop-31-mic-denied.png`
+- `comms/E18/turn-01/screenshots/laptop-32-miccheck-from-setup.png`
+- `comms/E18/turn-01/screenshots/laptop-33-setup-after-miccheck.png`
+- `comms/E18/turn-01/screenshots/phone-01-home-dark.png`
+- `comms/E18/turn-01/screenshots/phone-01-home.png`
+- `comms/E18/turn-01/screenshots/phone-02-home-card-dark.png`
+- `comms/E18/turn-01/screenshots/phone-02-home-card.png`
+- `comms/E18/turn-01/screenshots/phone-03-setup-default-dark.png`
+- `comms/E18/turn-01/screenshots/phone-03-setup-default.png`
+- `comms/E18/turn-01/screenshots/phone-04-setup-five-dark.png`
+- `comms/E18/turn-01/screenshots/phone-04-setup-five.png`
+- `comms/E18/turn-01/screenshots/phone-05-handoff-dark.png`
+- `comms/E18/turn-01/screenshots/phone-05-handoff.png`
+- `comms/E18/turn-01/screenshots/phone-06-listen-dark.png`
+- `comms/E18/turn-01/screenshots/phone-06-listen.png`
+- `comms/E18/turn-01/screenshots/phone-07-sing-countin-dark.png`
+- `comms/E18/turn-01/screenshots/phone-07-sing-countin.png`
+- `comms/E18/turn-01/screenshots/phone-08-sing-perfect-dark.png`
+- `comms/E18/turn-01/screenshots/phone-08-sing-perfect.png`
+- `comms/E18/turn-01/screenshots/phone-09-result-100-dark.png`
+- `comms/E18/turn-01/screenshots/phone-09-result-100.png`
+- `comms/E18/turn-01/screenshots/phone-10-handoff-2-dark.png`
+- `comms/E18/turn-01/screenshots/phone-10-handoff-2.png`
+- `comms/E18/turn-01/screenshots/phone-11-sing-flat-dark.png`
+- `comms/E18/turn-01/screenshots/phone-11-sing-flat.png`
+- `comms/E18/turn-01/screenshots/phone-12-result-flat-dark.png`
+- `comms/E18/turn-01/screenshots/phone-12-result-flat.png`
+- `comms/E18/turn-01/screenshots/phone-13-leave-dialog-dark.png`
+- `comms/E18/turn-01/screenshots/phone-13-leave-dialog.png`
+- `comms/E18/turn-01/screenshots/phone-14-sing-octavedown-longname-dark.png`
+- `comms/E18/turn-01/screenshots/phone-14-sing-octavedown-longname.png`
+- `comms/E18/turn-01/screenshots/phone-15-result-longname-dark.png`
+- `comms/E18/turn-01/screenshots/phone-15-result-longname.png`
+- `comms/E18/turn-01/screenshots/phone-16-silent-retry-dark.png`
+- `comms/E18/turn-01/screenshots/phone-16-silent-retry.png`
+- `comms/E18/turn-01/screenshots/phone-17-result-0-dark.png`
+- `comms/E18/turn-01/screenshots/phone-17-result-0.png`
+- `comms/E18/turn-01/screenshots/phone-18-sing-sharp-dark.png`
+- `comms/E18/turn-01/screenshots/phone-18-sing-sharp.png`
+- `comms/E18/turn-01/screenshots/phone-19-result-sharp-dark.png`
+- `comms/E18/turn-01/screenshots/phone-19-result-sharp.png`
+- `comms/E18/turn-01/screenshots/phone-20-leaderboard-dark.png`
+- `comms/E18/turn-01/screenshots/phone-20-leaderboard.png`
+- `comms/E18/turn-01/screenshots/phone-21-leaderboard-full-dark.png`
+- `comms/E18/turn-01/screenshots/phone-21-leaderboard-full.png`
+- `comms/E18/turn-01/screenshots/phone-22-mic-lost-dark.png`
+- `comms/E18/turn-01/screenshots/phone-22-mic-lost.png`
+- `comms/E18/turn-01/screenshots/phone-23-sound-stopped-dark.png`
+- `comms/E18/turn-01/screenshots/phone-23-sound-stopped.png`
+- `comms/E18/turn-01/screenshots/phone-24-leaderboard-allskipped-dark.png`
+- `comms/E18/turn-01/screenshots/phone-24-leaderboard-allskipped.png`
+- `comms/E18/turn-01/screenshots/phone-25-setup-20-dark.png`
+- `comms/E18/turn-01/screenshots/phone-25-setup-20.png`
+- `comms/E18/turn-01/screenshots/phone-26-sing-wide-name-dark.png`
+- `comms/E18/turn-01/screenshots/phone-26-sing-wide-name.png`
+- `comms/E18/turn-01/screenshots/phone-27-handoff-wide-name-dark.png`
+- `comms/E18/turn-01/screenshots/phone-27-handoff-wide-name.png`
+- `comms/E18/turn-01/screenshots/phone-28-leaderboard-20-dark.png`
+- `comms/E18/turn-01/screenshots/phone-28-leaderboard-20.png`
+- `comms/E18/turn-01/screenshots/phone-29-sing-short-viewport-dark.png`
+- `comms/E18/turn-01/screenshots/phone-29-sing-short-viewport.png`
+- `comms/E18/turn-01/screenshots/phone-30-result-short-viewport-dark.png`
+- `comms/E18/turn-01/screenshots/phone-30-result-short-viewport.png`
+- `comms/E18/turn-01/screenshots/phone-31-mic-denied-dark.png`
+- `comms/E18/turn-01/screenshots/phone-31-mic-denied.png`
+- `comms/E18/turn-01/screenshots/phone-32-miccheck-from-setup.png`
+- `comms/E18/turn-01/screenshots/phone-33-setup-after-miccheck.png`
+
 ## S01 — Spike: local profiles
 
 Approved after turn 1, 2026-11-16. Review: `comms/S01/turn-01/ui-review.md`.
