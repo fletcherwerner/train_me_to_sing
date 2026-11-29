@@ -88,6 +88,36 @@ export function simPitchAt(ex: ResolvedExercise, behaviour: SimBehaviour, rel: n
 
 const STEP_AT_SEC = 0.9;
 
+/**
+ * `?simSeq=perfect,flat40,silent` (tests only, E18 G): each scored take gets the next behaviour in the list,
+ * starting again at the first when the list runs out. null when absent or when any entry is unknown.
+ */
+export function parseSimSeq(raw: string | null): SimBehaviour[] | null {
+  if (raw === null) return null;
+  const list = raw.split(',');
+  return list.every(isSimBehaviour) ? (list as SimBehaviour[]) : null;
+}
+
+/** How many takes have been scored since the page loaded. */
+let scoredTakes = 0;
+
+/** Called when a take is scored. A take that is stopped or cancelled does not use up its singer. */
+export function advanceSimSeq(): void {
+  scoredTakes++;
+}
+
+export function resetSimSeq(): void {
+  scoredTakes = 0;
+}
+
+export function simSeqBehaviour(list: SimBehaviour[]): SynthBehaviour {
+  return (tSec) => simBehaviour(list[scoredTakes % list.length])(tSec);
+}
+
+export function simSeqRms(list: SimBehaviour[]): SynthRms {
+  return (tSec) => simRms(list[scoredTakes % list.length])(tSec);
+}
+
 export function simBehaviour(behaviour: SimBehaviour): SynthBehaviour {
   return (tSec) => {
     if (!active) return null;

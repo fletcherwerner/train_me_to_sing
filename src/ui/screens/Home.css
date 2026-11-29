@@ -49,3 +49,7 @@ a.home__row:focus-visible { outline: 3px solid var(--theme); outline-offset: 2px
 .home__links .nav-link { min-height: 48px; font-size: 0.95rem; padding: 0 14px; color: var(--muted); }
 .home__setup-alt { margin-top: 12px !important; }
 .home__unit { margin: 14px 0 2px; font-size: 1.05rem; }
+/* "Just for fun" sits below the lessons. The row stays on one line at every width. */
+.home__fun h2 { margin: 24px 0 8px; font-size: 1.2rem; }
+.home__fun .home__row { flex-direction: row; align-items: center; }
+.home__fun-arrow { font-size: 1.4rem; color: var(--muted); }

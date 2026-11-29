@@ -1,11 +1,20 @@
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { BackLink } from './BackLink';
 
 /** "‹ Lessons" at the left, title centred, on one row. The link keeps the query string (?sim=...). */
-export function LessonHeader({ title, right }: { title: string; right?: ReactNode }) {
+export function LessonHeader({
+  title,
+  right,
+  onBack,
+}: {
+  title: string;
+  right?: ReactNode;
+  /** Runs when the back link is tapped; may stop it with preventDefault (the competition's confirm). */
+  onBack?: (e: MouseEvent) => void;
+}) {
   return (
     <header className="page-header lesson-header">
-      <BackLink />
+      <BackLink onClick={onBack} />
       {right ? (
         <div className="lesson-titleblock">
           <h1 className="lesson-title">{title}</h1>

@@ -1,6 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import type { ResolvedExercise } from '../../core/exercise/types';
-import { simPitchAt } from './simSinger';
+import { advanceSimSeq, parseSimSeq, registerSimExercise, resetSimSeq, simPitchAt, simSeqBehaviour } from './simSinger';
+
+describe('simSeq (the competition test singers)', () => {
+  it('reads a list of known behaviours and rejects anything else', () => {
+    expect(parseSimSeq('perfect,flat40,octaveDown,silent')).toEqual(['perfect', 'flat40', 'octaveDown', 'silent']);
+    expect(parseSimSeq(null)).toBeNull();
+    expect(parseSimSeq('perfect,nope')).toBeNull();
+    expect(parseSimSeq('')).toBeNull();
+  });
+
+  it('gives each scored take the next singer, starting again when the list runs out', () => {
+    resetSimSeq();
+    registerSimExercise(
+      { templateId: 't', tonicMidi: 60, tempoBpm: 60, beatsPerBar: 4, notes: [{ index: 0, midi: 64, startSec: 0, durationSec: 3 }], totalSec: 3 },
+      0,
+      false,
+    );
+    const sing = simSeqBehaviour(['perfect', 'octaveDown', 'silent']);
+    const heard: (number | null)[] = [];
+    for (let i = 0; i < 4; i++) {
+      heard.push(sing(1));
+      expect(sing(1)).toBe(heard[i]); // the same singer until the take is scored
+      advanceSimSeq();
+    }
+    expect(heard).toEqual([64, 52, null, 64]);
+    resetSimSeq();
+  });
+});
 
 const ex: ResolvedExercise = {
   templateId: 't',

@@ -8,6 +8,8 @@ export type SynthRms = (tSec: number) => number;
 export function createSyntheticPitchSource(
   behaviour: SynthBehaviour,
   rmsAt?: SynthRms,
+  /** readAhead false: sample the behaviour at the frame's own time instead of one frame ahead (the default). */
+  { readAhead = true }: { readAhead?: boolean } = {},
 ): PitchSource & { loseForTest(): void } {
   const listeners = new Set<(f: PitchFrame) => void>();
   const lostListeners = new Set<() => void>();
@@ -25,12 +27,13 @@ export function createSyntheticPitchSource(
     }
     const elapsed = t - lastTime;
     lastTime = t;
-    const midi = behaviour(t + elapsed);
+    const at = readAhead ? t + elapsed : t;
+    const midi = behaviour(at);
     const frame: PitchFrame = {
       tSec: t,
       midi,
       clarity: 1,
-      rms: rmsAt ? rmsAt(t + elapsed) : 0.1,
+      rms: rmsAt ? rmsAt(at) : 0.1,
     };
     for (const cb of listeners) cb(frame);
     animFrameId = requestAnimationFrame(tick);
