@@ -1160,3 +1160,48 @@ Approved after turn 1, 2026-11-26. Review: `comms/S11/turn-01/ui-review.md`.
 - `comms/S11/turn-01/screenshots/phone-perfect-05-results.png`
 - `comms/S11/turn-01/screenshots/phone-weDoMiss-00-intro.png`
 - `comms/S11/turn-01/screenshots/phone-weDoMiss-01-wedo-result.png`
+
+## S12 — Spike: a retry keeps the key, and a Practise retry shows the guide
+
+Approved after turn 1, 2026-12-02. Review: `comms/S12/turn-01/ui-review.md`.
+
+### Not verified by the UI reviewer
+
+- Real microphone and speakers: the sound and sung dot with a human voice (the simulated singer was used).
+- Real iPhone behaviour (Playwright at 393×852 only).
+- Dark mode and the pass-then-new-key step were not screenshotted. The coder's e2e spec covers the new key after a pass.
+
+### Screens reviewed
+
+| Screen / state | Laptop | iPhone | Screenshot files |
+|----------------|--------|--------|------------------|
+| Practise You do, first attempt (no guide) | OK | OK | `screenshots/practise-laptop-1-before.png`, `practise-phone-1-before.png` |
+| Practise fail results ("Try again (same key)") | OK | OK | `practise-*-2-fail-results.png` |
+| Practise retry ready (retry-help line) | OK | Issue (non-blocking) | `practise-*-3-retry-ready.png`, `practise-phone-3b-retry-help-scrolled.png` |
+| Practise retry, singing (guide on) | Issue (non-blocking) | Issue (non-blocking) | `practise-*-4-retry-singing.png` |
+| Practise retry results (guide-helped line) | OK | OK | `practise-*-5-retry-results.png` |
+| Prove fail, retry ready, singing, results | OK | OK | `prove-*-2..5-*.png` |
+
+### Screenshots
+
+- `comms/S12/turn-01/screenshots/practise-laptop-1-before.png`
+- `comms/S12/turn-01/screenshots/practise-laptop-2-fail-results.png`
+- `comms/S12/turn-01/screenshots/practise-laptop-3-retry-ready.png`
+- `comms/S12/turn-01/screenshots/practise-laptop-4-retry-singing.png`
+- `comms/S12/turn-01/screenshots/practise-laptop-5-retry-results.png`
+- `comms/S12/turn-01/screenshots/practise-phone-1-before.png`
+- `comms/S12/turn-01/screenshots/practise-phone-2-fail-results.png`
+- `comms/S12/turn-01/screenshots/practise-phone-3-retry-ready.png`
+- `comms/S12/turn-01/screenshots/practise-phone-3b-retry-help-scrolled.png`
+- `comms/S12/turn-01/screenshots/practise-phone-4-retry-singing.png`
+- `comms/S12/turn-01/screenshots/practise-phone-5-retry-results.png`
+- `comms/S12/turn-01/screenshots/prove-laptop-1-before.png`
+- `comms/S12/turn-01/screenshots/prove-laptop-2-fail-results.png`
+- `comms/S12/turn-01/screenshots/prove-laptop-3-retry-ready.png`
+- `comms/S12/turn-01/screenshots/prove-laptop-4-retry-singing.png`
+- `comms/S12/turn-01/screenshots/prove-laptop-5-retry-results.png`
+- `comms/S12/turn-01/screenshots/prove-phone-1-before.png`
+- `comms/S12/turn-01/screenshots/prove-phone-2-fail-results.png`
+- `comms/S12/turn-01/screenshots/prove-phone-3-retry-ready.png`
+- `comms/S12/turn-01/screenshots/prove-phone-4-retry-singing.png`
+- `comms/S12/turn-01/screenshots/prove-phone-5-retry-results.png`
