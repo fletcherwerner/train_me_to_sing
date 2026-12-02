@@ -17,6 +17,7 @@ import {
   clearSimExercise,
   isSimulated,
   wantsRandomKey,
+  advanceSimSeq,
 } from '../../audio/pitch';
 import type { PitchSource } from '../../audio/pitch/PitchSource';
 import { decodeTake, startTakeRecording, synthTake, type TakeRecording } from '../../audio/takeRecorder';
@@ -27,6 +28,7 @@ import type { ResolvedExercise } from '../../core/exercise/types';
 import { phraseFor, slicePhrase } from '../../core/exercise/phrases';
 import { qualifiesForEcho } from '../../core/scoring/bestTake';
 import { createSession, LEVELS, reduce, type Level } from '../../core/session/sessionMachine';
+import { nextRetryHelp, rollsNewKey } from '../../core/session/retryKey';
 import { scoopCountsAsMiss, usesMastery } from '../../content/mastery';
 import { proofTonics } from '../../core/progress/mastery';
 import { LEARN_PASSES_TO_UNLOCK, learnPassesOf } from '../../storage/level';
@@ -240,6 +242,10 @@ export function LessonRun({
   const rescueRef = useRef(rescue);
   rescueRef.current = rescue;
   const [guideHelped, setGuideHelped] = useState(0);
+  /** The attempt after a failed Practise You do shows the full guide. In memory only. */
+  const [retryHelp, setRetryHelp] = useState(false);
+  /** The last scored You do was a retry with the guide on for every note. */
+  const [guideOnForTry, setGuideOnForTry] = useState(false);
 
   useWakeLock(running);
 
@@ -380,6 +386,7 @@ export function LessonRun({
     const echoBuffer = isEcho && echo ? echo.buffer : undefined;
     const priorWeDo = session.weDoResult;
     const runLevel = level;
+    const runRetry = retryHelp && step === 'youDo' && level === 'practise';
     setNotice(null);
     setSoundFailed(false);
     setEchoing(isEcho);
@@ -437,7 +444,7 @@ export function LessonRun({
     }
     await h.done;
     rec?.stop();
-    const helpedNotes = thisStep === 'youDo' && runLevel === 'practise' ? rescueRef.current.helped() : 0;
+    const helpedNotes = thisStep === 'youDo' && runLevel === 'practise' && !runRetry ? rescueRef.current.helped() : 0;
     if (myRun !== runRef.current) return;
     handleRef.current = null;
     setHandle(null);
@@ -485,10 +492,13 @@ export function LessonRun({
         range,
         result,
         notes: melodyNoteRecords(result),
-        guideHelped: helpedNotes > 0 ? helpedNotes : undefined,
+        guideHelped: runRetry ? result.notes.length : helpedNotes > 0 ? helpedNotes : undefined,
       });
       setRunRecord(logged);
-      setGuideHelped(helpedNotes);
+      setGuideHelped(runRetry ? result.notes.length : helpedNotes);
+      setGuideOnForTry(runRetry);
+      advanceSimSeq(); // tests only: the next scored take gets the next ?simSeq= singer
+      setRetryHelp(nextRetryHelp(retryHelp, { level: runLevel, passed: result.passed }));
       recordAttempt(
         lesson.id,
         result,
@@ -498,8 +508,10 @@ export function LessonRun({
       );
       flushPracticeTime();
       onAttemptComplete?.(result);
-      // The next Practise or Prove attempt gets a new key.
-      if ((lesson.levels && runLevel !== 'learn') || (mastery && !lesson.levels)) rollTonic(runEx.tonicMidi, runLevel);
+      // The next attempt gets a new key only after a pass. A miss retries in the same key.
+      if (rollsNewKey({ levels: !!lesson.levels, level: runLevel, mastery, passed: result.passed })) {
+        rollTonic(runEx.tonicMidi, runLevel);
+      }
     }
   };
 
@@ -564,11 +576,13 @@ export function LessonRun({
 
   const advance = () => {
     dispatch({ type: 'ADVANCE' });
+    setRetryHelp(false);
     setEchoResult(null);
     rollTonic(fullEx.tonicMidi, LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(level) + 1)]);
   };
   const stepDown = () => {
     dispatch({ type: 'STEP_DOWN' });
+    setRetryHelp(false);
     setEchoResult(null);
     rollTonic(fullEx.tonicMidi, LEVELS[Math.max(0, LEVELS.indexOf(level) - 1)]);
   };
@@ -577,7 +591,8 @@ export function LessonRun({
     dispatch({ type: 'BACK_TO', step: 'weDo' });
   };
   // Help shown while singing: only You do at Practise and Prove is reduced; I do and We do are always the full help.
-  const helpLevel: Level = session.levels && step === 'youDo' ? level : 'learn';
+  const retryGuide = retryHelp && step === 'youDo' && level === 'practise';
+  const helpLevel: Level = session.levels && step === 'youDo' && !retryGuide ? level : 'learn';
   const startNote = fullEx.notes[0]?.midi ?? null;
 
   const disp = displayRange(range);
@@ -679,7 +694,9 @@ export function LessonRun({
         </p>
         {session.levels && level === 'practise' && guideHelped > 0 ? (
           <p className="lesson-guide-helped" data-testid="guide-helped">
-            The guide helped on {guideHelped} of {r.notes.length} notes.
+            {guideOnForTry
+              ? 'The guide helped on every note this time.'
+              : `The guide helped on ${guideHelped} of ${r.notes.length} notes.`}
           </p>
         ) : null}
         {r.accuracy !== undefined ? <AccuracyResultLine accuracy={r.accuracy} prevBest={prevBest} /> : null}
@@ -702,7 +719,9 @@ export function LessonRun({
             className={tryPrimary && !embedded ? 'btn btn--primary' : 'btn'}
             onClick={() => dispatch({ type: 'BACK_TO', step: 'youDo' })}
           >
-            Try again
+            {!r.passed && rollsNewKey({ levels: !!lesson.levels, level, mastery, passed: true })
+              ? 'Try again (same key)'
+              : 'Try again'}
           </button>
           <button className="btn" onClick={() => dispatch({ type: 'BACK_TO', step: 'iDo' })}>
             Hear it again
@@ -931,6 +950,11 @@ export function LessonRun({
           <GraphLegend />
           <ResultsGraph exercise={ex} range={range} frames={weDoFrames} />
         </>
+      ) : null}
+      {retryGuide ? (
+        <p className="lesson-retry-help" data-testid="retry-help">
+          The guide is on for this try.
+        </p>
       ) : null}
       <p className="lesson-controls">
         {running ? (
