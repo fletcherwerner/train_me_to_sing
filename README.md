@@ -252,6 +252,7 @@ Every epic ends with something you can open and review. "Depends on" means those
 | S10 | [Spike: a note guide that shows whether you're above or below the note](planning/epics/S10-note-guide.md) | A simple guide while singing: the target note as a line, your voice as a dot above (too high) or below (too low), with "go up / come down" text; full at Learn and in single-note lessons, a rescue at Practise, none at Prove; replaces the cents meter | E17 |
 | S11 | [Spike: hear the whole pattern, earn the solo, and a faster guide](planning/epics/S11-solo-readiness.md) | Stage 1 You do plays the whole pattern before you sing it back, with "Hear it again"; You do is highlighted only after a clean sing-along; Practise needs two Learn passes and starts with a sing-along; the guide reacts within about 0.1 s | S10 |
 | E18 | [Just for fun: a singing competition](planning/epics/E18-fun-competition.md) | Pass the phone: 1–20 named singers each sing do–re–mi once in the same key (any octave), get a score, and a leaderboard ranks everyone by accuracy %; nothing is saved | S11 |
+| S12 | [Spike: a retry keeps the key, and a Practise retry shows the guide](planning/epics/S12-retry-same-key.md) | A failed You do is retried in the same key (a new key only after a pass); a Practise retry shows the full note guide from the start; Prove retries keep the key with no guide | E18 |
 
 ### How each epic file is laid out
 
