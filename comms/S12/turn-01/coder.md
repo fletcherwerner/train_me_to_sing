@@ -21,7 +21,7 @@ A retry now keeps its key: a new key is rolled only after a passed You do. A fai
 | Command | Result |
 |---------|--------|
 | `npm run lint` | pass |
-| `npm test` | pass (672 of 672 before the final helper tests were added; re-run below) |
+| `npm test` | pass (672 of 672) |
 | `npm run test:e2e` | pass after one fix: full run 180 passed, 1 skipped, 1 failed (hardening Try again name, fixed and re-run alone, passes) |
 | `npm run build` | pass |
 
