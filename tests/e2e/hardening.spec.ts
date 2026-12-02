@@ -259,8 +259,10 @@ test('results: verdict, score, pass mark and Try again in view at 393x852; one H
     await expect(page.getByTestId(t)).toBeInViewport();
   }
   await expect(page.getByText(/pass mark/)).toBeInViewport();
-  await expect(btn(page, 'Try again')).toBeInViewport();
-  await expect(btn(page, 'Try again')).toHaveClass(/btn--primary/);
+  // S12: a miss keeps the key, so the button says so.
+  const tryAgain = btn(page, /^Try again( \(same key\))?$/);
+  await expect(tryAgain).toBeInViewport();
+  await expect(tryAgain).toHaveClass(/btn--primary/);
   await expect(page.locator('.lesson-header').getByRole('link', { name: 'Back to lessons' })).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'Missed notes' })).toBeVisible();
   // Chips are not clipped on results either.
