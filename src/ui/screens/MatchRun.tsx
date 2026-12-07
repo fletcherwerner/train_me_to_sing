@@ -41,6 +41,7 @@ import { NoteGuide } from '../components/NoteGuide';
 import { PianoKeyboard } from '../components/PianoKeyboard';
 import { GraphLegend, PitchGraph } from '../components/PitchGraph';
 import { LessonHeader } from '../components/LessonHeader';
+import { ActionBar, Button, Card, Icon } from '../components/kit';
 import { BackToLessonsLink, NextLessonLink, useNextLesson } from '../components/ResultsNav';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { flushPracticeTime, usePracticeTime } from '../hooks/usePracticeTime';
@@ -416,33 +417,41 @@ export function MatchRun({
     setPhase('results');
   };
 
-  const header = (
-    <LessonHeader title={lesson.title} right={<BestAccuracyLine lessonId={lesson.id} />} />
-  );
+  // Inside Today's practice the practice screen owns the header.
+  const header = embedded ? null : <LessonHeader title={lesson.title} />;
   const disp = displayRange(range);
   const target = echoRunning && take ? take.midi : (targets[idx] ?? null);
   const graphEx = useMemo(() => (target === null ? null : targetExercise(target, singSec)), [target, singSec]);
 
   if (phase === 'intro') {
     return (
-      <main className="dev-page lesson-page" data-testid="match-intro">
-        <LessonHeader title={lesson.title} />
-        <p data-testid="lesson-goal">{lesson.goal}</p>
-        <BestAccuracyLine lessonId={lesson.id} />
-        <p data-testid="lesson-tolerance">{describeTolerance(tol)}</p>
-        <p data-testid="match-how">
-          {specs.length} notes. Listen to each one, then sing it and hold it for {holdSec} second{holdSec === 1 ? '' : 's'}.
-          Each note runs for {singSec} seconds. Keep holding it until the bar runs out.{' '}
-          {landWithinSec === null
-            ? 'Sliding up to the note is fine for now.'
-            : `Start right on the note: you have ${landWithinSec} seconds from your first sound.`}
-        </p>
-        <p>Put on headphones so the piano does not get picked up by the microphone.</p>
-        <p>
-          <button className="btn btn--primary" onClick={() => void begin()} disabled={starting} data-testid="run-button">
+      <main className="screen lesson-page has-action-bar" data-testid="match-intro">
+        {header}
+        <Card className="lesson-intro">
+          <p className="lesson-intro__goal" data-testid="lesson-goal">
+            {lesson.goal}
+          </p>
+          <p className="muted" data-testid="lesson-tolerance">
+            {describeTolerance(tol)}
+          </p>
+          <BestAccuracyLine lessonId={lesson.id} />
+          <p data-testid="match-how">
+            {specs.length} notes. Listen to each one, then sing it and hold it for {holdSec} second{holdSec === 1 ? '' : 's'}.
+            Each note runs for {singSec} seconds. Keep holding it until the bar runs out.{' '}
+            {landWithinSec === null
+              ? 'Sliding up to the note is fine for now.'
+              : `Start right on the note: you have ${landWithinSec} seconds from your first sound.`}
+          </p>
+          <p className="lesson-intro__tip">
+            <Icon name="info" size={18} />
+            <span>Put on headphones so the piano does not get picked up by the microphone.</span>
+          </p>
+        </Card>
+        <ActionBar>
+          <Button variant="primary" size="lg" icon="play" onClick={() => void begin()} disabled={starting} data-testid="run-button">
             {error === SOUND_PAUSED_MSG ? 'Try again' : 'Start'}
-          </button>
-        </p>
+          </Button>
+        </ActionBar>
         {notice ? (
           <p className="tuner-error" role="alert">
             {notice}
@@ -462,17 +471,24 @@ export function MatchRun({
     const matched = outcomes.filter((o) => o.matched).length;
     const firstMiss = outcomes.find((o) => !o.matched);
     return (
-      <main className="dev-page lesson-page" data-testid="results">
+      <main className="screen lesson-page has-action-bar" data-testid="results">
         {header}
-        <h2 className="lesson-verdict" data-testid="results-verdict">
-          {result.passed ? 'Passed' : 'Not yet'}
-        </h2>
-        <p className="lesson-score" data-testid="results-score">
-          {matched} of {outcomes.length} notes matched · pass mark {Math.round(lesson.passScore * 100)}%
-        </p>
-        {result.accuracy !== undefined && accuracies.length > 0 ? (
-          <AccuracyResultLine accuracy={result.accuracy} prevBest={prevBest} />
-        ) : null}
+        <Card className={`verdict ${result.passed ? 'verdict--pass' : 'verdict--notyet'}`} aria-label="Result">
+          <h2 className="lesson-verdict" data-testid="results-verdict">
+            <span className="verdict__icon" aria-hidden="true">
+              <Icon name={result.passed ? 'check' : 'info'} size={28} />
+            </span>
+            {result.passed ? 'Passed' : 'Not yet'}
+          </h2>
+          <p className="lesson-score" data-testid="results-score">
+            {matched} of {outcomes.length} notes matched. You need {Math.ceil(lesson.passScore * outcomes.length - 1e-9)} of{' '}
+            {outcomes.length} to pass.
+          </p>
+          {result.accuracy !== undefined && accuracies.length > 0 ? (
+            <AccuracyResultLine accuracy={result.accuracy} prevBest={prevBest} />
+          ) : null}
+          {result.passed ? <span className="burst" aria-hidden="true" data-testid="celebration" /> : null}
+        </Card>
         <p className="lesson-tip" data-testid="results-tip">
           <strong>Tip:</strong>{' '}
           {firstMiss ? describeMatchMiss(firstMiss.reason) : 'Every note matched. Move on to the next lesson, or try again to match faster.'}
@@ -494,25 +510,25 @@ export function MatchRun({
             {notice}
           </p>
         ) : null}
-        <p className="lesson-actions" data-testid="results-actions">
+        <ActionBar className="lesson-actions" data-testid="results-actions">
           {!embedded && result.passed && nextLesson ? <NextLessonLink lesson={nextLesson} /> : null}
           {!embedded && result.passed && !nextLesson ? <BackToLessonsLink primary /> : null}
-          <button className={!result.passed && !embedded ? 'btn btn--primary' : 'btn'} onClick={() => void runAll()}>
+          <Button variant={!result.passed && !embedded ? 'primary' : 'secondary'} onClick={() => void runAll()}>
             Try again
-          </button>
+          </Button>
           {take ? (
-            <button className="btn" data-testid="echo-button" onClick={() => void echoYourself()}>
+            <Button data-testid="echo-button" onClick={() => void echoYourself()}>
               Echo yourself
-            </button>
+            </Button>
           ) : null}
           {embedded || (result.passed && !nextLesson) ? null : <BackToLessonsLink />}
-        </p>
+        </ActionBar>
       </main>
     );
   }
 
   return (
-    <main className="dev-page lesson-page" data-testid="match-run">
+    <main className="screen lesson-page has-action-bar" data-testid="match-run">
       {header}
       <p className="lesson-instruction" data-testid="match-target">
         {echoRunning ? 'Echo yourself' : `Note ${idx + 1} of ${targets.length}`}
@@ -538,9 +554,8 @@ export function MatchRun({
           aria-valuemin={0}
           aria-valuemax={singSec}
           aria-valuenow={Math.round(remainingSec * 10) / 10}
-          style={{ height: 6, background: '#ddd', borderRadius: 3, margin: '4px 0 8px' }}
         >
-          <div style={{ height: '100%', width: `${(remainingSec / singSec) * 100}%`, background: '#2a7', borderRadius: 3 }} />
+          <div className="match-countdown__fill" style={{ width: `${(remainingSec / singSec) * 100}%` }} />
         </div>
       ) : null}
       {target !== null ? (
@@ -558,6 +573,7 @@ export function MatchRun({
         </>
       ) : null}
       <PianoKeyboard
+        keyHeight={54}
         lowMidi={disp.lowMidi}
         highMidi={disp.highMidi}
         targetMidi={target}
@@ -569,11 +585,11 @@ export function MatchRun({
         Target: {target === null ? '—' : midiToName(target)}
         {singing ? <> · Sung: {sungMidi === null ? '—' : midiToName(sungMidi)}</> : null}
       </p>
-      <p className="lesson-controls">
-        <button className="btn btn--primary" onClick={stop}>
+      <ActionBar className="lesson-controls">
+        <Button variant="primary" size="lg" icon="stop" onClick={stop}>
           Stop
-        </button>
-      </p>
+        </Button>
+      </ActionBar>
     </main>
   );
 }

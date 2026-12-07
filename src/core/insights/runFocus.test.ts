@@ -51,6 +51,19 @@ describe('run focus', () => {
     expect(runFocus(run({ date: D, notes: times(3, -40) }))[0].id).toBe('positive');
     expect(runFocus(run({ date: D, notes: times(4, -40) }))[0].id).toBe('flat');
   });
+  it('names a consistent miss in a short run (E19 R6): both notes low gives a "flat" tip, not "You kept going"', () => {
+    const r = run({ date: D, notes: [note(-70, { r: 'wrong-note' }), note(-70, { r: 'wrong-note' })] });
+    const items = runFocus(r);
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ id: 'flat', name: 'Landing flat' });
+    expect(items[0].evidence).toBe('Both missed notes were low, by about 70 cents.');
+    expect(items[0].tip).toContain('aim a little higher');
+  });
+  it('names sharp when every miss was high, and stays quiet when the misses disagree', () => {
+    expect(runFocus(run({ date: D, notes: [note(60, { r: 'wrong-note' })] }))[0]).toMatchObject({ id: 'sharp' });
+    const mixed = run({ date: D, notes: [note(-60, { r: 'wrong-note' }), note(60, { r: 'wrong-note' })] });
+    expect(runFocus(mixed)[0].id).toBe('positive');
+  });
   it('drift needs the run itself to qualify', () => {
     const drifting = run({ date: D, notes: [...times(2, 0), ...times(2, -10), ...times(2, -30)] });
     expect(runFocus(drifting).map((f) => f.id)).toContain('drift');

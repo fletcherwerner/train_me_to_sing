@@ -128,7 +128,7 @@ for (const size of SIZES) {
 
       // Nothing was stored, and it was not practice.
       expect(await stored(page)).toBe(before);
-      await page.getByRole('link', { name: 'Back to lessons', exact: true }).last().click();
+      await page.getByRole('link', { name: 'Back to today', exact: true }).last().click();
       await page.getByTestId('leave-confirm').click();
       await expect(page.getByTestId('home-week-ring')).toContainText('0 of 4 days this week');
       await page.getByTestId('home-progress').click();
@@ -206,7 +206,7 @@ for (const size of SIZES) {
       await expect(page.getByRole('alert')).toContainText('The sound stopped.');
 
       // Nothing was scored by any of those, so leaving does not ask.
-      await page.getByRole('link', { name: 'Back to lessons' }).click();
+      await page.getByRole('link', { name: 'Back to today' }).click();
       await expect(page.getByTestId('home-week-ring')).toBeVisible();
     });
 
@@ -216,7 +216,7 @@ for (const size of SIZES) {
       await sing(page, 'Ana', 'Singer 1 of 2');
       const question = page.getByRole('alertdialog');
 
-      await page.getByRole('link', { name: 'Back to lessons' }).click();
+      await page.getByRole('link', { name: 'Back to today' }).click();
       await expect(question).toContainText('Leave the competition? Scores will be lost.');
       await page.getByTestId('leave-stay').click();
       await expect(question).toHaveCount(0);

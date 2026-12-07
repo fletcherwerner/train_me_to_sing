@@ -55,12 +55,13 @@ for (const size of SIZES) {
       await throughSession(page);
       // The synthetic singer reads one frame ahead of the recorded clock, so a perfect run is 98-100%, not always 100%.
       const first = (await page.getByTestId('results-accuracy').textContent()) ?? '';
-      const f = /^Accuracy: (9[89]|100)% — ✓ New best!$/.exec(first);
+      const f = /^Accuracy (9[89]|100)%Your best so far: (9[89]|100)% New best!$/.exec(first);
       expect(f, first).not.toBeNull();
       const best = `${f![1]}%`;
-      await expect(page.getByTestId('results-score')).toContainText('3 of 3 notes hit · pass mark 80%');
+      // The score is one plain sentence in notes; the accuracy is its own line (R4).
+      await expect(page.getByTestId('results-score')).toHaveText('3 of 3 notes hit. You need 3 of 3 to pass.');
       await expect(page.getByTestId('note-accuracy-0')).toHaveText(/^✓ hit · (9[89]|100)%$/);
-      await expect(page.getByTestId('best-accuracy')).toHaveText(`Best accuracy: ${best}`);
+      await expect(page.getByTestId('best-accuracy')).toHaveText(`Your best so far: ${best}`);
 
       await page.getByRole('link', { name: 'Back to lessons' }).first().click();
       await expect(page.getByTestId('status-s1b-04')).toContainText(best);
@@ -71,11 +72,11 @@ for (const size of SIZES) {
       // 40 cents flat still counts as hit, but is less accurate.
       await expect(page.getByTestId('results-score')).toContainText('3 of 3 notes hit');
       const text = (await page.getByTestId('results-accuracy').textContent()) ?? '';
-      const m = /^Accuracy: (\d+)% · Best: (\d+%)$/.exec(text);
+      const m = /^Accuracy (\d+)%Your best so far: (\d+%)$/.exec(text);
       expect(m, text).not.toBeNull();
       expect(Number(m![1])).toBeLessThan(80);
       expect(m![2]).toBe(best);
-      await expect(page.getByTestId('best-accuracy')).toHaveText(`Best accuracy: ${best}`);
+      await expect(page.getByTestId('best-accuracy')).toHaveText(`Your best so far: ${best}`);
     });
 
     test('a match lesson shows accuracy and updates the best', async ({ page }) => {
@@ -84,9 +85,9 @@ for (const size of SIZES) {
       await expect(page.getByTestId('best-accuracy')).toHaveText('No best yet');
       await page.getByTestId('run-button').click();
       await expect(page.getByTestId('results-accuracy')).toContainText('New best!', { timeout: 120000 });
-      await expect(page.getByTestId('results-accuracy')).toContainText(/Accuracy: \d+%/);
+      await expect(page.getByTestId('results-accuracy')).toContainText(/Accuracy \d+%/);
       await expect(page.getByTestId('note-accuracy-0')).toContainText('%');
-      await expect(page.getByTestId('best-accuracy')).toContainText(/Best accuracy: \d+%/);
+      await expect(page.getByTestId('best-accuracy')).toContainText(/Your best so far: \d+%/);
       await page.getByRole('link', { name: 'Back to lessons' }).first().click();
       await expect(page.getByTestId('status-s1a-02')).toContainText(/Passed · \d+%/);
     });

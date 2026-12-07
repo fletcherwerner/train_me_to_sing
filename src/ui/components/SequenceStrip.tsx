@@ -9,16 +9,19 @@ export interface SequenceStripProps {
   results?: (boolean | undefined)[];
   /** Accuracy per note (0..1), shown with hit/miss in the results view. */
   accuracies?: (number | undefined)[];
+  /** Why a note was missed, in plain words (results view). Shown on the miss chip. */
+  reasons?: (string | undefined)[];
   onChipPress?: (index: number) => void;
   /** Show every chip (results view); the live run caps the strip at three rows. */
   expanded?: boolean;
+  testId?: string;
 }
 
 const PX_PER_SEC = 40;
 const MIN_W = 28;
 const MIN_W_RESULT = 60; // wide enough for "F#3" and "✗ miss" on a phone
 
-export function SequenceStrip({ notes, currentIndex, results, accuracies, onChipPress, expanded }: SequenceStripProps) {
+export function SequenceStrip({ notes, currentIndex, results, accuracies, reasons, onChipPress, expanded, testId }: SequenceStripProps) {
   const currentRef = useRef<HTMLLIElement | null>(null);
 
   const listRef = useRef<HTMLOListElement | null>(null);
@@ -36,7 +39,12 @@ export function SequenceStrip({ notes, currentIndex, results, accuracies, onChip
   }, [currentIndex]);
 
   return (
-    <ol className={expanded ? 'sequence-strip sequence-strip--expanded' : 'sequence-strip'} aria-label="Exercise notes" ref={listRef}>
+    <ol
+      className={expanded ? 'sequence-strip sequence-strip--expanded' : 'sequence-strip'}
+      aria-label="Exercise notes"
+      ref={listRef}
+      data-testid={testId}
+    >
       {notes.map((n) => {
         const cls = ['sequence-chip'];
         if (results?.[n.index] !== undefined) cls.push('sequence-chip--result');
@@ -58,7 +66,7 @@ export function SequenceStrip({ notes, currentIndex, results, accuracies, onChip
             ) : null}
             {r === false ? (
               <span className="sequence-chip__mark" data-testid={`note-accuracy-${n.index}`}>
-                ✗ miss{accText}
+                ✗ {reasons?.[n.index] ?? `miss${accText}`}
               </span>
             ) : null}
           </>

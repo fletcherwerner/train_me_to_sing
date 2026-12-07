@@ -55,7 +55,7 @@ for (const size of SIZES) {
       await expect(again).toHaveClass(/btn--primary/);
       await again.click();
       expect(await startNote(page)).toBe(key);
-      await expect(page.getByTestId('retry-help')).toHaveText('The guide is on for this try.');
+      await expect(page.getByTestId('retry-help')).toHaveText('Guide on for this try.');
 
       // The retry: the guide is there before any rescue delay, with its dot while singing.
       await start(page).click();

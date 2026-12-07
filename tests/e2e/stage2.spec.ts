@@ -16,7 +16,7 @@ test('sim=perfect: complete s2-03; home shows Stage 2 1 of 8 passed', async ({ p
       }),
     );
   });
-  await page.goto('/#/?sim=perfect');
+  await page.goto('/#/lessons?sim=perfect');
   await expect(page.getByTestId('stage-2-count')).toHaveText('0 of 8 passed');
   await expect(page.getByTestId('stage-2-note')).toBeVisible();
   await page.getByTestId('lesson-s2-03').click();
@@ -74,7 +74,7 @@ test('calibration run shows progress, can be stopped, and reaches Save/Retry', a
     );
   });
   await page.goto('/#/settings/calibrate?sim=calibrate:200');
-  await expect(page.getByRole('link', { name: 'Back to lessons' })).toBeVisible();
+  await expect(page.getByTestId('screen-back')).toBeVisible();
   await page.getByTestId('calibrate-start').click();
   await expect(page.getByTestId('calibrate-beat')).toContainText('Count-in');
   await page.getByTestId('calibrate-stop').click();

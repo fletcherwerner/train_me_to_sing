@@ -16,7 +16,7 @@ import {
   type WeekPoint,
 } from '../../core/insights/summary';
 import { EMPTY_HISTORY } from '../../core/insights/types';
-import { LessonHeader } from '../components/LessonHeader';
+import { EmptyState } from '../components/kit';
 import { WeekRing } from '../components/WeekRing';
 import { INSIGHT_OPTS } from '../insightOptions';
 import { usePracticeTime } from '../hooks/usePracticeTime';
@@ -59,6 +59,10 @@ function Trend({ points }: { points: WeekPoint[] }) {
           const h = (p.minutes / maxMin) * (H - 40);
           return <rect key={p.weekStart} className="progress__trend-bar" x={x(i) - step * 0.35} y={H - 20 - h} width={step * 0.7} height={h} />;
         })}
+        <line className="progress__trend-axis" x1={pad} x2={W - pad} y1={H - 20} y2={H - 20} />
+        <text className="progress__trend-label" x={2} y={12}>
+          min / %
+        </text>
         {path ? <path className="progress__trend-line" d={path} /> : null}
         {accPoints.map((p, i) => (p ? <circle key={i} className="progress__trend-dot" cx={p.x} cy={p.y} r="3" /> : null))}
         {points.map((p, i) => (
@@ -67,7 +71,14 @@ function Trend({ points }: { points: WeekPoint[] }) {
           </text>
         ))}
       </svg>
-      <figcaption className="progress__muted">Line: mean accuracy per week. Bars: practice minutes per week (last 8 weeks).</figcaption>
+      <ul className="progress__legend" aria-label="Legend">
+        <li>
+          <span className="progress__swatch progress__swatch--bar" aria-hidden="true" /> Practice minutes per week (left scale, 0–{Math.round(maxMin)} min)
+        </li>
+        <li>
+          <span className="progress__swatch progress__swatch--line" aria-hidden="true" /> Mean accuracy per week (0–100%)
+        </li>
+      </ul>
       <p className="visually-hidden">{summary}</p>
     </figure>
   );
@@ -96,8 +107,8 @@ export function Progress() {
   const empty = history.runs.length === 0;
 
   return (
-    <main className="dev-page progress" data-testid="progress">
-      <LessonHeader title="Progress" />
+    <div className="progress" data-testid="progress">
+      <h1>Progress</h1>
 
       <section className="progress__card" data-testid="week-goal" aria-label="This week">
         <h2>This week</h2>
@@ -156,9 +167,9 @@ export function Progress() {
       </section>
 
       {empty ? (
-        <p className="progress__card" data-testid="progress-empty">
-          Sing your first lesson to start your week.
-        </p>
+        <section className="progress__card" data-testid="progress-empty" aria-label="Getting started">
+          <EmptyState icon="mic">Sing your first lesson to start your week.</EmptyState>
+        </section>
       ) : (
         <>
           <section className="progress__card" data-testid="today-card" aria-label="Today">
@@ -191,9 +202,12 @@ export function Progress() {
 
           <section className="progress__card" data-testid="patterns" aria-label="Your patterns">
             <h2>Your patterns</h2>
-            <p className="progress__muted" data-testid="patterns-window">
-              {pats.heading}
-            </p>
+            {/* The window line is only shown when it adds something; before there is enough data it would repeat the card title. */}
+            {pats.heading !== 'Your patterns' ? (
+              <p className="progress__muted" data-testid="patterns-window">
+                {pats.heading}
+              </p>
+            ) : null}
             {pats.items.length > 0 ? (
               <ul className="progress__list">
                 {pats.items.map((p) => {
@@ -267,6 +281,6 @@ export function Progress() {
           </ul>
         )}
       </section>
-    </main>
+    </div>
   );
 }

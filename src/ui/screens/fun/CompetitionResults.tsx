@@ -1,7 +1,8 @@
 import { useEffect, type MouseEvent } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { rankPlayers, winnerLine, type Player } from '../../../core/fun/competition';
 import { LessonHeader } from '../../components/LessonHeader';
+import { ActionBar, Button, ButtonLink } from '../../components/kit';
 
 const MEDALS: Record<number, string> = { 1: '🥇', 2: '🥈', 3: '🥉' };
 
@@ -28,8 +29,8 @@ export function CompetitionResults({
   }, []);
 
   return (
-    <main className="dev-page competition">
-      <LessonHeader title="Leaderboard" onBack={onBack} />
+    <main className="screen competition has-action-bar">
+      <LessonHeader title="Leaderboard" onBack={onBack} parent="/" />
       <ol className="leaderboard" data-testid="leaderboard">
         {ranked.map((p) => (
           // Names are unique within a competition (finalNames).
@@ -69,17 +70,15 @@ export function CompetitionResults({
           {winner}
         </p>
       ) : null}
-      <p className="competition-actions">
-        <button type="button" className="btn btn--primary" onClick={onPlayAgain}>
+      <ActionBar>
+        <Button variant="primary" size="lg" onClick={onPlayAgain}>
           Play again
-        </button>
-        <button type="button" className="btn" onClick={onNewCompetition}>
-          New competition
-        </button>
-        <Link to={{ pathname: '/', search }} className="nav-link" onClick={onBack}>
-          Back to lessons
-        </Link>
-      </p>
+        </Button>
+        <Button onClick={onNewCompetition}>New competition</Button>
+        <ButtonLink variant="ghost" to={{ pathname: '/', search }} onClick={onBack}>
+          Back to Today
+        </ButtonLink>
+      </ActionBar>
     </main>
   );
 }

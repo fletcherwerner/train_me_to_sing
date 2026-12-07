@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAppStore } from '../../storage/store';
 import { todayString } from '../../storage/today';
 import { getAllLessons } from '../../content/registry';
@@ -13,6 +13,7 @@ import { LessonRun } from './Lesson';
 import { MatchRun } from './MatchRun';
 import { Warmup } from './Warmup';
 import { usePracticeTime } from '../hooks/usePracticeTime';
+import { Button, ButtonLink, ConfirmDialog, ScreenHeader } from '../components/kit';
 import './Practice.css';
 
 type Outcome = 'done' | 'passed' | 'not yet' | 'skipped';
@@ -60,6 +61,7 @@ function PracticeRun({ range }: { range: { lowMidi: number; highMidi: number } }
   const [finishedPart, setFinishedPart] = useState(false);
   const [lastResult, setLastResult] = useState<AttemptResult | null>(null);
   const [stopped, setStopped] = useState(false);
+  const [confirmStop, setConfirmStop] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   // Practice time for Progress. Runs inside the parts count as running; this screen counts while it is open.
   usePracticeTime(false);
@@ -153,27 +155,49 @@ function PracticeRun({ range }: { range: { lowMidi: number; highMidi: number } }
   const inWrapUp = part.kind === 'wrapup';
   return (
     <div className="practice" data-testid="practice">
-      <div className="practice-bar" data-testid="practice-bar">
-        <span className="practice-bar__where" data-testid="practice-part">
-          {inWrapUp ? 'Wrap-up' : `Part ${idx + 1} of ${parts.length - 1}: ${labelOf(part)}`}
-        </span>
-        <span className="practice-bar__actions">
-          {inWrapUp ? null : finishedPart ? (
-            <button className="btn btn--primary" onClick={() => finish(resultOutcome)} data-testid="practice-next">
-              Next part
-            </button>
-          ) : (
-            <button className="btn" onClick={() => finish('skipped')} data-testid="practice-skip">
-              Skip this part
-            </button>
-          )}
-          {inWrapUp ? null : (
-            <button className="btn" onClick={stopForToday} data-testid="practice-stop">
-              Stop for today
-            </button>
-          )}
-        </span>
+      <div className="screen practice-head">
+        <ScreenHeader
+          title="Today’s practice"
+          parent="/"
+          right={
+            inWrapUp ? null : (
+              <Button variant="ghost" onClick={() => setConfirmStop(true)} data-testid="practice-stop">
+                Stop for today
+              </Button>
+            )
+          }
+        />
+        <div className="practice-bar" data-testid="practice-bar">
+          <span className="practice-bar__where" data-testid="practice-part">
+            {inWrapUp ? 'Wrap-up' : `Part ${idx + 1} of ${parts.length - 1}: ${labelOf(part)}`}
+          </span>
+          <span className="practice-bar__actions">
+            {inWrapUp ? null : finishedPart ? (
+              <Button variant="primary" onClick={() => finish(resultOutcome)} data-testid="practice-next">
+                Next part
+              </Button>
+            ) : (
+              <Button onClick={() => finish('skipped')} data-testid="practice-skip">
+                Skip this part
+              </Button>
+            )}
+          </span>
+        </div>
       </div>
+      {confirmStop ? (
+        <ConfirmDialog
+          title="Stop for today?"
+          text={<p>You can come back any time. What you have done so far is kept.</p>}
+          confirmLabel="Stop for today"
+          cancelLabel="Keep going"
+          confirmTestId="practice-stop-confirm"
+          onCancel={() => setConfirmStop(false)}
+          onConfirm={() => {
+            setConfirmStop(false);
+            stopForToday();
+          }}
+        />
+      ) : null}
       {body}
       {note && !inWrapUp ? (
         <p className="practice-note" role="status" data-testid="practice-good-session">
@@ -191,9 +215,9 @@ function WrapUp({ records, minutes, today, search }: { records: PartRecord[]; mi
   const lessonTitle = (id: string) => getAllLessons().find((l) => l.id === id)?.title ?? id;
   const mins = Math.max(1, Math.round(minutes));
   return (
-    <main className="dev-page practice-wrapup" data-testid="wrapup">
-      <h1>Done for today</h1>
-      <h2>What you practised</h2>
+    <main className="screen practice-wrapup" data-testid="wrapup">
+      <h2 className="practice-wrapup__title">Done for today</h2>
+      <h3>What you practised</h3>
       {records.length === 0 ? (
         <p>Nothing yet. Come back when you are ready.</p>
       ) : (
@@ -205,7 +229,7 @@ function WrapUp({ records, minutes, today, search }: { records: PartRecord[]; mi
           ))}
         </ul>
       )}
-      <h2>Due tomorrow</h2>
+      <h3>Due tomorrow</h3>
       <p data-testid="wrapup-due">
         {dueTomorrow.length === 0
           ? 'No reviews are due tomorrow.'
@@ -216,9 +240,9 @@ function WrapUp({ records, minutes, today, search }: { records: PartRecord[]; mi
       </p>
       <p>Short, regular practice works better than one long session. Rest your voice now.</p>
       <p>
-        <Link to={{ pathname: '/', search }} className="btn btn--primary" data-testid="wrapup-home">
-          Back to Home
-        </Link>
+        <ButtonLink variant="primary" size="lg" to={{ pathname: '/', search }} data-testid="wrapup-home">
+          Back to Today
+        </ButtonLink>
       </p>
     </main>
   );

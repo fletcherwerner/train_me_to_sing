@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openUnitOf } from './nav';
 
 const SIZES = [
   { name: 'laptop', width: 1280, height: 800 },
@@ -80,7 +81,8 @@ test.describe('after a lesson', () => {
       ...stored(45, 64),
       progress: { 's1b-01': { passed: false, bestScore: 1, attempts: 1, lastAttemptAt: '2026-11-01T00:00:00.000Z', level: 'prove', proofs: [], review: null } },
     });
-    await page.goto('/#/?filestore=memory&sim=perfect');
+    await page.goto('/#/lessons?filestore=memory&sim=perfect');
+    await openUnitOf(page, 's1b-01');
     await page.getByTestId('lesson-s1b-01').click();
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     await page.getByRole('button', { name: 'Start', exact: true }).click();

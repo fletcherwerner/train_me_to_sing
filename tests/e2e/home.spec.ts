@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { gotoLessons, openLesson, openUnitOf } from './nav';
 
 const seed = (page: Page, low = 45, high = 64) =>
   page.addInitScript(
@@ -32,12 +33,13 @@ async function doLesson(page: Page) {
   await expect(page.getByTestId('results-verdict')).toBeVisible({ timeout: 30000 });
 }
 
-test('home lists lessons; perfect run shows passed 100% and persists', async ({ page }) => {
+test('Lessons lists lessons; perfect run shows passed 100% and persists', async ({ page }) => {
   await seed(page);
   await page.goto('/#/?sim=perfect');
-  await expect(page.getByTestId('stage-2-count')).toHaveText('0 of 8 passed');
   await expect(page.getByTestId('continue-card')).toContainText('Find one note');
-  await page.getByTestId('lesson-s2-01').click();
+  await gotoLessons(page);
+  await expect(page.getByTestId('stage-2-count')).toHaveText('0 of 8 passed');
+  await openLesson(page, 's2-01');
   await doLesson(page);
   await expect(page.getByTestId('results-verdict')).toHaveText('Passed');
   await page.getByRole('link', { name: 'Back to lessons' }).first().click();
@@ -52,7 +54,7 @@ test('home lists lessons; perfect run shows passed 100% and persists', async ({ 
 test('silent run shows Best 0%', async ({ page }) => {
   await seed(page);
   await page.goto('/#/?sim=silent');
-  await page.getByTestId('lesson-s2-01').click();
+  await openLesson(page, 's2-01');
   await doLesson(page);
   await page.getByRole('link', { name: 'Back to lessons' }).first().click();
   await expect(page.getByTestId('status-s2-01')).toContainText('Best 0%');
@@ -60,7 +62,8 @@ test('silent run shows Best 0%', async ({ page }) => {
 
 test('small range disables lessons that do not fit', async ({ page }) => {
   await seed(page, 50, 53);
-  await page.goto('/#/');
+  await page.goto('/#/lessons');
+  await openUnitOf(page, 's1b-06');
   await expect(page.getByTestId('lesson-s1b-06')).toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByTestId('status-s1b-06')).toContainText("Doesn't fit: needs 7 semitones; your range is 3");
   await expect(page.getByTestId('lesson-s1a-01')).toHaveAttribute('href', /lesson\/s1a-01/);

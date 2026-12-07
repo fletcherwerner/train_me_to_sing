@@ -12,7 +12,7 @@ async function createProfile(page: Page, name: string) {
   await page.getByTestId('profile-name').fill(name);
   await page.getByLabel('Start fresh').check();
   await page.getByTestId('profile-create').click();
-  await expect(page.getByRole('heading', { name: 'Vocal Range Assessment' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Find your range' })).toBeVisible();
 }
 
 async function setRange(page: Page) {
@@ -53,7 +53,10 @@ test('profiles: Ana and Ben keep separate ranges and progress, saved to files', 
   await createProfile(page, 'Ben');
   await setRange(page);
   await expect(page.getByTestId('home-profile')).toContainText('Ben');
+  await page.getByTestId('tab-lessons').click();
   await expect(page.getByTestId('stage-2-count')).toHaveText('0 of 8 passed');
+  await expect(page.getByTestId('status-s2-01')).toContainText('Not started');
+  await page.getByTestId('tab-today').click();
 
   // 4. Load Ana: range and passed lesson are back.
   await page.getByTestId('home-profile').click();
@@ -61,6 +64,7 @@ test('profiles: Ana and Ben keep separate ranges and progress, saved to files', 
   await expect(page.getByTestId('home-profile')).toContainText('Ana');
   await expect(page.getByTestId('home-range')).toContainText('A2 – E4');
   // One pass is "Passed once": mastery needs a second day in a new key (E15).
+  await page.getByTestId('tab-lessons').click();
   await expect(page.getByTestId('stage-2-count')).toHaveText('0 of 8 passed');
   await expect(page.getByTestId('status-s2-01')).toContainText('Passed once');
 

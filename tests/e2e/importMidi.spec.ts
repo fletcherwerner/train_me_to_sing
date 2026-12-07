@@ -14,7 +14,7 @@ test('sim=perfect: import the fixture, pass it, delete it with its progress', as
   await page.addInitScript((d) => {
     if (!localStorage.getItem('tmts.v1')) localStorage.setItem('tmts.v1', JSON.stringify(d));
   }, seed);
-  await page.goto('/#/?sim=perfect');
+  await page.goto('/#/lessons?sim=perfect');
   await expect(page.getByTestId('my-songs')).toHaveCount(0);
   await page.getByTestId('import-midi-link').click();
 
@@ -29,7 +29,7 @@ test('sim=perfect: import the fixture, pass it, delete it with its progress', as
   await page.getByTestId('add-lesson').click();
 
   await expect(page.getByTestId('my-songs')).toContainText('Test scale');
-  const row = page.getByTestId('my-songs').locator('a.home__row');
+  const row = page.getByTestId('my-songs').getByRole('link').first();
   await row.click();
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await page.getByRole('button', { name: 'Play', exact: true }).click();

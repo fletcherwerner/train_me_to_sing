@@ -1,5 +1,4 @@
-.week-ring__track { stroke: var(--track); }
-.week-ring__fill { stroke: var(--theme); transition: stroke-dasharray 0.3s; }
-.week-ring--met .week-ring__fill { stroke: var(--success); }
-.week-ring__text { fill: var(--text); }
-.week-ring--met .week-ring__text { fill: var(--success); }
+/* The week ring is a ProgressRing; this only sets the count's look. */
+.week-ring { color: var(--text); }
+.week-ring__count { font-size: var(--text-md); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.week-ring--met { color: var(--hit); }

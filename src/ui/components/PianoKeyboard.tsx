@@ -11,6 +11,8 @@ export interface PianoKeyboardProps {
   onKeyPress?: (midi: number) => void;
   /** With a target: the sung key is "match" only within this many cents of the target. */
   matchCents?: number;
+  /** Key height in viewBox units (a white key is 24 wide). Default 120; lessons use shorter keys. */
+  keyHeight?: number;
 }
 
 /** Smallest text sizes, in rendered (screen) pixels. */
@@ -18,12 +20,8 @@ const MIN_LABEL_PX = 12;
 const MIN_KEY_LABEL_PX = 10;
 
 const WHITE_W = 24;
-const KEY_H = 120;
+const DEFAULT_KEY_H = 120;
 const BLACK_W = WHITE_W * 0.6;
-const BLACK_H = KEY_H * 0.62;
-const MARKER_Y = KEY_H + 4;
-const ARROW_Y = KEY_H + 30;
-const TOTAL_H = KEY_H + 40;
 
 export function PianoKeyboard({
   lowMidi,
@@ -33,7 +31,14 @@ export function PianoKeyboard({
   rangeMarkers,
   onKeyPress,
   matchCents = 50,
+  keyHeight = DEFAULT_KEY_H,
 }: PianoKeyboardProps) {
+  // Shorter keys let a wide piano use the full column without growing taller than the screen allows.
+  const KEY_H = keyHeight;
+  const BLACK_H = KEY_H * 0.62;
+  const MARKER_Y = KEY_H + 4;
+  const ARROW_Y = KEY_H + 30;
+  const TOTAL_H = KEY_H + 40;
   const svgRef = useRef<SVGSVGElement>(null);
   // Rendered pixels per SVG unit. The SVG scales with its viewBox, so text sizes are set from this.
   const [scale, setScale] = useState(1);

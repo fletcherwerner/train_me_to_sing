@@ -53,13 +53,38 @@ export function positiveLine(run: RunRecord): FocusItem {
 }
 
 /**
+ * A short run can be too small for a pitch area to qualify (it needs several voiced notes), yet still miss every note
+ * the same way: all low, or all high. Then the tip should say so, not "You kept going" (E19 R6, UR-14).
+ */
+export function consistentMiss(run: RunRecord): FocusItem | null {
+  const missed = (run.notes ?? []).filter((n) => n.r !== undefined);
+  if (missed.length === 0 || missed.some((n) => n.c === null || n.oct || n.r !== 'wrong-note')) return null;
+  const low = missed.every((n) => (n.c as number) < 0);
+  const high = missed.every((n) => (n.c as number) > 0);
+  if (!low && !high) return null;
+  const cents = missed.map((n) => Math.abs(n.c as number)).sort((a, b) => a - b);
+  const typical = Math.round(cents[Math.floor(cents.length / 2)]);
+  const info = categoryInfo(low ? 'flat' : 'sharp');
+  const which = missed.length === 1 ? 'The missed note was' : missed.length === 2 ? 'Both missed notes were' : `All ${missed.length} missed notes were`;
+  return {
+    id: info.id,
+    name: info.name,
+    evidence: `${which} ${low ? 'low' : 'high'}, by about ${typical} cents.`,
+    tip: info.tip,
+    lessonId: info.lessonId,
+  };
+}
+
+/**
  * What to work on after one run: at most 2 areas, the furthest over their threshold first (table order breaks ties).
  * At Learn level, one. A clean run gets its best point instead. Never empty.
  */
 export function runFocus(run: RunRecord, opts: Omit<AnalyseOptions, 'minimums'> = {}): FocusItem[] {
   const { stats } = analyse([run], { ...opts, minimums: RUN_MINIMUMS });
   const items = focusFromStats(stats, run.level === 'learn' ? 1 : MAX_FOCUS);
-  return items.length === 0 ? [positiveLine(run)] : items;
+  if (items.length > 0) return items;
+  const miss = consistentMiss(run);
+  return miss ? [miss] : [positiveLine(run)];
 }
 
 /** The flagged stats as focus items, worst first (table order breaks ties), at most `max`. */

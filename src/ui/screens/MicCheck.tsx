@@ -1,4 +1,4 @@
-import { BackLink } from '../components/BackLink';
+import { ActionBar, Button, ScreenHeader } from '../components/kit';
 import { useEffect, useRef, useState } from 'react';
 import { ensureAudioRunning } from '../../audio/audioEngine';
 import { isMicMissing, MIC_MISSING_MSG, SOUND_PAUSED_MSG } from '../audioMessages';
@@ -114,23 +114,20 @@ export function MicCheck() {
   const last = caught[0] ?? null;
 
   return (
-    <main className="dev-page mic-check">
-      <p>
-        <BackLink />
-      </p>
-      <h1>Mic check</h1>
+    <main className="screen mic-check has-action-bar">
+      <ScreenHeader title="Mic check" parent="/settings" />
       <p>Tap Start, then sing or hum a steady note. The bar shows how loud we hear you, and each note you hold is caught below.</p>
-      <p>
+      <ActionBar>
         {running ? (
-          <button className="btn" onClick={stop}>
+          <Button icon="stop" onClick={stop}>
             Stop
-          </button>
+          </Button>
         ) : (
-          <button className="btn btn--primary" onClick={start}>
+          <Button variant="primary" size="lg" icon="mic" onClick={start}>
             Start
-          </button>
+          </Button>
         )}
-      </p>
+      </ActionBar>
       {error ? (
         <p className="tuner-error" role="alert">
           {error}
@@ -176,9 +173,7 @@ export function MicCheck() {
                 </li>
               ))}
             </ol>
-            <button className="btn" onClick={() => setCaught([])}>
-              Clear
-            </button>
+            <Button onClick={() => setCaught([])}>Clear</Button>
           </>
         ) : (
           <p className="mic-check__empty">None yet. Hold a note for a moment to catch it.</p>

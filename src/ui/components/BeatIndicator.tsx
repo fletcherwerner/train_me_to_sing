@@ -15,7 +15,7 @@ export function BeatIndicator({ beatsPerBar, beatInBar, countInRemaining }: Beat
     );
   }
   return (
-    <div className="beat-indicator" aria-label="Beat in bar">
+    <div className="beat-indicator" role="group" aria-label="Beat in bar">
       {Array.from({ length: beatsPerBar }, (_, i) => (
         <span
           key={i}

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { gotoLessons } from './nav';
 
 const SIZES = [
   { name: 'laptop', width: 1280, height: 800 },
@@ -66,7 +67,7 @@ for (const size of SIZES) {
       await expect(page.getByTestId('results-verdict')).toHaveText('Passed');
       await expect(page.getByTestId('match-result-0')).toContainText('✓ Found in');
       await expect(page.getByTestId('match-result-0')).toContainText('on the note');
-      await expect(page.getByTestId('results-accuracy')).toContainText(/Accuracy: \d+%/);
+      await expect(page.getByTestId('results-accuracy')).toContainText(/Accuracy \d+%/);
       expect(await noSideScroll(page)).toBe(true);
       await page.getByRole('link', { name: 'Back to lessons' }).first().click();
       await expect(page.getByTestId('status-s1a-02')).toContainText('Passed');
@@ -82,7 +83,7 @@ for (const size of SIZES) {
       await expect(page.getByTestId('match-result-0')).toContainText('Not found');
     });
 
-    test('Home shows units, levels and the rebuilt notice; no sideways scroll', async ({ page }) => {
+    test('Today shows the rebuilt notice and Lessons shows units and levels; no sideways scroll', async ({ page }) => {
       const at = '2025-01-01T00:00:00.000Z';
       await seed(page, {
         's1-02': { passed: true, bestScore: 1, attempts: 2, lastAttemptAt: at }, // old Stage 1: dropped
@@ -95,6 +96,14 @@ for (const size of SIZES) {
       await expect(page.getByTestId('stage1-notice')).toContainText(
         'Stage 1 has been rebuilt. Your Stage 2 and 3 progress is kept.',
       );
+      // Continue picks the first unpassed lesson in the new order.
+      await expect(page.getByTestId('continue-card')).toContainText('Find one note');
+      expect(await noSideScroll(page)).toBe(true);
+      await page.getByTestId('stage1-notice-dismiss').click();
+      await expect(page.getByTestId('stage1-notice')).toHaveCount(0);
+      await page.reload();
+      await expect(page.getByTestId('stage1-notice')).toHaveCount(0);
+      await gotoLessons(page);
       for (const u of ['A', 'B', 'C', 'D']) await expect(page.getByTestId(`unit-${u}`)).toBeVisible();
       await expect(page.getByTestId('unit-A')).toContainText('Find your voice');
       await expect(page.getByTestId('unit-B')).toContainText('First intervals');
@@ -110,13 +119,7 @@ for (const size of SIZES) {
       await expect(page.getByTestId('status-s1b-02')).toContainText('Practise');
       await expect(page.getByTestId('status-s1b-03')).toContainText('Learn');
       await expect(page.getByTestId('status-s1b-04')).toContainText('Not started');
-      // Continue picks the first unpassed lesson in the new order.
-      await expect(page.getByTestId('continue-card')).toContainText('Find one note');
       expect(await noSideScroll(page)).toBe(true);
-      await page.getByTestId('stage1-notice-dismiss').click();
-      await expect(page.getByTestId('stage1-notice')).toHaveCount(0);
-      await page.reload();
-      await expect(page.getByTestId('stage1-notice')).toHaveCount(0);
     });
   });
 }

@@ -7,6 +7,7 @@ import { clearSimExercise, createPitchSource, recordFrames, registerSimExercise 
 import type { PitchFrame, PitchSource } from '../../audio/pitch/PitchSource';
 import { midiToName } from '../../core/music/notes';
 import { PianoKeyboard } from '../components/PianoKeyboard';
+import { ActionBar, Button } from '../components/kit';
 import { displayRange, fit } from '../../core/exercise/fit';
 import { warmupGlides } from '../../core/exercise/glides';
 import type { StudentRange } from '../../core/exercise/types';
@@ -136,7 +137,7 @@ export function Warmup({ range, onDone }: { range: StudentRange; onDone: () => v
   };
 
   return (
-    <section className="practice-part" data-testid="warmup">
+    <section className="screen practice-part has-action-bar" data-testid="warmup">
       <h2 data-testid="warmup-title">{glides[idx].template.title}</h2>
       <p data-testid="warmup-count">
         Glide {idx + 1} of {exercises.length}. Nothing here is scored.
@@ -152,6 +153,7 @@ export function Warmup({ range, onDone }: { range: StudentRange; onDone: () => v
       <GraphLegend />
       <div className="warmup-piano">
         <PianoKeyboard
+          keyHeight={54}
           lowMidi={disp.lowMidi}
           highMidi={disp.highMidi}
           targetMidi={live.targetMidi}
@@ -168,22 +170,22 @@ export function Warmup({ range, onDone }: { range: StudentRange; onDone: () => v
           {notice}
         </p>
       ) : null}
-      <p className="lesson-actions">
+      <ActionBar className="lesson-actions">
         {running ? (
-          <button className="btn" onClick={stop} data-testid="warmup-stop">
+          <Button icon="stop" onClick={stop} data-testid="warmup-stop">
             Stop
-          </button>
+          </Button>
         ) : (
-          <button className={phase === 'done' ? 'btn' : 'btn btn--primary'} onClick={() => void start()} data-testid="warmup-start">
+          <Button variant={phase === 'done' ? 'secondary' : 'primary'} size={phase === 'done' ? 'md' : 'lg'} onClick={() => void start()} data-testid="warmup-start">
             {phase === 'done' ? 'Again' : 'Start glide'}
-          </button>
+          </Button>
         )}
         {phase === 'done' ? (
-          <button className="btn btn--primary" onClick={next} data-testid="warmup-next">
+          <Button variant="primary" size="lg" onClick={next} data-testid="warmup-next">
             {last ? 'Finish warm-up' : 'Next glide'}
-          </button>
+          </Button>
         ) : null}
-      </p>
+      </ActionBar>
     </section>
   );
 }

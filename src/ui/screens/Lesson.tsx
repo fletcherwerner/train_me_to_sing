@@ -1,4 +1,4 @@
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useAppStore } from '../../storage/store';
 import { ensureAudioRunning, now, watchAudioClock } from '../../audio/audioEngine';
@@ -34,6 +34,7 @@ import { proofTonics } from '../../core/progress/mastery';
 import { LEARN_PASSES_TO_UNLOCK, learnPassesOf } from '../../storage/level';
 import { MatchRun } from './MatchRun';
 import { LessonHeader } from '../components/LessonHeader';
+import { ActionBar, Button, ButtonLink, Card, Icon, SegmentedControl, Select } from '../components/kit';
 import { AccuracyResultLine, BestAccuracyLine, storedBestAccuracy } from '../components/BestAccuracy';
 import { midiToName } from '../../core/music/notes';
 import { applyGate, bleedGate, measureBleed } from '../../core/scoring/bleed';
@@ -72,11 +73,14 @@ const INSTRUCTIONS: Record<'iDo' | 'weDo' | 'youDo', string> = {
   youDo: 'Your turn. The piano is silent; follow the lit key.',
 };
 
-const STEP_LABELS: { step: 'iDo' | 'weDo' | 'youDo'; label: string }[] = [
-  { step: 'iDo', label: 'I do' },
-  { step: 'weDo', label: 'We do' },
-  { step: 'youDo', label: 'You do' },
+const STEP_SEGMENTS: { id: 'iDo' | 'weDo' | 'youDo'; label: string }[] = [
+  { id: 'iDo', label: 'I do' },
+  { id: 'weDo', label: 'We do' },
+  { id: 'youDo', label: 'You do' },
 ];
+
+/** The piano's key height (a white key is 24 wide): short keys let it use the whole column without growing tall. */
+const PIANO_KEY_H = 54;
 
 export function Lesson({ onAttemptComplete }: LessonProps) {
   const { lessonId } = useParams();
@@ -87,9 +91,9 @@ export function Lesson({ onAttemptComplete }: LessonProps) {
   if (!range) return <Navigate to={{ pathname: '/', search }} replace />;
   if (!lesson) {
     return (
-      <main className="dev-page lesson-page">
+      <main className="screen lesson-page">
         <LessonHeader title="Lesson not found" />
-        <p>We couldn&apos;t find that lesson. Go back home and pick another.</p>
+        <p>We couldn&apos;t find that lesson. Go back to Lessons and pick another.</p>
       </main>
     );
   }
@@ -105,6 +109,8 @@ const LEVEL_HELP: Record<Level, string> = {
   practise: 'Less help: the piano shows the targets, but not your voice. The graph comes after.',
   prove: 'No live help. Sing it from memory; your score comes after.',
 };
+/** The help in two or three words, for the chip row. */
+const HELP_CHIP: Record<Level, string> = { learn: 'Full help', practise: 'Less help', prove: 'No help' };
 
 /** An echo take: the student's own voice, and the exercise (key) it was sung against. */
 interface EchoTake {
@@ -209,6 +215,8 @@ export function LessonRun({
   // Frames of the run in progress (filled live) and of the last We do and You do attempts. In memory only, never saved.
   const [liveFrames, setLiveFrames] = useState<PitchFrame[] | null>(null);
   const [weDoFrames, setWeDoFrames] = useState<PitchFrame[] | null>(null);
+  /** The info button beside the level chip. */
+  const [levelInfo, setLevelInfo] = useState(false);
   const [youDoFrames, setYouDoFrames] = useState<PitchFrame[] | null>(null);
   const [resultPhrase, setResultPhrase] = useState<number | null>(null);
   const activePhraseIdx = step === 'iDo' || step === 'weDo' ? phraseIdx : null;
@@ -298,8 +306,8 @@ export function LessonRun({
 
   if (!fitted.ok) {
     return (
-      <main className="dev-page lesson-page">
-        <LessonHeader title={lesson.title} />
+      <main className="screen lesson-page">
+        {embedded ? null : <LessonHeader title={lesson.title} />}
         <p data-testid="fit-info">
           This lesson needs {fitted.neededSemitones} semitones, but your range is {fitted.haveSemitones}. Redo your
           range test, or pick another lesson.
@@ -601,40 +609,48 @@ export function LessonRun({
   const resultMatches = shownResult !== null && resultPhrase === activePhraseIdx;
   const strip = shownResult && resultMatches ? shownResult.notes.map((n) => n.hit) : undefined;
   const hasLyrics = ex.notes.some((n) => n.lyric);
-  const header = (
-    <LessonHeader title={lesson.title} right={<BestAccuracyLine lessonId={lesson.id} />} />
-  );
+  // Inside Today's practice the practice screen owns the header.
+  const header = embedded ? null : <LessonHeader title={lesson.title} />;
 
   if (step === 'intro') {
     return (
-      <main className="dev-page lesson-page">
-        <LessonHeader title={lesson.title} />
-        <p data-testid="lesson-goal">{lesson.goal}</p>
-        <BestAccuracyLine lessonId={lesson.id} />
-        <p data-testid="lesson-tolerance">{describeTolerance(tol)}</p>
-        <p>Put on headphones so the piano does not get picked up by the microphone.</p>
-        {mastery && singleKey ? (
-          <p data-testid="single-key-note">Only one key fits your range, so passing on two days in one key is enough.</p>
-        ) : null}
-        {lesson.stage === 2 && !calibrated && lesson.order === 1 ? (
-          <p data-testid="calibrate-hint">
-            Tip: timing is graded fairly only if the app knows your device&apos;s delay.{' '}
-            <Link to={{ pathname: '/settings/calibrate', search }} className="nav-link">
-              Calibrate timing
-            </Link>{' '}
-            first.
+      <main className="screen lesson-page has-action-bar">
+        {header}
+        <Card className="lesson-intro">
+          <p className="lesson-intro__goal" data-testid="lesson-goal">
+            {lesson.goal}
           </p>
-        ) : null}
-        <p>
-          <button className="btn btn--primary" onClick={begin} disabled={starting}>
-            {error === SOUND_PAUSED_MSG ? 'Try again' : 'Start'}
-          </button>
-        </p>
+          <p className="muted" data-testid="lesson-tolerance">
+            {describeTolerance(tol)}
+          </p>
+          <BestAccuracyLine lessonId={lesson.id} />
+          <p className="lesson-intro__tip">
+            <Icon name="info" size={18} />
+            <span>Put on headphones so the piano does not get picked up by the microphone.</span>
+          </p>
+          {mastery && singleKey ? (
+            <p data-testid="single-key-note">Only one key fits your range, so passing on two days in one key is enough.</p>
+          ) : null}
+          {lesson.stage === 2 && !calibrated && lesson.order === 1 ? (
+            <p data-testid="calibrate-hint">
+              Tip: timing is graded fairly only if the app knows your device&apos;s delay.{' '}
+              <ButtonLink variant="ghost" to={{ pathname: '/settings/calibrate', search }} className="lesson-intro__link">
+                Calibrate timing
+              </ButtonLink>{' '}
+              first.
+            </p>
+          ) : null}
+        </Card>
         {error ? (
           <p className="tuner-error" role="alert">
             {error}
           </p>
         ) : null}
+        <ActionBar>
+          <Button variant="primary" size="lg" icon="play" onClick={begin} disabled={starting} data-testid="start-lesson">
+            {error === SOUND_PAUSED_MSG ? 'Try again' : 'Start'}
+          </Button>
+        </ActionBar>
       </main>
     );
   }
@@ -657,99 +673,65 @@ export function LessonRun({
     const nextPrimary = !embedded && finalPass && nextLesson !== null;
     const backPrimary = !embedded && finalPass && nextLesson === null;
     const tryPrimary = !r.passed || countingLearnPass;
+    // The pass mark in notes: this lesson passes when enough notes are hit.
+    const needed = Math.ceil(lesson.passScore * r.notes.length - 1e-9);
     return (
-      <main className="dev-page lesson-page" data-testid="results">
+      <main className="screen lesson-page has-action-bar" data-testid="results">
         {header}
-        {session.levels ? (
-          <p className="lesson-level" data-testid="level-label">
-            Level: {LEVEL_NAMES[level]}
-          </p>
-        ) : null}
-        <h2 className={r.passed ? 'lesson-verdict lesson-verdict--pass' : 'lesson-verdict'} data-testid="results-verdict">
-          {r.passed ? (levelPassed ? 'Level passed' : 'Passed') : 'Not yet'}
-        </h2>
-        {session.levels && r.passed ? (
-          <p data-testid="results-level">
-            {countingLearnPass
-              ? `Passed at Learn: ${learnPasses} of ${LEARN_PASSES_TO_UNLOCK}. One more pass unlocks Practise.`
-              : nextLevel
-                ? `${LEVEL_NAMES[nextLevel]} is unlocked.`
-                : 'You passed this lesson without any live help.'}
-          </p>
-        ) : null}
-        {mastery && r.passed && (!session.levels || level === 'prove') ? (
-          <p data-testid="results-mastery">
-            {useAppStore.getState().progress[lesson.id]?.passed
-              ? 'Mastered: passed on two days in two keys.'
-              : singleKey
-                ? 'Passed once — come back tomorrow. Only one key fits your range, so one key is enough.'
-                : 'Passed once — come back tomorrow in a new key.'}
-          </p>
-        ) : null}
-        {comeBackTomorrow ? (
-          <p data-testid="results-come-back">Come back tomorrow to finish this one.</p>
-        ) : null}
-        <p className="lesson-score" data-testid="results-score">
-          {hits} of {r.notes.length} notes hit · pass mark {Math.round(lesson.passScore * 100)}%
-        </p>
-        {session.levels && level === 'practise' && guideHelped > 0 ? (
-          <p className="lesson-guide-helped" data-testid="guide-helped">
-            {guideOnForTry
-              ? 'The guide helped on every note this time.'
-              : `The guide helped on ${guideHelped} of ${r.notes.length} notes.`}
-          </p>
-        ) : null}
-        {r.accuracy !== undefined ? <AccuracyResultLine accuracy={r.accuracy} prevBest={prevBest} /> : null}
-        {runRecord ? <RunFocus run={runRecord} links={!embedded} /> : null}
-        {r.notes.some((n) => n.reason === 'wrong-octave') ? (
-          // Wrong octaves are not a pitch category, so their advice stays.
-          <p className="lesson-tip" data-testid="results-tip">
-            <strong>Tip:</strong> {pickTip(r)}
-          </p>
-        ) : null}
-        <p className="lesson-actions" data-testid="results-actions">
-          {levelPassed && nextLevel ? (
-            <button className={embedded ? 'btn' : 'btn btn--primary'} data-testid="advance-level" onClick={() => advance()}>
-              Go to {LEVEL_NAMES[nextLevel]}
-            </button>
+        <Card className={`verdict ${r.passed ? 'verdict--pass' : 'verdict--notyet'}`} aria-label="Result">
+          {session.levels ? (
+            <p className="verdict__level" data-testid="level-label">
+              Level: {LEVEL_NAMES[level]}
+            </p>
           ) : null}
-          {nextPrimary && nextLesson ? <NextLessonLink lesson={nextLesson} /> : null}
-          {backPrimary ? <BackToLessonsLink primary /> : null}
-          <button
-            className={tryPrimary && !embedded ? 'btn btn--primary' : 'btn'}
-            onClick={() => dispatch({ type: 'BACK_TO', step: 'youDo' })}
-          >
-            {!r.passed && rollsNewKey({ levels: !!lesson.levels, level, mastery, passed: true })
-              ? 'Try again (same key)'
-              : 'Try again'}
-          </button>
-          <button className="btn" onClick={() => dispatch({ type: 'BACK_TO', step: 'iDo' })}>
-            Hear it again
-          </button>
-          {session.levels && level !== 'learn' ? (
-            <button className="btn" data-testid="step-down" onClick={() => stepDown()}>
-              {level === 'prove' ? 'Practise with help' : 'Learn with help'}
-            </button>
+          <h2 className="lesson-verdict" data-testid="results-verdict">
+            <span className="verdict__icon" aria-hidden="true">
+              <Icon name={r.passed ? 'check' : 'info'} size={28} />
+            </span>
+            {r.passed ? (levelPassed ? 'Level passed' : 'Passed') : 'Not yet'}
+          </h2>
+          <p className="lesson-score" data-testid="results-score">
+            {hits} of {r.notes.length} notes hit. You need {needed} of {r.notes.length} to pass.
+          </p>
+          {r.accuracy !== undefined ? <AccuracyResultLine accuracy={r.accuracy} prevBest={prevBest} /> : null}
+          {session.levels && r.passed ? (
+            <p data-testid="results-level">
+              {countingLearnPass
+                ? `Passed at Learn: ${learnPasses} of ${LEARN_PASSES_TO_UNLOCK}. One more pass unlocks Practise.`
+                : nextLevel
+                  ? `${LEVEL_NAMES[nextLevel]} is unlocked.`
+                  : 'You passed this lesson without any live help.'}
+            </p>
           ) : null}
-          {echo ? (
-            <button className="btn" data-testid="echo-button" onClick={requestEchoFromResults}>
-              Echo yourself
-            </button>
+          {mastery && r.passed && (!session.levels || level === 'prove') ? (
+            <p data-testid="results-mastery">
+              {useAppStore.getState().progress[lesson.id]?.passed
+                ? 'Mastered: passed on two days in two keys.'
+                : singleKey
+                  ? 'Passed once — come back tomorrow. Only one key fits your range, so one key is enough.'
+                  : 'Passed once — come back tomorrow in a new key.'}
+            </p>
           ) : null}
-          {embedded || backPrimary ? null : <BackToLessonsLink />}
-        </p>
-        {youDoFrames ? (
-          <>
-            <GraphLegend />
-            <ResultsGraph exercise={rex} range={range} frames={youDoFrames} />
-          </>
-        ) : null}
+          {comeBackTomorrow ? (
+            <p data-testid="results-come-back">Come back tomorrow to finish this one.</p>
+          ) : null}
+          {session.levels && level === 'practise' && guideHelped > 0 ? (
+            <p className="lesson-guide-helped" data-testid="guide-helped">
+              {guideOnForTry
+                ? 'The guide helped on every note this time.'
+                : `The guide helped on ${guideHelped} of ${r.notes.length} notes.`}
+            </p>
+          ) : null}
+          {r.passed ? <span className="burst" aria-hidden="true" data-testid="celebration" /> : null}
+        </Card>
         <SequenceStrip
           expanded
           notes={rex.notes}
           currentIndex={null}
           results={r.notes.map((n) => n.hit)}
           accuracies={r.notes.map((n) => n.accuracy)}
+          reasons={r.notes.map((n) => (n.hit ? undefined : describeReason(n)))}
+          testId="missed-notes"
           onChipPress={(i) => playPreviewNote(rex.notes[i].midi)}
         />
         {phrases && misses.length > 0 ? (
@@ -764,18 +746,48 @@ export function LessonRun({
               ))}
           </ul>
         ) : null}
-        {misses.length > 0 ? (
-          <section className="lesson-missed">
-            <h2 className="lesson-missed__heading">Missed notes</h2>
-            <ul className="lesson-misses" data-testid="missed-notes">
-              {misses.map((m) => (
-                <li key={m.index}>
-                  Note {m.index + 1} ({midiToName(m.targetMidi)}): {describeReason(m)}
-                </li>
-              ))}
-            </ul>
-          </section>
+        {runRecord ? <RunFocus run={runRecord} links={!embedded} /> : null}
+        {r.notes.some((n) => n.reason === 'wrong-octave') ? (
+          // Wrong octaves are not a pitch category, so their advice stays.
+          <p className="lesson-tip" data-testid="results-tip">
+            <strong>Tip:</strong> {pickTip(r)}
+          </p>
         ) : null}
+        {youDoFrames ? (
+          <>
+            <GraphLegend />
+            <ResultsGraph exercise={rex} range={range} frames={youDoFrames} />
+          </>
+        ) : null}
+        <ActionBar className="lesson-actions" data-testid="results-actions">
+          {levelPassed && nextLevel ? (
+            <Button variant={embedded ? 'secondary' : 'primary'} data-testid="advance-level" onClick={() => advance()}>
+              Go to {LEVEL_NAMES[nextLevel]}
+            </Button>
+          ) : null}
+          {nextPrimary && nextLesson ? <NextLessonLink lesson={nextLesson} /> : null}
+          {backPrimary ? <BackToLessonsLink primary /> : null}
+          <Button
+            variant={tryPrimary && !embedded ? 'primary' : 'secondary'}
+            onClick={() => dispatch({ type: 'BACK_TO', step: 'youDo' })}
+          >
+            {!r.passed && rollsNewKey({ levels: !!lesson.levels, level, mastery, passed: true })
+              ? 'Try again (same key)'
+              : 'Try again'}
+          </Button>
+          <Button onClick={() => dispatch({ type: 'BACK_TO', step: 'iDo' })}>Hear it again</Button>
+          {session.levels && level !== 'learn' ? (
+            <Button data-testid="step-down" onClick={() => stepDown()}>
+              {level === 'prove' ? 'Practise with help' : 'Learn with help'}
+            </Button>
+          ) : null}
+          {echo ? (
+            <Button data-testid="echo-button" onClick={requestEchoFromResults}>
+              Echo yourself
+            </Button>
+          ) : null}
+          {embedded || backPrimary ? null : <BackToLessonsLink />}
+        </ActionBar>
       </main>
     );
   }
@@ -800,36 +812,10 @@ export function LessonRun({
   const runIsPrimary = !forwardPrimary;
 
   return (
-    <main className="dev-page lesson-page">
+    <main className="screen lesson-page has-action-bar">
       {header}
-      <ol className="lesson-steps" aria-label="Lesson steps">
-        {STEP_LABELS.map(({ step: s, label }, i) => {
-          const state = s === step ? 'current' : i < STEP_LABELS.findIndex((x) => x.step === step) ? 'done' : 'later';
-          return (
-            <li
-              key={s}
-              className={`lesson-steps__item lesson-steps__item--${state}`}
-              aria-current={s === step ? 'step' : undefined}
-            >
-              <span className="lesson-steps__label">{label}</span>
-              {state === 'done' ? <span className="visually-hidden"> (done)</span> : null}
-            </li>
-          );
-        })}
-      </ol>
-      {session.levels ? (
-        <div className="lesson-meta">
-          <p className="lesson-level" data-testid="level-label">
-            Level: {LEVEL_NAMES[level]}
-          </p>
-          <p className="lesson-level-help" data-testid="level-help">
-            {LEVEL_HELP[level]}
-          </p>
-          <p className="lesson-start-note" data-testid="start-note">
-            Starting on {startNote === null ? '—' : midiToName(startNote)}
-          </p>
-        </div>
-      ) : null}
+      <SegmentedControl segments={STEP_SEGMENTS} current={step as 'iDo' | 'weDo' | 'youDo'} label="Lesson steps" />
+      {/* One line leads: what to do right now. */}
       <p className="lesson-instruction" data-testid="instruction">
         {step === 'youDo' && session.levels && level === 'prove'
           ? running
@@ -839,6 +825,40 @@ export function LessonRun({
             ? 'Your turn. Listen to the piano play the notes, then sing them back. The piano is silent while you sing.'
             : INSTRUCTIONS[step]}
       </p>
+      {retryGuide ? (
+        <p className="lesson-retry-help" data-testid="retry-help">
+          Guide on for this try.
+        </p>
+      ) : null}
+      {session.levels ? (
+        <div className="lesson-chips">
+          <span className="chip" data-testid="level-label">
+            Level: {LEVEL_NAMES[level]}
+          </span>
+          <span className="chip" data-testid="level-help">
+            {retryGuide ? 'Guide on for this try' : HELP_CHIP[helpLevel === 'learn' && step !== 'youDo' ? 'learn' : level]}
+          </span>
+          <span className="chip" data-testid="start-note">
+            Starting on {startNote === null ? '—' : midiToName(startNote)}
+          </span>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="About this level"
+            aria-expanded={levelInfo}
+            aria-controls="level-info"
+            onClick={() => setLevelInfo((v) => !v)}
+            data-testid="level-info-button"
+          >
+            <Icon name="info" />
+          </button>
+        </div>
+      ) : null}
+      {session.levels && levelInfo ? (
+        <p className="lesson-level-info" id="level-info" data-testid="level-info">
+          {LEVEL_HELP[level]}
+        </p>
+      ) : null}
       {step === 'weDo' && bleedGate(bleedRms) > 0.02 ? (
         <p className="tuner-error" role="alert" data-testid="bleed-notice">
           The microphone can hear the piano. Use headphones, or sing louder than the piano.
@@ -855,24 +875,21 @@ export function LessonRun({
         countInRemaining={live.position.countInRemaining}
       />
       {phrases && (step === 'iDo' || step === 'weDo') ? (
-        <p className="lesson-phrase">
-          <label>
-            Practise:{' '}
-            <select
-              data-testid="phrase-select"
-              value={phraseIdx === null ? '' : String(phraseIdx)}
-              disabled={running}
-              onChange={(e) => setPhraseIdx(e.target.value === '' ? null : Number(e.target.value))}
-            >
-              <option value="">Whole song</option>
-              {phrases.map((p, i) => (
-                <option key={p.label} value={String(i)}>
-                  {p.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </p>
+        <Select
+          label="Practise"
+          className="lesson-phrase"
+          data-testid="phrase-select"
+          value={phraseIdx === null ? '' : String(phraseIdx)}
+          disabled={running}
+          onChange={(e) => setPhraseIdx(e.target.value === '' ? null : Number(e.target.value))}
+        >
+          <option value="">Whole song</option>
+          {phrases.map((p, i) => (
+            <option key={p.label} value={String(i)}>
+              {p.label}
+            </option>
+          ))}
+        </Select>
       ) : null}
       {hasLyrics ? <NowSinging notes={ex.notes} currentIndex={running ? live.currentNoteIndex : null} /> : null}
       {helpLevel === 'learn' || (helpLevel === 'practise' && rescue.visible) ? (
@@ -887,19 +904,8 @@ export function LessonRun({
           fadeIn={helpLevel === 'practise'}
         />
       ) : null}
-      {helpLevel !== 'prove' ? (
-        <>
-          <PitchGraph
-            exercise={ex}
-            range={range}
-            startSec={handle?.startSec ?? null}
-            frames={liveFrames}
-            showSung={step !== 'iDo' && helpLevel === 'learn'}
-          />
-          <GraphLegend showYou={step !== 'iDo' && helpLevel === 'learn'} />
-        </>
-      ) : null}
       <PianoKeyboard
+        keyHeight={PIANO_KEY_H}
         lowMidi={disp.lowMidi}
         highMidi={disp.highMidi}
         // Prove shows only the starting note, and only before the count-in. Practise shows targets, never the sung key.
@@ -929,6 +935,26 @@ export function LessonRun({
           results={hasStrip && !running ? strip : undefined}
         />
       ) : null}
+      {helpLevel !== 'prove' ? (
+        weDoLine && weDoFrames && !running ? (
+          // After a We do run, the finished run's graph replaces the live one: the graph is never shown twice (R1).
+          <>
+            <GraphLegend />
+            <ResultsGraph exercise={ex} range={range} frames={weDoFrames} />
+          </>
+        ) : (
+          <>
+            <PitchGraph
+              exercise={ex}
+              range={range}
+              startSec={handle?.startSec ?? null}
+              frames={liveFrames}
+              showSung={step !== 'iDo' && helpLevel === 'learn'}
+            />
+            <GraphLegend showYou={step !== 'iDo' && helpLevel === 'learn'} />
+          </>
+        )
+      ) : null}
       {notice ? (
         <p className="tuner-error" role="alert">
           {notice}
@@ -945,31 +971,22 @@ export function LessonRun({
           Echo run: {echoResult.notes.filter((n) => n.hit).length} of {echoResult.notes.length} notes.
         </p>
       ) : null}
-      {weDoLine && weDoFrames && !running ? (
-        <>
-          <GraphLegend />
-          <ResultsGraph exercise={ex} range={range} frames={weDoFrames} />
-        </>
-      ) : null}
-      {retryGuide ? (
-        <p className="lesson-retry-help" data-testid="retry-help">
-          The guide is on for this try.
-        </p>
-      ) : null}
-      <p className="lesson-controls">
+      <ActionBar className="lesson-controls">
         {running ? (
-          <button className="btn btn--primary" onClick={stop}>
+          <Button variant="primary" size="lg" icon="stop" onClick={stop}>
             Stop
-          </button>
+          </Button>
         ) : (
           <>
             {micLost ? (
-              <button className="btn btn--primary" onClick={reconnect} disabled={starting} data-testid="reconnect-mic">
+              <Button variant="primary" size="lg" onClick={reconnect} disabled={starting} data-testid="reconnect-mic">
                 Reconnect microphone
-              </button>
+              </Button>
             ) : (
-              <button
-                className={runIsPrimary ? 'btn btn--primary' : 'btn'}
+              <Button
+                variant={runIsPrimary ? 'primary' : 'secondary'}
+                size={runIsPrimary ? 'lg' : 'md'}
+                icon={step === 'iDo' ? 'play' : step === 'weDo' ? 'mic' : ranOnce ? 'replay' : 'mic'}
                 onClick={() => void run()}
                 data-testid="run-button"
                 disabled={hearing}
@@ -987,55 +1004,56 @@ export function LessonRun({
                       : ranOnce
                         ? 'Try again'
                         : 'Start'}
-              </button>
+              </Button>
             )}
             {step === 'iDo' ? (
-              <button
-                className={nextIsPrimary ? 'btn btn--primary' : 'btn'}
+              <Button
+                variant={nextIsPrimary ? 'primary' : 'secondary'}
+                size={nextIsPrimary ? 'lg' : 'md'}
                 onClick={() => dispatch({ type: 'NEXT' })}
                 disabled={session.iDoPlays < 1}
               >
                 Next: We do
-              </button>
+              </Button>
             ) : null}
             {step === 'weDo' ? (
               <>
-                <button className={nextIsPrimary ? 'btn btn--primary' : 'btn'} onClick={() => dispatch({ type: 'NEXT' })}>
+                <Button
+                  variant={nextIsPrimary ? 'primary' : 'secondary'}
+                  size={nextIsPrimary ? 'lg' : 'md'}
+                  onClick={() => dispatch({ type: 'NEXT' })}
+                >
                   Next: You do
-                </button>
-                <button className="btn" onClick={() => dispatch({ type: 'BACK_TO', step: 'iDo' })}>
-                  Back to I do
-                </button>
+                </Button>
+                <Button onClick={() => dispatch({ type: 'BACK_TO', step: 'iDo' })}>Back to I do</Button>
                 {echo ? (
-                  <button className="btn" data-testid="echo-button" onClick={() => void run('echo')}>
+                  <Button data-testid="echo-button" onClick={() => void run('echo')}>
                     Echo yourself
-                  </button>
+                  </Button>
                 ) : null}
               </>
             ) : null}
             {step === 'youDo' ? (
               <>
                 {guided ? (
-                  <button className="btn" data-testid="hear-again" onClick={() => void hearAgain()} disabled={hearing}>
+                  <Button data-testid="hear-again" icon="replay" onClick={() => void hearAgain()} disabled={hearing}>
                     Hear it again
-                  </button>
+                  </Button>
                 ) : null}
-                <button className="btn" onClick={() => dispatch({ type: 'SHOW_RESULTS' })} disabled={!session.youDoResult}>
+                <Button onClick={() => dispatch({ type: 'SHOW_RESULTS' })} disabled={!session.youDoResult}>
                   See results
-                </button>
-                <button className="btn" onClick={() => dispatch({ type: 'BACK_TO', step: 'weDo' })}>
-                  Back
-                </button>
+                </Button>
+                <Button onClick={() => dispatch({ type: 'BACK_TO', step: 'weDo' })}>Back</Button>
                 {session.levels && level !== 'learn' ? (
-                  <button className="btn" data-testid="step-down" onClick={() => stepDown()}>
+                  <Button data-testid="step-down" onClick={() => stepDown()}>
                     {level === 'prove' ? 'Practise with help' : 'Learn with help'}
-                  </button>
+                  </Button>
                 ) : null}
               </>
             ) : null}
           </>
         )}
-      </p>
+      </ActionBar>
     </main>
   );
 }
