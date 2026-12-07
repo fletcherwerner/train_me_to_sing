@@ -9,7 +9,7 @@ describe('run focus', () => {
     const r = run({ date: D, notes: [note(-25), note(0), note(-25), note(-25), note(0), note(-25)] });
     const [f] = runFocus(r);
     expect(f.id).toBe('flat');
-    expect(f.evidence).toBe('4 of 6 notes were flat, by about 25 cents.');
+    expect(f.evidence).toBe('4 of 6 notes were low, by about 25 cents.');
     expect(f.tip).toContain('aim a little higher');
   });
   it('returns at most 2 areas, the furthest over their threshold first', () => {

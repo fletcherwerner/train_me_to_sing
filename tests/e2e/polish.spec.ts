@@ -33,6 +33,26 @@ const keysWidth = (page: Page) =>
   });
 const keyHeight = async (page: Page) => (await page.locator('.piano .piano-key--white').first().boundingBox())!.height;
 
+/** Every visible control smaller than 44 × 44 (UR-23). */
+const smallTargets = (page: Page) =>
+  page.evaluate(() => {
+    const out: string[] = [];
+    const els = document.querySelectorAll<HTMLElement>('a[href], button, select, input:not([type="hidden"]), textarea, [role="button"]');
+    for (const el of els) {
+      if (el.closest('[hidden]') || el.hasAttribute('hidden')) continue;
+      // A native radio is measured by its label row, which is the tap target.
+      const target = el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox') ? (el.closest('label') ?? el) : el;
+      const cs = getComputedStyle(target);
+      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      const b = target.getBoundingClientRect();
+      if (b.width === 0 || b.height === 0) continue;
+      if (b.width < 43.5 || b.height < 43.5) {
+        out.push(`${el.tagName.toLowerCase()}${el.getAttribute('data-testid') ? `[${el.getAttribute('data-testid')}]` : ''} "${(el.textContent ?? '').trim().slice(0, 30)}" ${Math.round(b.width)}x${Math.round(b.height)}`);
+      }
+    }
+    return out;
+  });
+
 const seed = (page: Page, opts: { low?: number; high?: number; progress?: Record<string, unknown> } = {}) =>
   page.addInitScript(
     ([lo, hi, progress]) => {
@@ -329,23 +349,7 @@ for (const size of SIZES) {
           // Open every unit so the lesson rows are measured too.
           const closed = page.locator('[data-testid^="unit-toggle-"][aria-expanded="false"]');
           while ((await closed.count()) > 0) await closed.first().click();
-          const found = await page.evaluate(() => {
-            const out: string[] = [];
-            const els = document.querySelectorAll<HTMLElement>('a[href], button, select, input:not([type="hidden"]), textarea, [role="button"]');
-            for (const el of els) {
-              if (el.closest('[hidden]') || el.hasAttribute('hidden')) continue;
-              // A native radio is measured by its label row, which is the tap target.
-              const target = el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox') ? (el.closest('label') ?? el) : el;
-              const cs = getComputedStyle(target);
-              if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-              const b = target.getBoundingClientRect();
-              if (b.width === 0 || b.height === 0) continue;
-              if (b.width < 43.5 || b.height < 43.5) {
-                out.push(`${el.tagName.toLowerCase()}${el.getAttribute('data-testid') ? `[${el.getAttribute('data-testid')}]` : ''} "${(el.textContent ?? '').trim().slice(0, 30)}" ${Math.round(b.width)}x${Math.round(b.height)}`);
-              }
-            }
-            return out;
-          });
+          const found = await smallTargets(page);
           for (const f of found) small.push(`${r.path}: ${f}`);
         }
         expect(small).toEqual([]);
@@ -446,11 +450,14 @@ for (const size of SIZES) {
       await expect(page.getByTestId('results-verdict')).toHaveText('Not yet', { timeout: 150000 });
       const chip = page.getByTestId('match-result-0');
       await expect(chip).toHaveClass(/sequence-chip--miss/);
-      await expect(chip).toContainText(/✗ A little low \(70 cents\) · \d+%/);
+      await expect(chip).toContainText(/✗ Far low \(70 cents\) · \d+%/);
       await expect(page.getByTestId('results-accuracy')).not.toContainText('New best');
       // One tip, in one place.
       await expect(page.getByTestId('results-tip')).toHaveCount(1);
       await expect(page.getByTestId('run-focus').locator('li')).toHaveCount(1);
+      // The tip says "low" like the chips do, and its link is a full tap target.
+      await expect(page.getByTestId('run-focus')).toContainText(/(was|were) low/);
+      if (size.name === 'phone') expect(await smallTargets(page)).toEqual([]);
       await shotBoth(page, `match-results-${size.name}`);
     });
 
@@ -467,6 +474,7 @@ for (const size of SIZES) {
       await expect(focus).toContainText('We did not hear you');
       await expect(focus).not.toContainText('You kept going');
       await expect(page.getByTestId('results-accuracy')).not.toContainText('New best');
+      if (size.name === 'phone') expect(await smallTargets(page)).toEqual([]);
       await page.getByTestId('run-focus-mic').click();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mic check');
     });

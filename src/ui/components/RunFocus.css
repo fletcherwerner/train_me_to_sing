@@ -11,4 +11,5 @@
 .run-focus__title { margin: 0 0 6px; font-size: var(--text-md); font-weight: var(--weight-bold); }
 .run-focus__list { margin: 0; padding: 0; list-style: none; }
 .run-focus__item { margin: 6px 0; line-height: var(--lh-body); }
-.run-focus__link { color: var(--primary); font-weight: var(--weight-semi); }
+/* A full tap target (UR-23): the link is the next thing to do. */
+.run-focus__link { display: inline-flex; align-items: center; min-width: var(--target-min); min-height: var(--target-min); color: var(--primary); font-weight: var(--weight-semi); }

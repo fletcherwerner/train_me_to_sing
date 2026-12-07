@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeCents, describeMatchLine } from './describeReason';
+import { describeCents, describeMatchLine, shortMatchReason } from './describeReason';
 import type { MatchDescription } from '../core/scoring/matchScoring';
 
 const d = (over: Partial<MatchDescription>): MatchDescription => ({
@@ -18,6 +18,19 @@ describe('describeCents', () => {
     expect(describeCents(40)).toBe('sharp');
     expect(describeCents(-70)).toBe('far flat');
     expect(describeCents(100)).toBe('about a semitone sharp');
+    expect(describeCents(300)).toBe('far sharp');
+  });
+});
+
+describe('shortMatchReason', () => {
+  const miss = (typicalCents: number) =>
+    shortMatchReason({ matched: false, timeToMatchSec: null, reason: 'wrong-note' }, d({ typicalCents }));
+  it('sizes the miss by the S09 bands, in low and high', () => {
+    expect(miss(-20)).toBe('A little low (20 cents)');
+    expect(miss(45)).toBe('High (45 cents)');
+    expect(miss(-70)).toBe('Far low (70 cents)');
+    expect(miss(-100)).toBe('About a semitone low (100 cents)');
+    expect(miss(300)).toBe('Far high (300 cents)');
   });
 });
 

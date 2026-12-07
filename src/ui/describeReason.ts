@@ -1,15 +1,19 @@
 import { describeMatchMiss, type MatchDescription, type MatchOutcome } from '../core/scoring/matchScoring';
 import type { NoteResult } from '../core/scoring/types';
 
-/** "a little flat", "sharp", "about a semitone flat" ... for a number of cents (+ sharp, - flat). */
-export function describeCents(cents: number): string {
+/** The S09 size bands, with `dir` as the word for the direction. */
+function sized(cents: number, dir: string): string {
   const a = Math.abs(cents);
-  const dir = cents < 0 ? 'flat' : 'sharp';
   if (a <= 10) return 'right on';
   if (a <= 30) return `a little ${dir}`;
   if (a <= 60) return dir;
-  if (a >= 85) return `about a semitone ${dir}`;
+  if (a >= 85 && a <= 115) return `about a semitone ${dir}`;
   return `far ${dir}`;
+}
+
+/** "a little flat", "sharp", "about a semitone flat" ... for a number of cents (+ sharp, - flat). */
+export function describeCents(cents: number): string {
+  return sized(cents, cents < 0 ? 'flat' : 'sharp');
 }
 
 const signed = (cents: number) => `${cents < 0 ? '−' : '+'}${Math.round(Math.abs(cents))} cents`;
@@ -39,7 +43,8 @@ export function shortMatchReason(outcome: MatchOutcome, d: MatchDescription | un
     default: {
       const c = d?.typicalCents ?? null;
       if (c === null || Math.abs(c) <= 10) return 'Not held long enough';
-      return `A little ${c > 0 ? 'high' : 'low'} (${Math.round(Math.abs(c))} cents)`;
+      const size = sized(c, c > 0 ? 'high' : 'low');
+      return `${size[0].toUpperCase()}${size.slice(1)} (${Math.round(Math.abs(c))} cents)`;
     }
   }
 }
