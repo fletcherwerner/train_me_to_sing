@@ -1,6 +1,6 @@
 # E19 — Turn 1 — Coder Report
 
-**Status:** READY FOR REVIEW
+**Status:** BLOCKED - NEEDS OWNER
 
 ## Summary
 
@@ -44,3 +44,7 @@ Nothing in scope is missing. See the e2e note under Assumptions.
 ## How to see it
 
 `npm run dev`, open the app: tabs Today, Lessons, Progress, Settings. Component showcase at `#/dev/ui`.
+
+## Blocker
+
+`npm run test:e2e` cannot pass in this environment. Specs that need audio (`accuracy`, `exercise`, `attempt`, likely others) fail because the browser's audio clock does not start ("Sound is paused on this device"), and the suite takes over 10 minutes. I changed nothing in `src/audio` and could not compare with the previous commit (the harness forbids stashing). Options: (a) the owner confirms audio works in the e2e browser on their machine and re-runs `npm run test:e2e`; (b) approve review with this known environmental failure. Decision needed from the owner.
