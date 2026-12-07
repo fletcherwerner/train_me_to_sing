@@ -122,7 +122,7 @@ Each epic goes through turns:
 ### When it stops and asks you
 
 - 10 turns have passed without both reviewers approving.
-- An agent reports a blocker, such as a conflict in the plan or a decision only you can make.
+- An agent reports a blocker, such as a conflict in the plan or a decision only you can make. A coder's blocker is escalated first: the driver re-runs every check itself and a triage agent settles what does not need you, so it stops only for a real decision (section 5, "Escalation before the owner").
 - The coder and a reviewer have disagreed on the same finding for two turns in a row.
 
 It writes the question to `comms/Exx/NEEDS-INPUT.md` and asks you in the conversation. Answer there, or in `comms/Exx/OWNER-NOTES.md`, then run the epic again.
@@ -166,6 +166,9 @@ Each epic file ends with a **Review script**: the steps to check that epic by ha
 | `plan-review.md` | plan-reviewer | Verdict, requirement-by-requirement coverage, findings |
 | `ui-review.md` | ui-reviewer | Verdict, screens checked, findings, what it could not verify |
 | `screenshots/` | ui-reviewer | Laptop and iPhone-sized captures of each screen |
+| `checks.md` | Driver | Only after a coder blocker: the driver's own run of the four checks, with failing end-to-end files re-run alone |
+| `triage.md` | epic-triage | Only after a coder blocker: what the blocker really was, and the resolution for the coder or the decision for you |
+| `coder-blocked.md` | epic-coder | The blocked report, set aside when the coder redoes the turn |
 
 Every review starts with its verdict and a short summary, so the first few lines are enough to follow along.
 
@@ -197,7 +200,7 @@ comms/
 
 | To do this | Do this |
 |------------|---------|
-| Give direction on one epic | Write it in `comms/Exx/OWNER-NOTES.md`. All three agents read it every turn; it overrides the epic file. |
+| Give direction on one epic | Write it in `comms/Exx/OWNER-NOTES.md`. The coder, both reviewers and triage read it every turn; it overrides the epic file and any triage. |
 | Change what the UI must do | Edit [`planning/ui-requirements.md`](planning/ui-requirements.md) and add a line to its change log. The UI reviewer picks it up on the next turn. |
 | Change what an epic builds | Edit `planning/epics/Exx-*.md` before running it. |
 | Redo an approved epic | Set its row in `comms/STATUS.md` to `In progress`, add `OWNER-NOTES.md`, and run it. |
@@ -287,8 +290,9 @@ Everything the three agents say to each other is a markdown file under `comms/`.
 | `epic-coder` | Builds the epic; revises it after feedback | `turn-NN/coder.md` |
 | `plan-reviewer` | Checks the code against the plan, the architecture and the epic | `turn-NN/plan-review.md` |
 | `ui-reviewer` | Checks the running UI against `planning/ui-requirements.md` | `turn-NN/ui-review.md`, `turn-NN/screenshots/` |
-| Driver (`harness/run-epics.mjs`) | Runs the turns, keeps the indexes, stops when required | `STATUS.md`, `UI-PASS.md`, `Exx/INDEX.md`, `Exx/NEEDS-INPUT.md`, `Exx/FOR-OWNER.md` |
+| Driver (`harness/run-epics.mjs`) | Runs the turns, keeps the indexes, stops when required | `STATUS.md`, `UI-PASS.md`, `Exx/INDEX.md`, `Exx/NEEDS-INPUT.md`, `Exx/FOR-OWNER.md`, `turn-NN/checks.md` |
 | `epic-summarizer` | Writes the owner summary after approval | `Exx/SUMMARY.md` |
+| `epic-triage` | Settles a coder blocker before it reaches the owner | `turn-NN/triage.md` |
 | Owner | Gives direction | `Exx/OWNER-NOTES.md`, `planning/ui-requirements.md` |
 
 ### What a turn is
@@ -296,7 +300,19 @@ Everything the three agents say to each other is a markdown file under `comms/`.
 1. The coding agent works (turn 1: builds the epic; later turns: responds to the previous turn's reviews) and writes `coder.md`.
 2. Both reviewers review that work and write their reviews.
 
-The epic is approved when both reviews in the same turn say `APPROVED`. After 10 turns without approval, the loop stops and asks the owner. It also stops at once if any agent reports `BLOCKED - NEEDS OWNER`. When you answer a coder's blocker and run the epic again, the driver keeps the blocked report as `coder-blocked.md` in the same turn folder and the coder redoes that turn.
+The epic is approved when both reviews in the same turn say `APPROVED`. After 10 turns without approval, the loop stops and asks the owner. It also stops if a reviewer reports `BLOCKED - NEEDS OWNER`, and if the coder does and escalation (below) finds a decision only the owner can make. When you answer a coder's blocker and run the epic again, the driver keeps the blocked report as `coder-blocked.md` in the same turn folder and the coder redoes that turn.
+
+### Escalation before the owner
+
+When the coder reports `BLOCKED - NEEDS OWNER`, the driver does not stop at once:
+
+1. **Checks.** The driver runs `npm run lint`, `npm test`, `npm run build` and the full `npm run test:e2e` itself. Agents can't do this reliably, because one tool call is limited to 10 minutes and the suite takes over 20. Before the end-to-end run it waits up to 10 minutes for a quiet machine; audio specs fail with "Sound is paused" when the machine is busy. It re-runs each failing spec file on its own, then writes `turn-NN/checks.md` and commits it.
+2. **Triage.** The `epic-triage` agent reads the blocker, `checks.md` and the logs, runs targeted commands, and classifies each part of the blocker as Environment, Defect, Spec gap or Owner decision. It writes `turn-NN/triage.md` (template `comms/templates/triage.md`) with one verdict:
+   - `**Verdict:** RESOLVED`: nothing needs the owner. The driver keeps the blocked report as `coder-blocked.md`, and the coder redoes the turn following the triage's Resolution.
+   - `**Verdict:** NEEDS OWNER`: a decision only the owner can make. These are conflicting written requirements, scope or UI-requirement changes, money, accounts or credentials, privacy or security trade-offs, anything irreversible, and product choices the documents don't settle. The loop stops, and `NEEDS-INPUT.md` points to the triage's "Decision needed". Everything else is already settled under its Resolution.
+3. **Limits.** Each turn is escalated at most once. If the coder blocks again on the same turn, the loop stops for the owner. An epic gets at most 2 escalations (`TMTS_MAX_ESCALATIONS`) until the owner next answers. `TMTS_ESCALATE=0` turns escalation off. `TMTS_CHECK_TIMEOUT_MIN` (default 60) and `TMTS_QUIET_WAIT_MIN` (default 10) tune the checks.
+
+Triage never approves work with failing checks: every failure is either shown to be environmental or gets a fix. Owner notes override a triage.
 
 ### Verdict line
 
@@ -349,6 +365,7 @@ The loop does not rely on the models following instructions. The driver (`harnes
 | On a model that cannot see images, the UI reviewer does not block on what only eyes can judge; that goes to `comms/UI-PASS.md` | The driver adds the instruction to the UI reviewer's prompt (`uiReviewNote` in `harness/lib/comms.mjs`) when the profile sets `TMTS_NO_IMAGES=1`, and writes `UI-PASS.md` at approval (`writeUiPass`) |
 | No epic is left without a valid `SUMMARY.md` | Driver writes it, validates it, and refuses to start the next epic without it |
 | An agent's chained command (`cd <repo>; npm run lint 2>&1 \| tail; npm test`) runs only if every part is one it may run alone. Claude Code refuses such a line in headless runs, and the local model writes them often | Hook (`allowBash` in `harness/lib/rules.mjs`): approves the line when each part matches the allow list in `.claude/settings.json` or a read-only command, none matches the deny list, any `cd` stays in the repository, and every `>` target passes the write rules. Anything else gets the normal permission check |
+| A coder blocker reaches the owner only after the driver's own checks and a triage, and only when triage finds an owner decision; the triage agent writes only its file and does not commit | Driver (`escalate` in `harness/run-epics.mjs`, `harness/lib/escalate.mjs`: `validateTriage`, `mayEscalate`); hook (`checkWrite`, `checkBash` for `epic-triage`) |
 | Nothing with personal data or a secret is committed (see "PII and security scan" below) | Hook before every `git commit` in any session; the driver before each of its own commits, after each coder turn, and before the merge |
 
 What cannot be enforced is the quality of a review: a reviewer can still approve too easily. The validator requires evidence (screenshots, a coverage table, answered findings), not good judgment.
@@ -405,12 +422,13 @@ It exits with 3 when it finds something.
 |------|----------|
 | `CLAUDE.md` | Standing rules for anyone working in this repository |
 | `.claude/settings.json` | Pre-approved commands (npm, local git, screenshot tool) so a long run does not stall on prompts, and blocked commands (`git push`, `git reset --hard`, `git clean`, `git branch -D`, `rm -rf`). Edit it to widen or narrow what agents may do. |
-| `.claude/agents/` | Instructions for the four agents: `epic-coder`, `plan-reviewer`, `ui-reviewer`, `epic-summarizer` |
+| `.claude/agents/` | Instructions for the five agents: `epic-coder`, `plan-reviewer`, `ui-reviewer`, `epic-summarizer`, `epic-triage` |
 | `.claude/skills/run-epics/SKILL.md` | The `/run-epics` command; it starts the driver and reports the result |
 | `harness/run-epics.mjs` | The driver: runs the loop, owns every state change |
 | `harness/validate.mjs` | Checks agent files; also usable by you |
 | `harness/lib/comms.mjs` | Parsing, validation, approval gate, status and index files |
 | `harness/lib/rules.mjs`, `harness/hooks/guard.mjs` | Path and command rules applied to agent sessions through a hook in `.claude/settings.json` |
+| `harness/lib/escalate.mjs` | Escalation of a coder blocker: the driver's own checks, `checks.md`, triage validation and limits (section 5, "Escalation before the owner") |
 | `harness/lib/scan.mjs`, `harness/scan.mjs`, `harness/scan-allow.json` | The PII and security scan, its command (`npm run scan`) and the owner's allow list (section 5, "PII and security scan") |
 | `harness/profiles/` | Run profiles such as `local.json`: environment applied to every agent session, and for the local model the `flushUrl` the driver calls after each agent |
 | `harness/local/` | `start-qwen.sh` starts the local model with memory limits and saves its log; `qwen_server.py` is the launcher it runs (limits, working cache byte limit, `POST /flush`); `cache-check.mjs` tests that the server reuses its saved conversations |

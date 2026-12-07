@@ -18,6 +18,10 @@
 //   TMTS_AGENT_TIMEOUT_MIN minutes before an agent is killed (default 180)
 //   TMTS_MAX_BUDGET_USD    spend limit per agent run
 //   TMTS_SERIAL_REVIEWS=1  run the two reviewers one after the other
+//   TMTS_ESCALATE=0        stop for the owner on a coder blocker at once, without checks and triage
+//   TMTS_MAX_ESCALATIONS   escalations per epic until the owner next answers (default 2)
+//   TMTS_CHECK_TIMEOUT_MIN minutes before one of the driver's own checks is stopped (default 60)
+//   TMTS_QUIET_WAIT_MIN    minutes to wait for a quiet machine before the end-to-end run (default 10)
 //
 // Exit codes: 0 finished as asked, 2 stopped and needs the owner, 1 could not start.
 
@@ -31,13 +35,14 @@ import {
 } from './lib/comms.mjs';
 import { loadProfile, checkReachable, checkModel, flushCache } from './lib/profile.mjs';
 import { scan, formatFindings, SCAN_HELP } from './lib/scan.mjs';
+import { mayEscalate, runChecks, writeChecks, validateTriage, triageNote, TRIAGE_FILE } from './lib/escalate.mjs';
 
 let TRAILER = 'Co-Authored-By: Claude <noreply@anthropic.com>';
 let PROFILE = null; // set in main() from --local / --profile=<name>
 const MAX_TURNS = Number(process.env.TMTS_MAX_TURNS || 10);
 const TIMEOUT_MS = Number(process.env.TMTS_AGENT_TIMEOUT_MIN || 180) * 60_000;
 const CLAUDE = process.env.TMTS_CLAUDE_BIN || 'claude';
-const AGENT = { coder: 'epic-coder', plan: 'plan-reviewer', ui: 'ui-reviewer', summary: 'epic-summarizer' };
+const AGENT = { coder: 'epic-coder', plan: 'plan-reviewer', ui: 'ui-reviewer', summary: 'epic-summarizer', triage: 'epic-triage' };
 
 const flags = new Set(process.argv.slice(2).filter((a) => a.startsWith('--')));
 const target = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'next';
@@ -273,9 +278,12 @@ function commitStopNote(epic, scanStopped = false) {
   commit(`${epic}: stopped for owner input`, scanStopped ? own : ['-A']);
 }
 
-const baseTurn = (epic) => {
-  try { return JSON.parse(read(path.join(commsDir(epic), '.loop-state.json'))).baseTurn || 0; } catch { return 0; }
+const loopStateFile = (epic) => path.join(commsDir(epic), '.loop-state.json');
+const loopState = (epic) => {
+  try { return JSON.parse(read(loopStateFile(epic))) || {}; } catch { return {}; }
 };
+const baseTurn = (epic) => loopState(epic).baseTurn || 0;
+
 
 async function runEpic(epic) {
   const table = readEpicTable();
@@ -327,19 +335,21 @@ async function loopEpic(epic) {
     // Coding agent
     if (validateCoder(epic, turn).errors.length) {
       const base = git(['rev-parse', 'HEAD']).out;
+      const triaged = fs.existsSync(path.join(turnDir(epic, turn), TRIAGE_FILE));
       await runValidated('coder', epic, turn, () => {
         const v = validateCoder(epic, turn, { strict: true }).errors;
         const scope = checkCoderScope(epic, turn, base);
         if (scope.bad.length) throw new Stop(`The coder changed files it may not touch:\n- ${scope.bad.join('\n- ')}\nReview and revert them, then run the command again.`);
         if (scope.uncommitted.length) v.push(`uncommitted changes outside comms/: ${scope.uncommitted.join(', ')}. Commit them as "${epic} turn ${turn}: ...".`);
         return v;
-      });
+      }, triaged ? triageNote(epic, turn) : '');
     }
     const coder = validateCoder(epic, turn).parsed;
     commit(`${epic} turn ${turn}: coder report`);
     scanBranch(epic, `turn ${turn}`);
     if (coder.statuses[0] === 'BLOCKED - NEEDS OWNER') {
-      stopForOwner(epic, done, 'The coding agent reported a blocker', `See "Blocker" in comms/${epic}/turn-${pad(turn)}/coder.md.`);
+      await escalate(epic, turn, done); // returns only when triage resolved it; the coder then redoes this turn
+      continue;
     }
     const twice = repeatedDisputes(epic, turn, baseTurn(epic));
     if (twice.length) {
@@ -384,6 +394,41 @@ async function loopEpic(epic) {
       return await approve(epic, turn);
     }
   }
+}
+
+/**
+ * A coder blocker, before it goes to the owner (README.md, section 5 "Escalation before the owner"): the driver runs
+ * the checks itself, the triage agent classifies the blocker, and only an owner decision stops the loop.
+ */
+async function escalate(epic, turn, done) {
+  const t = pad(turn);
+  const blocked = `comms/${epic}/turn-${t}/coder.md`;
+  const state = loopState(epic);
+  const may = mayEscalate(state.escalations, turn);
+  if (!may.ok) {
+    const triaged = fs.existsSync(path.join(turnDir(epic, turn), TRIAGE_FILE)) ? ` An earlier triage for this turn is in comms/${epic}/turn-${t}/${TRIAGE_FILE}.` : '';
+    stopForOwner(epic, done, 'The coding agent reported a blocker', `See "Blocker" in ${blocked}. Not escalated: ${may.why}.${triaged}`);
+  }
+  log(`${epic} T${turn}: the coder reported a blocker; escalating (driver checks, then triage) before asking the owner`);
+  writeChecks(epic, turn, await runChecks(epic, turn, { log }));
+  commit(`${epic} turn ${turn}: escalation checks`);
+
+  await runValidated('triage', epic, turn, () => {
+    const stray = checkReviewerScope(epic, turn);
+    if (stray.length) throw new Stop(`The triage agent changed files outside comms/${epic}/turn-${t}/:\n- ${stray.join('\n- ')}\nReview and revert them, then run the command again.`);
+    return validateTriage(epic, turn).errors;
+  });
+  fs.writeFileSync(loopStateFile(epic), JSON.stringify({ ...state, escalations: { ...(state.escalations || {}), [turn]: ((state.escalations || {})[turn] || 0) + 1 } }));
+  const verdict = validateTriage(epic, turn).parsed.verdict;
+  commit(`${epic} turn ${turn}: triage ${verdict.toLowerCase()}`);
+  log(`${epic} T${turn}: triage ${verdict}`);
+
+  if (verdict === 'NEEDS OWNER') {
+    stopForOwner(epic, done, 'The coding agent reported a blocker, and triage found a decision only you can make', `See "Decision needed" in comms/${epic}/turn-${t}/${TRIAGE_FILE}. Everything else is already settled under "Resolution" there, and the driver's check results are in checks.md beside it. The blocked report is ${blocked}.`);
+  }
+  const setAside = setAsideBlockedCoder(epic);
+  commit(`${epic} turn ${turn}: blocker resolved by triage; the coder redoes the turn`);
+  log(`${epic} T${turn}: blocker resolved by triage; the blocked report is kept as ${setAside}; the coder redoes turn ${turn}`);
 }
 
 /** Scans everything the epic branch adds over main, and its commit emails. Stops before any review or merge. */
