@@ -42,6 +42,10 @@ export function checkWrite(filePath, env = process.env) {
     if (rel.startsWith(turnPath)) return null;
     return `Blocked: reviewers may write only inside ${turnPath} (tried ${rel}). Report source problems as findings; do not fix them.`;
   }
+  if (role === 'epic-triage') {
+    if (rel === `${turnPath}triage.md`) return null;
+    return `Blocked: triage may write only ${turnPath}triage.md (tried ${rel}). Put fixes in the Resolution for the coder; do not make them.`;
+  }
   if (role === 'epic-summarizer') {
     if (rel === `comms/${epic}/SUMMARY.md`) return null;
     return `Blocked: the summarizer may write only comms/${epic}/SUMMARY.md (tried ${rel}).`;
@@ -144,7 +148,7 @@ export function checkBash(command, env = process.env, scanFn = scan) {
   const role = env.TMTS_ROLE;
   if (role) {
     if (AGENT_GIT_BLOCKED.test(cmd)) return 'Blocked: agents do not switch, merge, reset or otherwise manage branches. The driver does that.';
-    if ((role === 'plan-reviewer' || role === 'ui-reviewer' || role === 'epic-summarizer') && REVIEWER_GIT_BLOCKED.test(cmd)) {
+    if (['plan-reviewer', 'ui-reviewer', 'epic-summarizer', 'epic-triage'].includes(role) && REVIEWER_GIT_BLOCKED.test(cmd)) {
       return 'Blocked: this role writes its file and does not commit. The driver commits.';
     }
   }

@@ -16,6 +16,7 @@ Your prompt gives you an epic id and a turn number.
 4. `comms/<epic>/OWNER-NOTES.md` if it exists — owner instructions override the epic file.
 5. `comms/<epic>/turn-<nn>/coder.md` — the coding agent's report for this turn.
 6. On turn 2 or later: your own review from the previous turn.
+7. If the turn folder has `checks.md` and `triage.md`, the coder was blocked and the blocker was triaged: `checks.md` is the driver's own check run, and the coder's work this turn should follow the triage's Resolution.
 
 ## What to check
 

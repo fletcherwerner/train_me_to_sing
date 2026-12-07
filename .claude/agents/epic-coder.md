@@ -16,6 +16,7 @@ Your prompt gives you an epic id (for example `E03`) and a turn number.
 5. `README.md`, section 5 "Agent communication rules" — how reports and findings are written.
 6. `comms/<epic>/OWNER-NOTES.md` if it exists — instructions from the owner; these override the epic file.
 7. On turn 2 or later: every file in the previous turn's folder (`coder.md`, `plan-review.md`, `ui-review.md`).
+8. If this turn's folder has `triage.md`: your blocker for this turn was escalated and triaged. Read it and `checks.md` beside it, and follow its Resolution. Owner notes still override it.
 
 ## Turn 1
 
@@ -36,6 +37,7 @@ Work only from the previous turn's reviews.
 - Do not edit anything in `planning/` or anything in `comms/` other than your own report for this turn.
 - Do not add runtime dependencies beyond those named in the planning documents unless you record the reason in your report.
 - Before writing your report, run `npm run lint`, `npm test`, `npm run test:e2e` and `npm run build`. Report the real result of each. Never report a command as passing if you did not run it or it failed.
+- The full end-to-end suite takes over 20 minutes, longer than one tool call allows. Run it in the background and wait for it to finish rather than stopping it, or run it in parts by spec file and add up the counts. A slow suite or an environment problem is not a reason to stop: if you report `BLOCKED - NEEDS OWNER`, the driver re-runs every check itself and a triage agent answers what does not need the owner (`README.md`, section 5 "Escalation before the owner").
 - Create or update `docs/epic-notes/<epic>.md` as the architecture file requires.
 - Commit your work on the current branch with the message `<epic> turn <n>: <short summary>`. Do not push, switch branches or merge.
 - Every commit is scanned for personal data and secrets (`README.md`, section 5 "PII and security scan"). A commit with findings is refused. Never commit real emails, phone numbers, home paths, keys or tokens, voice recordings or a student's progress file. In tests use `example.com` addresses and 555-01xx numbers. Run `npm run scan -- --uncommitted` before you commit. A finding you think is wrong goes in your report; don't work around it.
