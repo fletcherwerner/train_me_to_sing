@@ -207,6 +207,8 @@ a.list-row:hover { background: var(--surface-2); }
 .dialog__text p { margin: 0 0 var(--space-2); }
 .dialog__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; }
 .dialog__actions .btn { flex: 1 1 auto; }
+.dialog__footer { margin-top: var(--space-4); color: var(--muted); }
+.dialog__footer p { margin: 0 0 var(--space-2); }
 
 /* ---------- Toast ---------- */
 .toast-region { position: fixed; left: var(--space-4); right: var(--space-4); bottom: calc(var(--tabbar-h) + var(--space-4) + env(safe-area-inset-bottom)); z-index: 150; display: flex; justify-content: center; pointer-events: none; }
@@ -241,6 +243,10 @@ a.list-row:hover { background: var(--surface-2); }
   /* Results: every action on its own full-width row, in the order written (E19 R8). */
   .action-bar--stack .action-bar__inner { flex-direction: column; flex-wrap: nowrap; }
   .action-bar--stack .action-bar__inner > .btn { flex: none; width: 100%; }
+}
+/* At most two secondary actions to a row, so their words do not break over three lines. A short window keeps one row. */
+@media (max-width: 719px) and (min-height: 721px) {
+  .action-bar:not(.action-bar--stack) .action-bar__inner > .btn:not(.btn--primary) { flex: 1 1 calc(50% - var(--space-2)); }
 }
 @media (min-width: 720px) {
   /* The primary sits on the right on the laptop. */

@@ -11,6 +11,10 @@ export interface SequenceStripProps {
   accuracies?: (number | undefined)[];
   /** Why a note was missed, in plain words (results view). Shown on the miss chip. */
   reasons?: (string | undefined)[];
+  /** A small extra line per chip (match results: how fast it was found). */
+  details?: (string | undefined)[];
+  /** Overrides the `chip-<n>` test id. */
+  chipTestId?: (index: number) => string;
   onChipPress?: (index: number) => void;
   /** Show every chip (results view); the live run caps the strip at three rows. */
   expanded?: boolean;
@@ -21,7 +25,18 @@ const PX_PER_SEC = 40;
 const MIN_W = 28;
 const MIN_W_RESULT = 60; // wide enough for "F#3" and "✗ miss" on a phone
 
-export function SequenceStrip({ notes, currentIndex, results, accuracies, reasons, onChipPress, expanded, testId }: SequenceStripProps) {
+export function SequenceStrip({
+  notes,
+  currentIndex,
+  results,
+  accuracies,
+  reasons,
+  details,
+  chipTestId,
+  onChipPress,
+  expanded,
+  testId,
+}: SequenceStripProps) {
   const currentRef = useRef<HTMLLIElement | null>(null);
 
   const listRef = useRef<HTMLOListElement | null>(null);
@@ -40,7 +55,7 @@ export function SequenceStrip({ notes, currentIndex, results, accuracies, reason
 
   return (
     <ol
-      className={expanded ? 'sequence-strip sequence-strip--expanded' : 'sequence-strip'}
+      className={`sequence-strip${expanded ? ' sequence-strip--expanded' : ''}${details ? ' sequence-strip--detailed' : ''}`}
       aria-label="Exercise notes"
       ref={listRef}
       data-testid={testId}
@@ -66,9 +81,11 @@ export function SequenceStrip({ notes, currentIndex, results, accuracies, reason
             ) : null}
             {r === false ? (
               <span className="sequence-chip__mark" data-testid={`note-accuracy-${n.index}`}>
-                ✗ {reasons?.[n.index] ?? `miss${accText}`}
+                ✗ {reasons?.[n.index] ?? 'miss'}
+                {accText}
               </span>
             ) : null}
+            {details?.[n.index] ? <span className="sequence-chip__detail">{details[n.index]}</span> : null}
           </>
         );
         return (
@@ -76,7 +93,7 @@ export function SequenceStrip({ notes, currentIndex, results, accuracies, reason
             key={n.index}
             ref={isCurrent ? currentRef : undefined}
             className={cls.join(' ')}
-            data-testid={`chip-${n.index}`}
+            data-testid={chipTestId ? chipTestId(n.index) : `chip-${n.index}`}
             aria-current={isCurrent ? 'true' : undefined}
             // Duration only sets a minimum width; the chip grows to fit its text.
             style={{ minWidth: Math.max(r === undefined ? MIN_W : MIN_W_RESULT, n.durationSec * PX_PER_SEC) }}

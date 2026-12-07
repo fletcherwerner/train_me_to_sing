@@ -357,10 +357,12 @@ test('import prompt is boxed, in view; Merge is primary and Replace is danger', 
   await expect(page.getByTestId('import-prompt').getByRole('button', { name: 'Merge' })).toHaveClass(/btn--primary/);
   await expect(page.getByTestId('import-prompt').getByRole('button', { name: 'Replace' })).toHaveClass(/btn--danger/);
   await expect(page.getByText('Replace deletes the range and progress on this device. This cannot be undone.')).toBeVisible();
-  // The dialog traps focus: it is inside the prompt (E19 kit Dialog).
-  await expect
-    .poll(() => page.evaluate(() => document.activeElement?.closest('[data-testid="import-prompt"]') !== null))
-    .toBe(true);
+  // Focus starts on the safe choice, so Enter never deletes anything (E19 kit Dialog).
+  await expect(page.getByTestId('import-prompt').getByRole('button', { name: 'Merge' })).toBeFocused();
+  // Esc still closes after a click on the dialog's own text has taken focus away from its buttons.
+  await page.getByTestId('import-summary').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('import-prompt')).toHaveCount(0);
 });
 
 test('production build: Settings shows "Open the tuner" but not the other developer pages', async ({ page }) => {

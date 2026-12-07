@@ -1,4 +1,5 @@
-import { ActionBar, Button, ScreenHeader } from '../components/kit';
+import { ActionBar, Button, Card, ScreenHeader } from '../components/kit';
+import { useAppStore } from '../../storage/store';
 import { useEffect, useRef, useState } from 'react';
 import { ensureAudioRunning } from '../../audio/audioEngine';
 import { isMicMissing, MIC_MISSING_MSG, SOUND_PAUSED_MSG } from '../audioMessages';
@@ -34,6 +35,7 @@ function statusOf(frame: PitchFrame | null): { kind: 'silent' | 'quiet' | 'noisy
 }
 
 export function MicCheck() {
+  const range = useAppStore((s) => s.range);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [frame, setFrame] = useState<PitchFrame | null>(null);
@@ -116,6 +118,7 @@ export function MicCheck() {
   return (
     <main className="screen mic-check has-action-bar">
       <ScreenHeader title="Mic check" parent="/settings" />
+      <Card>
       <p>Tap Start, then sing or hum a steady note. The bar shows how loud we hear you, and each note you hold is caught below.</p>
       <ActionBar>
         {running ? (
@@ -157,7 +160,12 @@ export function MicCheck() {
         </>
       ) : null}
 
-      <PianoKeyboard lowMidi={KB_LOW} highMidi={KB_HIGH} sungMidi={frame?.midi ?? null} />
+      <PianoKeyboard
+        lowMidi={KB_LOW}
+        highMidi={KB_HIGH}
+        sungMidi={frame?.midi ?? null}
+        rangeMarkers={range ?? undefined}
+      />
 
       <section className="mic-check__caught" aria-label="Notes caught">
         <h2>Notes caught</h2>
@@ -179,6 +187,7 @@ export function MicCheck() {
           <p className="mic-check__empty">None yet. Hold a note for a moment to catch it.</p>
         )}
       </section>
+      </Card>
     </main>
   );
 }

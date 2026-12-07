@@ -20,10 +20,18 @@ export function BestAccuracyLine({ lessonId }: { lessonId: string }) {
 
 /**
  * The results lines. `prevBest` is the stored best from before this attempt was saved.
- * Line one is the accuracy on its own. Line two is "Your best so far" (R4: a best is never a celebration beside "Not yet"),
- * with "New best!" and what it beat when this run set it.
+ * Line one is the accuracy on its own. Line two is "Your best so far", with "New best!" and what it beat only when a
+ * passed run set it (R4: a best is never a celebration beside "Not yet").
  */
-export function AccuracyResultLine({ accuracy, prevBest }: { accuracy: number; prevBest: number | undefined }) {
+export function AccuracyResultLine({
+  accuracy,
+  prevBest,
+  passed,
+}: {
+  accuracy: number;
+  prevBest: number | undefined;
+  passed: boolean;
+}) {
   // Compare the rounded values the student sees, so "87%" never reads as not beating "87%".
   const notBeaten = prevBest !== undefined && Math.round(accuracy * 100) <= Math.round(prevBest * 100);
   const best = notBeaten ? (prevBest ?? 0) : accuracy;
@@ -32,7 +40,7 @@ export function AccuracyResultLine({ accuracy, prevBest }: { accuracy: number; p
       <p className="lesson-accuracy__main">Accuracy {pct(accuracy)}</p>
       <p className="lesson-accuracy__best">
         <span data-testid="best-accuracy">Your best so far: {pct(best)}</span>
-        {!notBeaten ? (
+        {passed && !notBeaten ? (
           <>
             {' '}
             <strong className="lesson-accuracy__new">New best!</strong>

@@ -4,8 +4,8 @@ import { useAppStore } from '../storage/store';
 import { todayString } from '../storage/today';
 import { dueReviews } from '../core/progress/review';
 import { Icon, type IconName } from '../ui/components/Icon';
-import { documentTitle } from './routeMeta';
-import { recordNavigation, TAB_LABELS, TAB_PATHS, type TabPath } from './navTrail';
+import { documentTitle } from '../ui/navigation/routeMeta';
+import { recordNavigation, TAB_LABELS, TAB_PATHS, type TabPath } from '../ui/navigation/navTrail';
 
 const TAB_ICONS: Record<TabPath, IconName> = {
   '/': 'home',

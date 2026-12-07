@@ -58,6 +58,21 @@ describe('Dialog', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('still closes on Esc when focus has fallen to the page, as after a click on its text', () => {
+    const onClose = vi.fn();
+    open(onClose);
+    fireEvent.click(screen.getByText('Some text'));
+    (document.activeElement as HTMLElement).blur();
+    expect(document.body).toHaveFocus();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('never focuses a destructive button by itself', () => {
+    render(<Dialog title="T" onClose={vi.fn()} actions={<><button className="btn--danger">Wipe</button><button>Keep</button></>} />);
+    expect(screen.getByRole('button', { name: 'Keep' })).toHaveFocus();
+  });
+
   it('gives focus back to what had it before it opened', () => {
     function Host() {
       const [shown, setShown] = useState(false);

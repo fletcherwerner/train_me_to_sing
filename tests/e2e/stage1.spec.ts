@@ -65,7 +65,9 @@ for (const size of SIZES) {
       await expect(page.getByTestId('match-line-0')).toContainText('Found in');
       await expect(page.getByTestId('results-score')).toContainText('6 of 6', { timeout: 100000 });
       await expect(page.getByTestId('results-verdict')).toHaveText('Passed');
-      await expect(page.getByTestId('match-result-0')).toContainText('✓ Found in');
+      // E19: the results are chips, as in every lesson: "✓ hit" with how it was found under it.
+      await expect(page.getByTestId('match-result-0')).toContainText('✓ hit');
+      await expect(page.getByTestId('match-result-0')).toContainText('Found in');
       await expect(page.getByTestId('match-result-0')).toContainText('on the note');
       await expect(page.getByTestId('results-accuracy')).toContainText(/Accuracy \d+%/);
       expect(await noSideScroll(page)).toBe(true);

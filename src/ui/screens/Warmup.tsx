@@ -17,6 +17,7 @@ import { useLiveAttempt } from '../hooks/useLiveAttempt';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { getTolerance } from '../../core/scoring/tolerance';
 import { flushPracticeTime, usePracticeTime } from '../hooks/usePracticeTime';
+import { usePianoKeyPx } from '../hooks/usePianoKeyPx';
 import { buildRunRecord } from '../../core/insights/record';
 import { todayString } from '../../storage/today';
 
@@ -27,6 +28,7 @@ import { todayString } from '../../storage/today';
 export function Warmup({ range, onDone }: { range: StudentRange; onDone: () => void }) {
   const latencyMs = useAppStore((s) => s.settings.latencyOffsetMs);
   const logRun = useAppStore((s) => s.logRun);
+  const keyPx = usePianoKeyPx();
   /** Wall-clock start of the warm-up, for the logged duration only. */
   const startedAtRef = useRef(Date.now());
   const glides = useMemo(() => warmupGlides(range), [range]);
@@ -149,11 +151,10 @@ export function Warmup({ range, onDone }: { range: StudentRange; onDone: () => v
         beatInBar={live.position.beatInBar}
         countInRemaining={live.position.countInRemaining}
       />
-      <PitchGraph exercise={ex} range={range} startSec={handle?.startSec ?? null} frames={frames} showSung />
-      <GraphLegend />
+      {/* The piano leads, the graph follows, as on every training screen (UR-01). */}
       <div className="warmup-piano">
         <PianoKeyboard
-          keyHeight={54}
+          keyPx={keyPx}
           lowMidi={disp.lowMidi}
           highMidi={disp.highMidi}
           targetMidi={live.targetMidi}
@@ -165,6 +166,8 @@ export function Warmup({ range, onDone }: { range: StudentRange; onDone: () => v
         Target: {live.targetMidi === null ? '—' : midiToName(live.targetMidi)} · Sung:{' '}
         {live.sungMidi === null ? '—' : midiToName(live.sungMidi)}
       </p>
+      <PitchGraph exercise={ex} range={range} startSec={handle?.startSec ?? null} frames={frames} showSung />
+      <GraphLegend />
       {notice ? (
         <p className="tuner-error" role="alert">
           {notice}

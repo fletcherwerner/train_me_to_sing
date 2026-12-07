@@ -22,6 +22,7 @@ import { NoteGuide } from '../../components/NoteGuide';
 import { PianoKeyboard } from '../../components/PianoKeyboard';
 import { SequenceStrip } from '../../components/SequenceStrip';
 import { useLiveAttempt } from '../../hooks/useLiveAttempt';
+import { usePianoKeyPx } from '../../hooks/usePianoKeyPx';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { CompetitionResults } from './CompetitionResults';
 import type { CompetitionMic } from './useCompetitionMic';
@@ -52,6 +53,7 @@ export function CompetitionRun({
   onNewCompetition: () => void;
 }) {
   const latencyMs = useAppStore((s) => s.settings.latencyOffsetMs);
+  const keyPx = usePianoKeyPx();
   const [state, dispatch] = useReducer(competitionReducer, names, createCompetition);
   const [handle, setHandle] = useState<PlaybackHandle | null>(null);
   const handleRef = useRef<PlaybackHandle | null>(null);
@@ -265,7 +267,7 @@ export function CompetitionRun({
       />
       <NoteGuide target={midiToName(target)} cents={cents} toleranceCents={tol.cents} showDot={!listening} />
       <PianoKeyboard
-        keyHeight={54}
+        keyPx={keyPx}
         lowMidi={keyboard.lowMidi}
         highMidi={keyboard.highMidi}
         targetMidi={live.targetMidi ?? (handle ? null : ex.notes[0].midi)}

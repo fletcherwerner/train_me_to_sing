@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ActionBar, Button, ScreenHeader } from '../components/kit';
+import { ActionBar, Button, Card, ScreenHeader } from '../components/kit';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ensureAudioRunning, now, watchAudioClock } from '../../audio/audioEngine';
 import {
@@ -236,8 +236,10 @@ export function RangeSetup() {
     return (
       <main className="screen range-setup has-action-bar">
         {heading}
-        <p>Put on headphones. You will hold your lowest comfortable note, then your highest.</p>
-        {error && <p className="range-error">{error}</p>}
+        <Card>
+          <p>Put on headphones. You will hold your lowest comfortable note, then your highest.</p>
+          {error && <p className="range-error">{error}</p>}
+        </Card>
         <ActionBar>
           <Button variant="primary" size="lg" onClick={start}>
             Start
@@ -254,30 +256,32 @@ export function RangeSetup() {
     return (
       <main className="screen range-setup has-action-bar">
         {heading}
-        <p className="range-range-display">
-          Your range: {midiToName(low)} – {midiToName(high)} ({span} semitones)
-        </p>
-        <PianoKeyboard
-          lowMidi={kbLow}
-          highMidi={kbHigh}
-          rangeMarkers={{ lowMidi: low, highMidi: high }}
-          onKeyPress={playNote}
-        />
-        <div className="range-nudge">
-          <span>Low:</span>
-          <button className="btn" onClick={() => nudgeLow(-1)} aria-label="Lower the low note">−</button>
-          <span>{midiToName(low)}</span>
-          <button className="btn" onClick={() => nudgeLow(1)} aria-label="Raise the low note">+</button>
-        </div>
-        <div className="range-nudge">
-          <span>High:</span>
-          <button className="btn" onClick={() => nudgeHigh(-1)} aria-label="Lower the high note">−</button>
-          <span>{midiToName(high)}</span>
-          <button className="btn" onClick={() => nudgeHigh(1)} aria-label="Raise the high note">+</button>
-        </div>
-        {span < WARN_SPAN && (
-          <p className="range-warning">Your range is narrow, so some lessons will not fit.</p>
-        )}
+        <Card>
+          <p className="range-range-display">
+            Your range: {midiToName(low)} – {midiToName(high)} ({span} semitones)
+          </p>
+          <PianoKeyboard
+            lowMidi={kbLow}
+            highMidi={kbHigh}
+            rangeMarkers={{ lowMidi: low, highMidi: high }}
+            onKeyPress={playNote}
+          />
+          <div className="range-nudge">
+            <span>Low:</span>
+            <Button onClick={() => nudgeLow(-1)} aria-label="Lower the low note">−</Button>
+            <span>{midiToName(low)}</span>
+            <Button onClick={() => nudgeLow(1)} aria-label="Raise the low note">+</Button>
+          </div>
+          <div className="range-nudge">
+            <span>High:</span>
+            <Button onClick={() => nudgeHigh(-1)} aria-label="Lower the high note">−</Button>
+            <span>{midiToName(high)}</span>
+            <Button onClick={() => nudgeHigh(1)} aria-label="Raise the high note">+</Button>
+          </div>
+          {span < WARN_SPAN && (
+            <p className="range-warning">Your range is narrow, so some lessons will not fit.</p>
+          )}
+        </Card>
         <ActionBar>
           <Button variant="primary" size="lg" onClick={save}>
             Save
@@ -291,6 +295,7 @@ export function RangeSetup() {
   return (
     <main className="screen range-setup has-action-bar">
       {heading}
+      <Card>
       {step === 'fail' ? (
         <>
           <p className="range-error">{error}</p>
@@ -356,6 +361,7 @@ export function RangeSetup() {
           )}
         </>
       )}
+      </Card>
     </main>
   );
 }

@@ -88,6 +88,8 @@
   --shadow-2: 0 6px 20px rgb(60 40 10 / 16%);
 
   /* Motion. */
+  /* Smoothing for things that follow the voice or the clock: short enough to show no lag. */
+  --dur-live: 30ms;
   --dur-fast: 120ms;
   --dur-med: 200ms;
   --dur-slow: 400ms;
@@ -154,6 +156,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --dur-live: 0ms;
     --dur-fast: 0ms;
     --dur-med: 0ms;
     --dur-slow: 0ms;

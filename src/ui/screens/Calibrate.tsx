@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ActionBar, Button, ScreenHeader } from '../components/kit';
+import { ActionBar, Button, Card, ScreenHeader } from '../components/kit';
 import { useAppStore } from '../../storage/store';
 import { ensureAudioRunning, now, watchAudioClock } from '../../audio/audioEngine';
 import {
@@ -162,6 +162,7 @@ export function Calibrate() {
     <main className="screen has-action-bar">
       <ScreenHeader title="Calibrate timing" parent="/settings" />
 
+      <Card>
       {phase === 'intro' || phase === 'failed' || phase === 'error' ? (
         <>
           <p>
@@ -224,6 +225,7 @@ export function Calibrate() {
           {saved ? <p role="status">Saved.</p> : null}
         </>
       ) : null}
+      </Card>
     </main>
   );
 }

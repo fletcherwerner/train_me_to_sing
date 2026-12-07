@@ -8,17 +8,19 @@ import {
   type CategoryId,
   type CategoryStat,
 } from './categories';
-import type { RunRecord } from './types';
+import type { NoteRecord, RunRecord } from './types';
 
 export interface FocusItem {
-  /** A category id, or 'positive' for the best thing about a clean run. */
-  id: CategoryId | 'positive';
+  /** A category id; 'octave' or 'silent' (not pitch categories); or 'positive' for the best thing about a clean run. */
+  id: CategoryId | 'positive' | 'octave' | 'silent';
   name: string;
   evidence: string;
   /** Absent on a positive line. */
   tip?: string;
   /** A built-in lesson that practises it. */
   lessonId?: string;
+  /** Nothing was heard: the next action is the mic check. */
+  micCheck?: boolean;
 }
 
 export const MAX_FOCUS = 2;
@@ -47,43 +49,92 @@ export function positiveLine(run: RunRecord): FocusItem {
     evidence = `${within10} of ${notes.length} notes within 10 cents.`;
   } else {
     name = 'You kept going';
-    evidence = `you sang through ${notes.length === 0 ? 'the run' : `${notes.length} ${notes.length === 1 ? 'note' : 'notes'}`}. Every run trains your ear and voice.`;
+    const sung = notes.filter((n) => n.c !== null).length;
+    evidence = `you sang through ${sung === 0 ? 'the run' : `${sung} ${sung === 1 ? 'note' : 'notes'}`}. Every run trains your ear and voice.`;
   }
   return { id: 'positive', name, evidence };
 }
 
+/** The reason a note was missed, grouped by what the student should change. Null: no single kind. */
+type MissKind = 'silent' | 'octave' | 'low' | 'high' | 'timing' | 'wavered' | 'slid';
+
+function missKind(n: NoteRecord): MissKind | null {
+  if (n.r === 'silent') return 'silent';
+  if (n.r === 'wrong-octave' || (n.r === 'wrong-note' && n.oct)) return 'octave';
+  if (n.r === 'early' || n.r === 'late') return 'timing';
+  if (n.r === 'wavered') return 'wavered';
+  if (n.r === 'scooped' || n.r === 'slid') return 'slid';
+  if (n.r !== 'wrong-note' || n.c === null || n.c === 0) return null;
+  return n.c < 0 ? 'low' : 'high';
+}
+
+const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+
 /**
  * A short run can be too small for a pitch area to qualify (it needs several voiced notes), yet still miss every note
- * the same way: all low, or all high. Then the tip should say so, not "You kept going" (E19 R6, UR-14).
+ * the same way: all low, all late, never heard, and so on. Then the tip says so, not "You kept going" (E19 R6, UR-14).
  */
 export function consistentMiss(run: RunRecord): FocusItem | null {
   const missed = (run.notes ?? []).filter((n) => n.r !== undefined);
-  if (missed.length === 0 || missed.some((n) => n.c === null || n.oct || n.r !== 'wrong-note')) return null;
-  const low = missed.every((n) => (n.c as number) < 0);
-  const high = missed.every((n) => (n.c as number) > 0);
-  if (!low && !high) return null;
-  const cents = missed.map((n) => Math.abs(n.c as number)).sort((a, b) => a - b);
-  const typical = Math.round(cents[Math.floor(cents.length / 2)]);
-  const info = categoryInfo(low ? 'flat' : 'sharp');
-  const which = missed.length === 1 ? 'The missed note was' : missed.length === 2 ? 'Both missed notes were' : `All ${missed.length} missed notes were`;
-  return {
-    id: info.id,
-    name: info.name,
-    evidence: `${which} ${low ? 'low' : 'high'}, by about ${typical} cents.`,
-    tip: info.tip,
-    lessonId: info.lessonId,
+  if (missed.length === 0) return null;
+  const kind = missKind(missed[0]);
+  if (kind === null || missed.some((n) => missKind(n) !== kind)) return null;
+  const subject =
+    missed.length === 1 ? 'The missed note' : missed.length === 2 ? 'Both missed notes' : `All ${missed.length} missed notes`;
+  const was = missed.length === 1 ? 'was' : 'were';
+  const from = (id: CategoryId, evidence: string): FocusItem => {
+    const info = categoryInfo(id);
+    return { id, name: info.name, evidence, tip: info.tip, lessonId: info.lessonId };
   };
+  switch (kind) {
+    case 'low':
+    case 'high': {
+      const typical = Math.round(median(missed.map((n) => Math.abs(n.c as number))));
+      return from(kind === 'low' ? 'flat' : 'sharp', `${subject} ${was} ${kind}, by about ${typical} cents.`);
+    }
+    case 'timing': {
+      const when = missed.every((n) => n.r === 'late') ? 'late' : missed.every((n) => n.r === 'early') ? 'early' : 'early or late';
+      return from('timing', `${subject} started ${when}.`);
+    }
+    case 'wavered':
+      return from('unsteady', `${subject} drifted off before the end.`);
+    case 'slid':
+      return from('sliding', `${subject} ${was} slid into.`);
+    case 'silent':
+      return {
+        id: 'silent',
+        name: 'We did not hear you',
+        evidence: `${subject} had no sound.`,
+        tip: 'Check the mic, move a little closer and sing out.',
+        micCheck: true,
+      };
+    case 'octave': {
+      // A melody run keeps how far off the voice was; a match run keeps it folded into one octave.
+      const off = median(missed.map((n) => n.c ?? 0));
+      const where = off <= -600 ? 'an octave too low' : off >= 600 ? 'an octave too high' : 'in a different octave';
+      const change = off <= -600 ? 'sing higher' : off >= 600 ? 'sing lower' : 'match how high it is';
+      return {
+        id: 'octave',
+        name: 'Wrong octave',
+        evidence: `${subject} ${was} the right note, ${where}.`,
+        tip: `You're singing in a different octave. Listen to the first note again and ${change}.`,
+      };
+    }
+  }
 }
 
 /**
  * What to work on after one run: at most 2 areas, the furthest over their threshold first (table order breaks ties).
- * At Learn level, one. A clean run gets its best point instead. Never empty.
+ * At Learn level, one. A run where no note was heard, or every note was in the wrong octave, says only that.
+ * A clean run gets its best point instead. Never empty.
  */
 export function runFocus(run: RunRecord, opts: Omit<AnalyseOptions, 'minimums'> = {}): FocusItem[] {
+  const miss = consistentMiss(run);
+  const everyNoteMissed = (run.notes ?? []).every((n) => n.r !== undefined);
+  if (miss && everyNoteMissed && (miss.id === 'silent' || miss.id === 'octave')) return [miss];
   const { stats } = analyse([run], { ...opts, minimums: RUN_MINIMUMS });
   const items = focusFromStats(stats, run.level === 'learn' ? 1 : MAX_FOCUS);
   if (items.length > 0) return items;
-  const miss = consistentMiss(run);
   return miss ? [miss] : [positiveLine(run)];
 }
 

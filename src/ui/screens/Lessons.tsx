@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAppStore } from '../../storage/store';
 import { todayString } from '../../storage/today';
 import { nextLesson } from '../../core/progress/next';
@@ -108,10 +108,11 @@ export function Lessons() {
               <p className="lessons__info" data-testid="stage-2-note">
                 <Icon name="info" size={18} />
                 <span>
-                  Stricter than Stage 1: tighter pitch, longer holds and tighter timing. Calibrate timing first.{' '}
-                  <ButtonLink variant="ghost" to={{ pathname: '/settings/calibrate', search }} className="lessons__inline-link">
-                    Calibrate timing
-                  </ButtonLink>
+                  Stricter than Stage 1: tighter pitch, longer holds and tighter timing.{' '}
+                  <Link to={{ pathname: '/settings/calibrate', search }} className="lessons__inline-link">
+                    Calibrate timing first
+                  </Link>
+                  .
                 </span>
               </p>
             ) : null}

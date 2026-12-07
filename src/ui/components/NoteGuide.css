@@ -76,7 +76,7 @@
   width: 0;
   height: 0;
   /* Short enough to follow the voice with no visible lag. */
-  transition: transform 30ms linear;
+  transition: transform var(--dur-live) linear;
 }
 
 .note-guide__dot {

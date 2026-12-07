@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { ScreenHeader } from '../components/kit/ScreenHeader';
-import { Button, Card, TextField } from '../components/kit';
+import { ActionBar, Button, Card, TextField } from '../components/kit';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../../storage/store';
 import { midiToName } from '../../core/music/notes';
@@ -122,17 +122,10 @@ export function ImportMidi() {
   };
 
   return (
-    <main className="screen import-midi">
+    <main className="screen import-midi has-action-bar">
       <ScreenHeader title="Add a song" parent="/lessons" />
-      <p>Choose a .mid file, pick the track with the melody, and add it as a lesson.</p>
-      <p>
-        <Button
-          variant={parsed ? 'secondary' : 'primary'}
-          onClick={() => fileRef.current?.click()}
-          data-testid="midi-button"
-        >
-          Choose MIDI file
-        </Button>
+      <Card>
+        <p>Choose a .mid file, pick the track with the melody, and add it as a lesson.</p>
         <input
           ref={fileRef}
           type="file"
@@ -141,16 +134,32 @@ export function ImportMidi() {
           data-testid="midi-file"
           onChange={onPickFile}
         />
-      </p>
-      {error ? (
-        <p className="tuner-error" role="alert" data-testid="midi-error">
-          {error}
-        </p>
-      ) : null}
+        {error ? (
+          <p className="tuner-error" role="alert" data-testid="midi-error">
+            {error}
+          </p>
+        ) : null}
+      </Card>
+      {/* The main action of each state sits in the bar: choose a file, then add the lesson. */}
+      <ActionBar>
+        {built?.ok ? (
+          <Button variant="primary" size="lg" onClick={add} disabled={!tempoValid} data-testid="add-lesson">
+            Add lesson
+          </Button>
+        ) : null}
+        <Button
+          variant={parsed ? 'secondary' : 'primary'}
+          size={parsed ? 'md' : 'lg'}
+          onClick={() => fileRef.current?.click()}
+          data-testid="midi-button"
+        >
+          Choose MIDI file
+        </Button>
+      </ActionBar>
 
       {parsed ? (
         <>
-          <h2>Tracks</h2>
+          <Card title="Tracks">
           <ul className="import-midi__tracks" data-testid="track-list">
             {parsed.tracks.map((t, i) => {
               const s = summaries[i];
@@ -185,6 +194,7 @@ export function ImportMidi() {
               );
             })}
           </ul>
+          </Card>
 
           {trackIdx !== null ? (
             <Card className="import-midi__options" title="Options">
@@ -229,11 +239,6 @@ export function ImportMidi() {
                     {built.template.notes.length} notes, span {span} semitones.
                   </p>
                   <p data-testid="import-fit">{fitText}</p>
-                  <p>
-                    <Button variant="primary" onClick={add} disabled={!tempoValid} data-testid="add-lesson">
-                      Add lesson
-                    </Button>
-                  </p>
                 </>
               ) : (
                 <p className="tuner-error" role="alert" data-testid="import-build-error">

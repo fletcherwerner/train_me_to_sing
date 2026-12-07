@@ -100,7 +100,8 @@ describe('NoteGuide', () => {
   it('the dot eases for at most 30 ms', () => {
     // jsdom does not load the CSS, so read the rule from the source.
     const css = readFileSync('src/ui/components/NoteGuide.css', 'utf8');
-    const ms = Number(/note-guide__track \{[^}]*transition: transform (\d+)ms/s.exec(css)?.[1]);
+    expect(css).toMatch(/note-guide__track \{[^}]*transition: transform var\(--dur-live\)/s);
+    const ms = Number(/--dur-live: (\d+)ms/.exec(readFileSync('src/styles/tokens.css', 'utf8'))?.[1]);
     expect(ms).toBeLessThanOrEqual(30);
     expect(css).toMatch(/prefers-reduced-motion[^]*note-guide__track \{\s*transition: none/);
   });

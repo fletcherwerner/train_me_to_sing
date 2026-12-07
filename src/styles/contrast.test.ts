@@ -76,8 +76,9 @@ describe.each(['light', 'dark'] as const)('colour contrast (%s)', (scheme) => {
 
 describe('the token file', () => {
   it('has a dark value for every colour that has a light value', () => {
-    const missing = Object.keys(themes.light).filter((k) => !(k in themes.dark) && themes.dark.__same?.[0] !== k);
-    // Colours that do not change between schemes are allowed; list them so a new colour is a deliberate choice.
-    expect(missing.sort()).toEqual([]);
+    // Colours allowed to be the same in both schemes. List one here to make that a deliberate choice.
+    const sameInBoth: string[] = [];
+    // `__same` holds the light colours that the dark block does not set.
+    expect(themes.dark.__same).toEqual(sameInBoth);
   });
 });

@@ -1,4 +1,4 @@
-import { getLesson } from '../content/registry';
+import { getLesson } from '../../content/registry';
 
 export const APP_NAME = 'Train Me To Sing';
 

@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { labelForPath, previousPath, TAB_LABELS } from '../../../app/navTrail';
-import { parentTab } from '../../../app/routeMeta';
+import { labelForPath, previousPath, TAB_LABELS } from '../../navigation/navTrail';
+import { parentTab } from '../../navigation/routeMeta';
 import { Icon } from '../Icon';
 import './kit.css';
 

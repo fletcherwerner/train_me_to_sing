@@ -35,7 +35,8 @@ import { LEARN_PASSES_TO_UNLOCK, learnPassesOf } from '../../storage/level';
 import { MatchRun } from './MatchRun';
 import { LessonHeader } from '../components/LessonHeader';
 import { WeekRingFill } from '../components/WeekRingFill';
-import { ActionBar, Button, ButtonLink, Card, Icon, SegmentedControl, Select } from '../components/kit';
+import { ActionBar, Button, ButtonLink, Card, Icon, IconButton, SegmentedControl, Select } from '../components/kit';
+import { usePianoKeyPx } from '../hooks/usePianoKeyPx';
 import { AccuracyResultLine, BestAccuracyLine, storedBestAccuracy } from '../components/BestAccuracy';
 import { midiToName } from '../../core/music/notes';
 import { applyGate, bleedGate, measureBleed } from '../../core/scoring/bleed';
@@ -71,7 +72,7 @@ export interface LessonProps {
 const INSTRUCTIONS: Record<'iDo' | 'weDo' | 'youDo', string> = {
   iDo: 'Listen and watch.',
   weDo: 'Sing along with the piano.',
-  youDo: 'Your turn. The piano is silent; follow the lit key.',
+  youDo: 'Your turn: follow the lit key.',
 };
 
 const STEP_SEGMENTS: { id: 'iDo' | 'weDo' | 'youDo'; label: string }[] = [
@@ -79,9 +80,6 @@ const STEP_SEGMENTS: { id: 'iDo' | 'weDo' | 'youDo'; label: string }[] = [
   { id: 'weDo', label: 'We do' },
   { id: 'youDo', label: 'You do' },
 ];
-
-/** The piano's key height (a white key is 24 wide): short keys let it use the whole column without growing tall. */
-const PIANO_KEY_H = 54;
 
 export function Lesson({ onAttemptComplete }: LessonProps) {
   const { lessonId } = useParams();
@@ -110,6 +108,8 @@ const LEVEL_HELP: Record<Level, string> = {
   practise: 'Less help: the piano shows the targets, but not your voice. The graph comes after.',
   prove: 'No live help. Sing it from memory; your score comes after.',
 };
+/** The info text of a Practise retry, which has the guide on (S12). */
+const RETRY_HELP = 'Guide on for this try: your voice and the note guide show on every note.';
 /** The help in two or three words, for the chip row. */
 const HELP_CHIP: Record<Level, string> = { learn: 'Full help', practise: 'Less help', prove: 'No help' };
 
@@ -136,6 +136,7 @@ export function LessonRun({
   embedded?: boolean;
 }) {
   const { search } = useLocation();
+  const keyPx = usePianoKeyPx();
   const latencyMs = useAppStore((s) => s.settings.latencyOffsetMs);
   const calibrated = useAppStore((s) => s.settings.calibratedAt !== undefined);
   const recordAttempt = useAppStore((s) => s.recordAttempt);
@@ -676,6 +677,9 @@ export function LessonRun({
     const tryPrimary = !r.passed || countingLearnPass;
     // The pass mark in notes: this lesson passes when enough notes are hit.
     const needed = Math.ceil(lesson.passScore * r.notes.length - 1e-9);
+    const focus = runRecord ? <RunFocus run={runRecord} links={!embedded} fallbackTip={pickTip(r)} /> : null;
+    // A song has dozens of chips: the one thing to work on comes before them, not far below (UR-14).
+    const longSong = r.notes.length > 12;
     return (
       <main className="screen lesson-page has-action-bar" data-testid="results">
         {header}
@@ -694,7 +698,9 @@ export function LessonRun({
           <p className="lesson-score" data-testid="results-score">
             {hits} of {r.notes.length} notes hit. You need {needed} of {r.notes.length} to pass.
           </p>
-          {r.accuracy !== undefined ? <AccuracyResultLine accuracy={r.accuracy} prevBest={prevBest} /> : null}
+          {r.accuracy !== undefined ? (
+            <AccuracyResultLine accuracy={r.accuracy} prevBest={prevBest} passed={r.passed} />
+          ) : null}
           {session.levels && r.passed ? (
             <p data-testid="results-level">
               {countingLearnPass
@@ -726,6 +732,7 @@ export function LessonRun({
           {r.passed && runRecord ? <WeekRingFill date={runRecord.date} /> : null}
           {r.passed ? <span className="burst" aria-hidden="true" data-testid="celebration" /> : null}
         </Card>
+        {longSong ? focus : null}
         <SequenceStrip
           expanded
           notes={rex.notes}
@@ -748,13 +755,7 @@ export function LessonRun({
               ))}
           </ul>
         ) : null}
-        {runRecord ? <RunFocus run={runRecord} links={!embedded} /> : null}
-        {r.notes.some((n) => n.reason === 'wrong-octave') ? (
-          // Wrong octaves are not a pitch category, so their advice stays.
-          <p className="lesson-tip" data-testid="results-tip">
-            <strong>Tip:</strong> {pickTip(r)}
-          </p>
-        ) : null}
+        {longSong ? null : focus}
         {youDoFrames ? (
           <>
             <GraphLegend />
@@ -812,6 +813,17 @@ export function LessonRun({
   const listening = hearing || (running && (handle === null || live.position.phase === 'call'));
   const nextIsPrimary = forwardPrimary;
   const runIsPrimary = !forwardPrimary;
+  // One short line that follows the phase (UR-07). Longer explanation is behind the info button.
+  const soloInstruction = () => {
+    const fromMemory = session.levels && level === 'prove';
+    if (!fromMemory && !guided) return INSTRUCTIONS.youDo;
+    if (running || hearing) {
+      if (guided && listening) return 'Listen first.';
+      return fromMemory ? 'Sing it from memory.' : 'Now sing it back.';
+    }
+    return fromMemory ? 'Your turn: sing it from memory.' : 'Your turn: listen, then sing it back.';
+  };
+  const best = <BestAccuracyLine lessonId={lesson.id} />;
 
   return (
     <main className="screen lesson-page has-action-bar">
@@ -819,13 +831,7 @@ export function LessonRun({
       <SegmentedControl segments={STEP_SEGMENTS} current={step as 'iDo' | 'weDo' | 'youDo'} label="Lesson steps" />
       {/* One line leads: what to do right now. */}
       <p className="lesson-instruction" data-testid="instruction">
-        {step === 'youDo' && session.levels && level === 'prove'
-          ? running
-            ? 'Sing it from memory.'
-            : 'Your turn. Listen to the notes, then sing them back from memory.'
-          : step === 'youDo' && guided
-            ? 'Your turn. Listen to the piano play the notes, then sing them back. The piano is silent while you sing.'
-            : INSTRUCTIONS[step]}
+        {step === 'youDo' ? soloInstruction() : INSTRUCTIONS[step]}
       </p>
       {retryGuide ? (
         <p className="lesson-retry-help" data-testid="retry-help">
@@ -837,28 +843,29 @@ export function LessonRun({
           <span className="chip" data-testid="level-label">
             Level: {LEVEL_NAMES[level]}
           </span>
-          <span className="chip" data-testid="level-help">
-            {retryGuide ? 'Guide on for this try' : HELP_CHIP[helpLevel === 'learn' && step !== 'youDo' ? 'learn' : level]}
-          </span>
+          {/* A retry already says "Guide on for this try" under the instruction. */}
+          {retryGuide ? null : (
+            <span className="chip" data-testid="level-help">
+              {HELP_CHIP[helpLevel === 'learn' && step !== 'youDo' ? 'learn' : level]}
+            </span>
+          )}
           <span className="chip" data-testid="start-note">
             Starting on {startNote === null ? '—' : midiToName(startNote)}
           </span>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="About this level"
+          <IconButton
+            icon="info"
+            label="About this level"
             aria-expanded={levelInfo}
             aria-controls="level-info"
             onClick={() => setLevelInfo((v) => !v)}
             data-testid="level-info-button"
-          >
-            <Icon name="info" />
-          </button>
+          />
         </div>
       ) : null}
       {session.levels && levelInfo ? (
         <p className="lesson-level-info" id="level-info" data-testid="level-info">
-          {LEVEL_HELP[level]}
+          {retryGuide ? RETRY_HELP : LEVEL_HELP[level]}
+          {step === 'youDo' && guided ? ' The piano is silent while you sing.' : ''}
         </p>
       ) : null}
       {step === 'weDo' && bleedGate(bleedRms) > 0.02 ? (
@@ -910,7 +917,7 @@ export function LessonRun({
         />
       ) : null}
       <PianoKeyboard
-        keyHeight={PIANO_KEY_H}
+        keyPx={keyPx}
         lowMidi={disp.lowMidi}
         highMidi={disp.highMidi}
         // Prove shows only the starting note, and only before the count-in. Practise shows targets, never the sung key.
@@ -940,11 +947,15 @@ export function LessonRun({
           results={hasStrip && !running ? strip : undefined}
         />
       ) : null}
+      {/* The best-accuracy line shares the graph's legend row, so it costs no height during a run. */}
       {helpLevel !== 'prove' ? (
         weDoLine && weDoFrames && !running ? (
           // After a We do run, the finished run's graph replaces the live one: the graph is never shown twice (R1).
           <>
-            <GraphLegend />
+            <div className="lesson-legend">
+              <GraphLegend />
+              {best}
+            </div>
             <ResultsGraph exercise={ex} range={range} frames={weDoFrames} />
           </>
         ) : (
@@ -956,10 +967,15 @@ export function LessonRun({
               frames={liveFrames}
               showSung={step !== 'iDo' && helpLevel === 'learn'}
             />
-            <GraphLegend showYou={step !== 'iDo' && helpLevel === 'learn'} />
+            <div className="lesson-legend">
+              <GraphLegend showYou={step !== 'iDo' && helpLevel === 'learn'} />
+              {best}
+            </div>
           </>
         )
-      ) : null}
+      ) : (
+        best
+      )}
       {notice ? (
         <p className="tuner-error" role="alert">
           {notice}

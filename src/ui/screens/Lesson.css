@@ -28,11 +28,17 @@
 .lesson-toolbar .lesson-phrase .field__input { width: auto; max-width: 180px; min-height: var(--target-min); }
 .lesson-status { margin: 0; font-weight: var(--weight-bold); }
 
-/* The piano is the main visualization: the whole column on the laptop, never taller than the screen allows. */
-.lesson-page .piano { max-height: 150px; margin-bottom: var(--space-1); }
-@media (min-width: 720px) {
-  .lesson-page .piano { max-height: 190px; }
+/* The piano is the main visualization: the whole column, with keys sized by the window (usePianoKeyPx). */
+.lesson-page .piano { margin-bottom: var(--space-1); }
+/* The graph is secondary: shorter than the piano. */
+@media (max-width: 719px) {
+  .lesson-page .pitch-graph { height: clamp(80px, 10vh, 100px); }
 }
+/* The graph legend and the best accuracy share one row. */
+.lesson-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: var(--space-4); }
+.lesson-legend .graph-legend,
+.lesson-legend .lesson-best { margin: 0; }
+.lesson-legend .lesson-best { font-size: var(--text-xs); }
 
 /*
  * The run screen fits the window with the action bar showing (UR-22): the header, steps and gaps are tight,
@@ -84,6 +90,7 @@
 /* The time left to hold a note (match lessons). */
 .match-countdown { height: 8px; background: var(--track); border-radius: 4px; margin: var(--space-1) 0 var(--space-2); overflow: hidden; }
 .match-countdown__fill { height: 100%; background: var(--hit); border-radius: 4px; }
+.match-countdown--empty { visibility: hidden; }
 
 /* A gentle celebration on a pass: the tick draws in and a light accent burst blooms behind it. At most 600 ms. */
 .burst { position: absolute; left: 36px; top: 40px; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; opacity: 0; background: var(--accent); animation: burst var(--dur-slow) var(--ease) 1 both; }

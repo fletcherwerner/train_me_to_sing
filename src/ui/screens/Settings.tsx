@@ -22,7 +22,13 @@ export function Settings() {
   const fileSaveFailed = useFileStatus((s) => s.fileSaveFailed);
   const [confirming, setConfirming] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToastText] = useState<string | null>(null);
+  /** Counts confirmations, so the same words show again when something is done twice. */
+  const [toastSeq, setToastSeq] = useState(0);
+  const setToast = (text: string | null) => {
+    setToastText(text);
+    setToastSeq((n) => n + 1);
+  };
   const [importError, setImportError] = useState<string | null>(null);
   const [pending, setPending] = useState<StoredData | null>(null);
 
@@ -178,11 +184,6 @@ export function Settings() {
               Attempt scoring
             </Link>
           </li>
-          <li>
-            <Link to={{ pathname: '/dev/ui', search }} className="nav-link">
-              Component showcase
-            </Link>
-          </li>
         </ul>
       ) : null}
 
@@ -214,20 +215,22 @@ export function Settings() {
               <Button onClick={() => setPending(null)}>Cancel</Button>
             </>
           }
+          footer={
+            <div className="settings__replace">
+              <p>Replace deletes the range and progress on this device. This cannot be undone.</p>
+              <Button variant="danger" onClick={() => applyImport('replace')}>
+                Replace
+              </Button>
+            </div>
+          }
         >
           <p data-testid="import-summary">
             {summarizeImport(pending)}. Merge it with what you have, or replace everything on this device?
           </p>
-          <div className="settings__replace">
-            <p>Replace deletes the range and progress on this device. This cannot be undone.</p>
-            <Button variant="danger" onClick={() => applyImport('replace')}>
-              Replace
-            </Button>
-          </div>
         </Dialog>
       ) : null}
 
-      <Toast message={toast} />
+      <Toast message={toast} seq={toastSeq} />
     </div>
   );
 }

@@ -27,6 +27,23 @@ export function describeMatchLine(outcome: MatchOutcome, d: MatchDescription | u
   return `✗ Not found · ${describeMatchMiss(outcome.reason)}`;
 }
 
+/** The few words on a missed target's chip, worded like a missed note of any other lesson (UR-24). */
+export function shortMatchReason(outcome: MatchOutcome, d: MatchDescription | undefined): string {
+  switch (outcome.reason) {
+    case 'silent':
+      return 'No sound detected';
+    case 'wrong-octave':
+      return 'Right note, wrong octave';
+    case 'slid':
+      return 'Slid into the note';
+    default: {
+      const c = d?.typicalCents ?? null;
+      if (c === null || Math.abs(c) <= 10) return 'Not held long enough';
+      return `A little ${c > 0 ? 'high' : 'low'} (${Math.round(Math.abs(c))} cents)`;
+    }
+  }
+}
+
 export function describeReason(r: NoteResult): string {
   switch (r.reason) {
     case 'silent':

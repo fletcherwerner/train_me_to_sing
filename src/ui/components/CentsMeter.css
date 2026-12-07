@@ -34,7 +34,7 @@
   background: var(--sung);
   border-radius: 2px;
   transform: translateX(-1.5px);
-  transition: left 0.08s ease-out;
+  transition: left var(--dur-live) ease-out;
 }
 
 .cents-meter__needle--in-zone {

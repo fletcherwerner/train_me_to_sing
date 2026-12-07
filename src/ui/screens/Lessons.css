@@ -4,7 +4,7 @@
 .lessons__list[hidden] { display: none; }
 .lessons__info { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0 0 var(--space-3); padding: var(--space-3); background: var(--surface-2); border-radius: var(--radius-sm); color: var(--text); font-size: var(--text-sm); }
 .lessons__info .icon { margin-top: 2px; color: var(--primary); }
-.lessons__inline-link { min-height: var(--target-min); padding: 0 var(--space-2); font-size: var(--text-sm); text-decoration: underline; }
+.lessons__inline-link { display: inline-flex; align-items: center; min-height: var(--target-min); color: var(--primary); font-weight: var(--weight-semi); }
 .lessons__next { margin-left: var(--space-2); vertical-align: middle; }
 .status { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
 .lessons__song { display: flex; gap: var(--space-2); align-items: stretch; }

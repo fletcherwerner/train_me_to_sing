@@ -2,6 +2,9 @@
 /* Label font sizes are set inline from the rendered scale (see PianoKeyboard.tsx); labels may spill below the box. */
 .piano { user-select: none; -webkit-user-select: none; overflow: visible; }
 .piano-key { stroke: var(--key-outline); stroke-width: 0.8; cursor: pointer; }
+/* A filling piano may be scaled up a lot (one octave across the column): outlines stay thin. */
+.piano--fill .piano-key,
+.piano--fill .piano-marker path { stroke-width: 1; vector-effect: non-scaling-stroke; }
 .piano-key--white { fill: var(--key-white); }
 .piano-key--black { fill: var(--key-black); }
 .piano-key--target { fill: var(--target); }

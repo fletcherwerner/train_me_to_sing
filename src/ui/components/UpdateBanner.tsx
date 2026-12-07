@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { registerServiceWorker } from '../../app/registerServiceWorker';
+import { Button } from './kit/Button';
 import './UpdateBanner.css';
 
 export function UpdateBanner() {
@@ -11,9 +12,7 @@ export function UpdateBanner() {
   return (
     <div className="update-banner" role="status" data-testid="update-banner">
       <span>Update ready — reload</span>
-      <button type="button" onClick={() => window.location.reload()}>
-        Reload
-      </button>
+      <Button onClick={() => window.location.reload()}>Reload</Button>
     </div>
   );
 }

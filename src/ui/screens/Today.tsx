@@ -64,6 +64,8 @@ export function Today() {
       )
     : null;
   const due = range ? dueReviews(progress, today).slice(0, 3) : [];
+  // No next lesson can also mean the unpassed ones do not fit this voice: that is not "every lesson passed".
+  const allPassed = builtin.every((l) => progress[l.lesson.id]?.passed === true);
   const showMicHint = range !== null && !hasPassedMicCheck();
 
   return (
@@ -156,11 +158,26 @@ export function Today() {
               </ButtonLink>
             </Card>
           ) : (
-            <Card className="today__continue" data-testid="continue-card" title="Every lesson passed">
-              <p>Nice work. Review any lesson, or practise freely.</p>
-              <ButtonLink to={{ pathname: '/lessons', search }} data-testid="continue-review">
-                Review a lesson
-              </ButtonLink>
+            <Card
+              className="today__continue"
+              data-testid="continue-card"
+              title={allPassed ? 'Every lesson passed' : 'Every lesson that fits your range is passed'}
+            >
+              <p>
+                {allPassed
+                  ? 'Nice work. Review any lesson, or practise freely.'
+                  : 'The others need more notes than your range has now. Review a lesson, or redo the range test as your voice grows.'}
+              </p>
+              <p className="row-wrap">
+                <ButtonLink to={{ pathname: '/lessons', search }} data-testid="continue-review">
+                  Review a lesson
+                </ButtonLink>
+                {allPassed ? null : (
+                  <ButtonLink to={{ pathname: '/range', search }} data-testid="continue-range">
+                    Redo range test
+                  </ButtonLink>
+                )}
+              </p>
             </Card>
           )}
 

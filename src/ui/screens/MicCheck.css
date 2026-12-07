@@ -9,7 +9,7 @@
 .mic-check__fill {
   height: 100%;
   background: var(--hit);
-  transition: width 0.05s linear;
+  transition: width var(--dur-live) linear;
 }
 .mic-check__fill--quiet,
 .mic-check__fill--silent {

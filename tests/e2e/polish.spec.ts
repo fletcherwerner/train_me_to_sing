@@ -15,6 +15,24 @@ const SIZES = [
 const SCHEMES = ['light', 'dark'] as const;
 const SHOTS = 'test-results/e19-screens';
 
+/** A full-page screenshot of this state in both schemes (the scheme is left dark or light as it was found). */
+async function shotBoth(page: Page, name: string, back: (typeof SCHEMES)[number] = 'light') {
+  mkdirSync(SHOTS, { recursive: true });
+  for (const scheme of SCHEMES) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.screenshot({ path: `${SHOTS}/${name}-${scheme}.png`, fullPage: true });
+  }
+  await page.emulateMedia({ colorScheme: back });
+}
+
+/** How wide the drawn keys are, which is not the width of the <svg> when the keys do not fill it. */
+const keysWidth = (page: Page) =>
+  page.locator('.piano .piano-key--white').evaluateAll((els) => {
+    const boxes = els.map((e) => e.getBoundingClientRect());
+    return Math.max(...boxes.map((b) => b.right)) - Math.min(...boxes.map((b) => b.left));
+  });
+const keyHeight = async (page: Page) => (await page.locator('.piano .piano-key--white').first().boundingBox())!.height;
+
 const seed = (page: Page, opts: { low?: number; high?: number; progress?: Record<string, unknown> } = {}) =>
   page.addInitScript(
     ([lo, hi, progress]) => {
@@ -214,6 +232,28 @@ for (const size of SIZES) {
       await expect(page.locator('.screen-header__title')).toHaveText(next);
     });
 
+    test('passing every lesson that fits a narrow range is not "Every lesson passed"', async ({ page }) => {
+      await seed(page, { low: 50, high: 53 });
+      await page.goto('/#/lessons');
+      await expect(page.getByTestId('next-tag')).toHaveCount(1);
+      // Pass every lesson that is available to this voice.
+      await page.evaluate((at) => {
+        const rows = [...document.querySelectorAll('[data-testid^="lesson-s"]:not([aria-disabled="true"])')];
+        const data = JSON.parse(localStorage.getItem('tmts.v1')!);
+        for (const row of rows) {
+          const id = row.getAttribute('data-testid')!.slice('lesson-'.length);
+          data.progress[id] = { passed: true, bestScore: 1, attempts: 1, lastAttemptAt: at };
+        }
+        localStorage.setItem('tmts.v1', JSON.stringify(data));
+      }, AT);
+      await page.goto('/#/');
+      await page.reload();
+      const card = page.getByTestId('continue-card');
+      await expect(card).toContainText('Every lesson that fits your range is passed');
+      await expect(card).not.toContainText('Every lesson passed');
+      await expect(page.getByTestId('continue-range')).toBeVisible();
+    });
+
     test('with no range Today is a welcoming empty state with "Find my range"', async ({ page }) => {
       await page.goto('/#/');
       await expect(page.getByTestId('setup-card')).toBeVisible();
@@ -348,7 +388,14 @@ for (const size of SIZES) {
       await page.getByRole('button', { name: 'Start', exact: true }).click();
       await expect(page.getByTestId('instruction')).toHaveText('Listen and watch.');
       await actionsInView(page, 'I do (idle)');
-      if (size.name === 'laptop') expect((await page.locator('.piano').boundingBox())!.width).toBeGreaterThanOrEqual(600);
+      // The piano is the main picture: the keys fill the column, are tall, and the graph is shorter than they are.
+      expect(await keysWidth(page)).toBeGreaterThanOrEqual(size.name === 'laptop' ? 600 : 340);
+      expect(await keyHeight(page)).toBeGreaterThanOrEqual(80);
+      expect((await page.getByTestId('pitch-graph').boundingBox())!.height).toBeLessThan(
+        (await page.locator('.piano').boundingBox())!.height,
+      );
+      await expect(page.getByTestId('best-accuracy')).toHaveText('No best yet');
+      await shotBoth(page, `lesson-ido-${size.name}`);
       await page.getByRole('button', { name: 'Play', exact: true }).click();
       await actionsInView(page, 'I do (running)');
       await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible({ timeout: 30000 });
@@ -361,10 +408,15 @@ for (const size of SIZES) {
       // After a We do run the graph is shown once (R1).
       await expect(page.locator('[data-testid="pitch-graph"], [data-testid="results-graph"]')).toHaveCount(1);
       await actionsInView(page, 'We do (done)');
+      await expect(page.getByTestId('best-accuracy')).toBeVisible();
+      await shotBoth(page, `lesson-wedo-${size.name}`);
       await page.getByRole('button', { name: 'Next: You do' }).click();
       await actionsInView(page, 'You do (idle)');
+      await expect(page.getByTestId('best-accuracy')).toBeVisible();
+      await shotBoth(page, `lesson-youdo-${size.name}`);
       await page.getByRole('button', { name: 'Start', exact: true }).click();
       await actionsInView(page, 'You do (running)');
+      await expect(page.getByTestId('instruction')).toHaveText(/^(Listen first\.|Now sing it back\.)$/);
       await expect(page.getByTestId('results-verdict')).toHaveText('Passed', { timeout: 40000 });
       await actionsInView(page, 'results');
       await expect(page.getByTestId('celebration')).toHaveCount(1);
@@ -374,8 +426,75 @@ for (const size of SIZES) {
       // The primary is first in the bar and the others follow; "Back to lessons" is a ghost button.
       await expect(page.getByTestId('back-to-lessons')).toHaveClass(/btn--ghost/);
       await expect(page.locator('.action-bar .btn--primary')).toHaveCount(1);
-      mkdirSync(SHOTS, { recursive: true });
-      await page.screenshot({ path: `${SHOTS}/lesson-results-pass-${size.name}-light.png`, fullPage: true });
+      await shotBoth(page, `lesson-results-pass-${size.name}`);
+    });
+
+    test('a "find one note" run: piano above the graph, one leading line, and result chips', async ({ page }) => {
+      await page.goto('/#/lesson/s1a-02?sim=flat70');
+      await page.getByTestId('run-button').click();
+      await expect(page.getByTestId('match-countdown')).toHaveAttribute('role', 'progressbar', { timeout: 15000 });
+      await expect(page.locator('.lesson-instruction')).toHaveCount(1);
+      const piano = (await page.locator('.piano').boundingBox())!;
+      const graph = (await page.getByTestId('pitch-graph').boundingBox())!;
+      expect(piano.y + piano.height).toBeLessThanOrEqual(graph.y + 1);
+      expect(await keyHeight(page)).toBeGreaterThanOrEqual(80);
+      await actionsInView(page, 'match run');
+      const bar = (await page.locator('.action-bar').boundingBox())!;
+      expect(piano.y + piano.height, 'the piano is above the action bar').toBeLessThanOrEqual(bar.y + 1);
+      await expect(page.getByTestId('best-accuracy')).toBeVisible();
+      await shotBoth(page, `match-run-${size.name}`);
+      await expect(page.getByTestId('results-verdict')).toHaveText('Not yet', { timeout: 150000 });
+      const chip = page.getByTestId('match-result-0');
+      await expect(chip).toHaveClass(/sequence-chip--miss/);
+      await expect(chip).toContainText(/✗ A little low \(70 cents\) · \d+%/);
+      await expect(page.getByTestId('results-accuracy')).not.toContainText('New best');
+      // One tip, in one place.
+      await expect(page.getByTestId('results-tip')).toHaveCount(1);
+      await expect(page.getByTestId('run-focus').locator('li')).toHaveCount(1);
+      await shotBoth(page, `match-results-${size.name}`);
+    });
+
+    test('a silent run says we did not hear you and links to the mic check', async ({ page }) => {
+      await page.goto('/#/lesson/s1b-04?sim=silent');
+      await page.getByRole('button', { name: 'Start', exact: true }).click();
+      await page.getByRole('button', { name: 'Play', exact: true }).click();
+      await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible({ timeout: 30000 });
+      await page.getByRole('button', { name: 'Next: We do' }).click();
+      await page.getByRole('button', { name: 'Next: You do' }).click();
+      await page.getByRole('button', { name: 'Start', exact: true }).click();
+      await expect(page.getByTestId('results-verdict')).toHaveText('Not yet', { timeout: 40000 });
+      const focus = page.getByTestId('run-focus');
+      await expect(focus).toContainText('We did not hear you');
+      await expect(focus).not.toContainText('You kept going');
+      await expect(page.getByTestId('results-accuracy')).not.toContainText('New best');
+      await page.getByTestId('run-focus-mic').click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mic check');
+    });
+
+    test('the competition piano fills the column; hand-off, turn and leaderboard', async ({ page }) => {
+      await page.goto('/#/fun/competition?sim=perfect');
+      await page.getByTestId('competitor-name-1').fill('Ada');
+      await page.getByTestId('competitor-name-2').fill('Bea');
+      await page.getByTestId('competition-start').click();
+      await expect(page.getByTestId('turn-handoff')).toBeVisible();
+      await shotBoth(page, `competition-handoff-${size.name}`);
+      await page.getByTestId('turn-ready').click();
+      await expect(page.getByTestId('run-status')).toBeVisible();
+      expect(await keysWidth(page)).toBeGreaterThanOrEqual(size.name === 'laptop' ? 600 : 340);
+      await actionsInView(page, 'competition turn');
+      await shotBoth(page, `competition-turn-${size.name}`);
+      await expect(page.getByTestId('turn-next')).toBeVisible({ timeout: 40000 });
+      await page.getByTestId('turn-next').click();
+      await page.getByTestId('turn-skip').click();
+      await expect(page.getByTestId('leaderboard')).toBeVisible();
+      await shotBoth(page, `competition-leaderboard-${size.name}`);
+    });
+
+    test('Today with no range, for the screenshots', async ({ page }) => {
+      await page.addInitScript(() => localStorage.clear());
+      await page.goto('/#/');
+      await expect(page.getByTestId('setup-card')).toBeVisible();
+      await shotBoth(page, `today-empty-${size.name}`);
     });
 
     test('every note low (sim=flat70): chips carry the reasons, no separate list, and the tip names low notes', async ({ page }) => {
@@ -397,12 +516,13 @@ for (const size of SIZES) {
       const chips = page.getByTestId('missed-notes');
       await expect(chips).toContainText('✗');
       await expect(chips).toContainText(/low/i);
+      await expect(page.getByTestId('note-accuracy-0')).toContainText(/✗ A little low \(70 cents\) · \d+%/);
+      await expect(page.getByTestId('results-accuracy')).not.toContainText('New best');
       const tip = page.getByTestId('run-focus');
       await expect(tip).not.toContainText('You kept going');
       await expect(tip).toContainText(/low/i);
       await expect(tip).toContainText('aim a little higher');
-      mkdirSync(SHOTS, { recursive: true });
-      await page.screenshot({ path: `${SHOTS}/lesson-results-notyet-${size.name}-dark.png`, fullPage: true });
+      await shotBoth(page, `lesson-results-notyet-${size.name}`, 'dark');
     });
   });
 }

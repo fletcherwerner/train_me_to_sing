@@ -30,9 +30,24 @@
   justify-content: center;
   background: var(--surface);
 }
+/* A result chip carries a reason in words, which may wrap; the note name and lyric never do. */
 .sequence-chip--result {
   height: auto;
   min-height: 56px;
+  max-width: 100%;
+  white-space: normal;
+}
+.sequence-chip__name,
+.sequence-chip__lyric {
+  white-space: nowrap;
+}
+/* Match results: a few targets with more to say each, so the chips share the width. */
+.sequence-strip--detailed .sequence-chip {
+  flex: 1 1 140px;
+}
+.sequence-chip__detail {
+  font-size: var(--text-xs);
+  line-height: var(--lh-tight);
 }
 /* Results view: show every chip, wrapping onto as many rows as needed. */
 .sequence-strip--expanded {

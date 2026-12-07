@@ -51,7 +51,9 @@ import { todayString } from '../../storage/today';
 import { RunFocus } from '../components/RunFocus';
 import { WeekRingFill } from '../components/WeekRingFill';
 import { describeTolerance } from '../describeTolerance';
-import { describeMatchLine } from '../describeReason';
+import { describeMatchLine, shortMatchReason } from '../describeReason';
+import { SequenceStrip } from '../components/SequenceStrip';
+import { usePianoKeyPx } from '../hooks/usePianoKeyPx';
 import './Lesson.css';
 
 const PIANO_SEC = 1.5;
@@ -115,6 +117,7 @@ export function MatchRun({
   embedded?: boolean;
 }) {
   const nextLesson = useNextLesson(lesson.id, range);
+  const keyPx = usePianoKeyPx();
   const latencyMs = useAppStore((s) => s.settings.latencyOffsetMs);
   const recordAttempt = useAppStore((s) => s.recordAttempt);
   const tol = getTolerance(lesson.toleranceId);
@@ -265,7 +268,7 @@ export function MatchRun({
         if (t >= singSec) break;
         if (!found && matchTarget(rec.frames, midi, tol, holdSec, landWithinSec, singSec).matched) {
           found = true;
-          setStatus('Now sing it and hold the note. ✓ Found it — keep holding');
+          setStatus('✓ Found it — keep holding.');
         }
       }
       outcome = matchTarget(rec.frames, midi, tol, holdSec, landWithinSec, singSec);
@@ -357,7 +360,8 @@ export function MatchRun({
         setOutcomes([...results]);
         setDescs([...ds]);
         if (kept) lastTake = kept;
-        setStatus(describeMatchLine(outcome, desc));
+        // The line leads with a few words; the full report of this note is in the list below the piano.
+        setStatus(outcome.matched ? '✓ Found it.' : '✗ Not that time.');
         await waitUntil(now() + FEEDBACK_SEC, myRun);
       }
     } catch (err) {
@@ -486,27 +490,34 @@ export function MatchRun({
             {outcomes.length} to pass.
           </p>
           {result.accuracy !== undefined && accuracies.length > 0 ? (
-            <AccuracyResultLine accuracy={result.accuracy} prevBest={prevBest} />
+            <AccuracyResultLine accuracy={result.accuracy} prevBest={prevBest} passed={result.passed} />
           ) : null}
           {result.passed && runRecord ? <WeekRingFill date={runRecord.date} /> : null}
           {result.passed ? <span className="burst" aria-hidden="true" data-testid="celebration" /> : null}
         </Card>
-        <p className="lesson-tip" data-testid="results-tip">
-          <strong>Tip:</strong>{' '}
-          {firstMiss ? describeMatchMiss(firstMiss.reason) : 'Every note matched. Move on to the next lesson, or try again to match faster.'}
-        </p>
-        {runRecord ? <RunFocus run={runRecord} links={!embedded} /> : null}
-        <ol className="lesson-misses" data-testid="match-results">
-          {outcomes.map((o, i) => (
-            <li key={i} data-testid={`match-result-${i}`}>
-              Note {i + 1} ({midiToName(targets[i])}): {describeMatchLine(o, descs[i])}
-              {accuracies[i] !== undefined ? (
-                <span data-testid={`note-accuracy-${i}`}> · accuracy {Math.round(accuracies[i] * 100)}%</span>
-              ) : null}
-            </li>
-          ))}
-        </ol>
+        <SequenceStrip
+          expanded
+          testId="match-results"
+          chipTestId={(i) => `match-result-${i}`}
+          notes={targets.slice(0, outcomes.length).map((midi, i) => ({ index: i, midi, startSec: 0, durationSec: 0 }))}
+          currentIndex={null}
+          results={outcomes.map((o) => o.matched)}
+          accuracies={accuracies}
+          reasons={outcomes.map((o, i) => (o.matched ? undefined : shortMatchReason(o, descs[i])))}
+          // A miss already says why on its chip; a hit says how fast and how well it was found.
+          details={outcomes.map((o, i) => (o.matched ? describeMatchLine(o, descs[i]).replace(/^✓ /, '') : 'Not found'))}
+        />
         {echoLine ? <p data-testid="echo-line">{echoLine}</p> : null}
+        {runRecord ? (
+          <RunFocus
+            run={runRecord}
+            links={!embedded}
+            max={1}
+            fallbackTip={
+              firstMiss ? describeMatchMiss(firstMiss.reason) : 'Move on to the next lesson, or try again to match faster.'
+            }
+          />
+        ) : null}
         {notice ? (
           <p className="tuner-error" role="alert">
             {notice}
@@ -532,21 +543,16 @@ export function MatchRun({
   return (
     <main className="screen lesson-page has-action-bar" data-testid="match-run">
       {header}
-      <p className="lesson-instruction" data-testid="match-target">
-        {echoRunning ? 'Echo yourself' : `Note ${idx + 1} of ${targets.length}`}
+      <p className="lesson-chips">
+        <span className="chip" data-testid="match-target">
+          {echoRunning ? 'Echo yourself' : `Note ${idx + 1} of ${targets.length}`}
+        </span>
       </p>
+      {/* One line leads: what to do right now. */}
       <p className="lesson-instruction" data-testid="match-status" aria-live="polite">
         {status}
       </p>
-      {outcomes.length > 0 && !echoRunning ? (
-        <ol className="lesson-misses" data-testid="match-lines">
-          {outcomes.map((o, i) => (
-            <li key={i} data-testid={`match-line-${i}`}>
-              Note {i + 1}: {describeMatchLine(o, descs[i])}
-            </li>
-          ))}
-        </ol>
-      ) : null}
+      {/* The bar keeps its place between notes, so the piano does not jump. */}
       {singing ? (
         <div
           className="match-countdown"
@@ -559,7 +565,9 @@ export function MatchRun({
         >
           <div className="match-countdown__fill" style={{ width: `${(remainingSec / singSec) * 100}%` }} />
         </div>
-      ) : null}
+      ) : (
+        <div className="match-countdown match-countdown--empty" aria-hidden="true" />
+      )}
       {target !== null ? (
         <NoteGuide
           target={midiToName(target)}
@@ -568,14 +576,8 @@ export function MatchRun({
           showDot={singing}
         />
       ) : null}
-      {graphEx ? (
-        <>
-          <PitchGraph exercise={graphEx} range={range} startSec={listenStart} frames={liveFrames} showSung />
-          <GraphLegend />
-        </>
-      ) : null}
       <PianoKeyboard
-        keyHeight={54}
+        keyPx={keyPx}
         lowMidi={disp.lowMidi}
         highMidi={disp.highMidi}
         targetMidi={target}
@@ -587,6 +589,25 @@ export function MatchRun({
         Target: {target === null ? '—' : midiToName(target)}
         {singing ? <> · Sung: {sungMidi === null ? '—' : midiToName(sungMidi)}</> : null}
       </p>
+      {graphEx ? (
+        <>
+          <PitchGraph exercise={graphEx} range={range} startSec={listenStart} frames={liveFrames} showSung />
+          <div className="lesson-legend">
+            <GraphLegend />
+            <BestAccuracyLine lessonId={lesson.id} />
+          </div>
+        </>
+      ) : null}
+      {/* What has been sung so far, under the picture of the note in hand. */}
+      {outcomes.length > 0 && !echoRunning ? (
+        <ol className="lesson-misses" data-testid="match-lines">
+          {outcomes.map((o, i) => (
+            <li key={i} data-testid={`match-line-${i}`}>
+              Note {i + 1}: {describeMatchLine(o, descs[i])}
+            </li>
+          ))}
+        </ol>
+      ) : null}
       <ActionBar className="lesson-controls">
         <Button variant="primary" size="lg" icon="stop" onClick={stop}>
           Stop

@@ -13,8 +13,4 @@
   background: var(--banner-bg);
   color: var(--banner-fg);
 }
-.update-banner button {
-  min-height: 44px;
-  min-width: 44px;
-  font-size: var(--text-md);
-}
+.update-banner .btn { flex: none; }

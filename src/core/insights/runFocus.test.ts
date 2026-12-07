@@ -64,6 +64,36 @@ describe('run focus', () => {
     const mixed = run({ date: D, notes: [note(-60, { r: 'wrong-note' }), note(60, { r: 'wrong-note' })] });
     expect(runFocus(mixed)[0].id).toBe('positive');
   });
+  it('names a short run that was late or early on every note', () => {
+    for (const r of ['late', 'early'] as const) {
+      const items = runFocus(run({ date: D, notes: times(3, 20, { r }) }));
+      expect(items).toHaveLength(1);
+      expect(items[0]).toMatchObject({ id: 'timing', evidence: `All 3 missed notes started ${r}.` });
+      expect(items[0].tip).toContain('on the click');
+    }
+  });
+  it('says it did not hear a silent run and points at the mic check, never "You kept going"', () => {
+    for (const n of [2, 8]) {
+      const notes = Array.from({ length: n }, () => ({ t: 60, c: null, h: 0, r: 'silent' }));
+      const items = runFocus(run({ date: D, notes }));
+      expect(items).toHaveLength(1);
+      expect(items[0]).toMatchObject({ id: 'silent', micCheck: true });
+    }
+    // A match run with nothing heard gives the same single line, not a "finding the note" area.
+    const match = run({ date: D, kind: 'match', notes: [0, 1, 2].map(() => ({ t: 60, c: null, h: 0, f: null, r: 'silent' })) });
+    expect(runFocus(match).map((f) => f.id)).toEqual(['silent']);
+  });
+  it('names the octave and what to change when every note was an octave out', () => {
+    const items = runFocus(run({ date: D, notes: times(6, -1200, { r: 'wrong-octave', oct: true }) }));
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ id: 'octave', name: 'Wrong octave' });
+    expect(items[0].evidence).toContain('an octave too low');
+    expect(items[0].tip).toContain('sing higher');
+  });
+  it('names wavered and slid notes', () => {
+    expect(runFocus(run({ date: D, notes: times(2, 0, { r: 'wavered' }) }))[0]).toMatchObject({ id: 'unsteady' });
+    expect(runFocus(run({ date: D, notes: times(2, 0, { r: 'scooped' }) }))[0]).toMatchObject({ id: 'sliding' });
+  });
   it('drift needs the run itself to qualify', () => {
     const drifting = run({ date: D, notes: [...times(2, 0), ...times(2, -10), ...times(2, -30)] });
     expect(runFocus(drifting).map((f) => f.id)).toContain('drift');
