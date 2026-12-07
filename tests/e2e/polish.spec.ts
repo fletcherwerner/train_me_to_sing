@@ -368,6 +368,8 @@ for (const size of SIZES) {
       await expect(page.getByTestId('results-verdict')).toHaveText('Passed', { timeout: 40000 });
       await actionsInView(page, 'results');
       await expect(page.getByTestId('celebration')).toHaveCount(1);
+      // This was today's first run, so the week ring fills by one day.
+      await expect(page.getByTestId('results-week-ring')).toContainText('1 of 4 days this week');
       await expect(page.getByTestId('results-score')).toContainText('You need');
       // The primary is first in the bar and the others follow; "Back to lessons" is a ghost button.
       await expect(page.getByTestId('back-to-lessons')).toHaveClass(/btn--ghost/);

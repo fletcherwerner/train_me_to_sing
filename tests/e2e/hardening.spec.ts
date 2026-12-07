@@ -189,6 +189,10 @@ async function checkFits(page: Page, running: boolean, graded: boolean) {
       for (const k of ['graph', 'piano', 'controls']) {
         expect(inside(boxes[k], size.width, size.height), `${k} in view (${where}): ${JSON.stringify(boxes[k])}`).toBe(true);
       }
+      // E19: the action bar is fixed, so "in view" also means above it.
+      for (const k of ['graph', 'piano']) {
+        expect(overlap(boxes[k], boxes.controls), `${k} clear of the action bar (${where})`).toBe(false);
+      }
       // Scrolled to the bottom, the controls bar covers nothing.
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       const strip = (await boxOf(sel.strip))!;

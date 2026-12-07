@@ -131,7 +131,7 @@ for (const size of SIZES) {
       await page.getByRole('link', { name: 'Back to today', exact: true }).last().click();
       await page.getByTestId('leave-confirm').click();
       await expect(page.getByTestId('home-week-ring')).toContainText('0 of 4 days this week');
-      await page.getByTestId('home-progress').click();
+      await page.getByTestId('tab-progress').click();
       await expect(page.getByTestId('progress-empty')).toBeVisible();
       expect(await stored(page)).toBe(before);
       const everything = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
@@ -217,7 +217,8 @@ for (const size of SIZES) {
       const question = page.getByRole('alertdialog');
 
       await page.getByRole('link', { name: 'Back to today' }).click();
-      await expect(question).toContainText('Leave the competition? Scores will be lost.');
+      await expect(question.getByRole('heading')).toHaveText('Leave the competition?');
+      await expect(question).toContainText('Scores will be lost.');
       await page.getByTestId('leave-stay').click();
       await expect(question).toHaveCount(0);
       await expect(result(page)).toContainText('Ana:');

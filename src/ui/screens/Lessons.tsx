@@ -18,15 +18,20 @@ const STAGE_NAMES: Record<number, string> = {
 
 type Item = { lesson: Lesson; fitResult: Fit };
 
-/** Stage 1 is shown in its units; other stages are one group. */
-function groupsOf(items: Item[]): { key: string; unit: Lesson['unit'] | null; items: Item[] }[] {
-  const out: { key: string; unit: Lesson['unit'] | null; items: Item[] }[] = [];
+/** The name of the one unit of a stage whose lessons are not split into units. */
+const WHOLE_STAGE_UNITS: Record<number, string> = { 2: 'All scales', 3: 'All songs' };
+
+type Group = { id: string; name: string; items: Item[] };
+
+/** Every stage folds the same way: Stage 1 in its units, the other stages as one unit each. */
+function groupsOf(stage: number, items: Item[]): Group[] {
+  const out: Group[] = [];
   for (const it of items) {
-    const unit = it.lesson.unit ?? null;
-    const key = unit?.id ?? 'all';
+    const unit = it.lesson.unit;
+    const id = unit?.id ?? `stage-${stage}`;
     const last = out[out.length - 1];
-    if (last && last.key === key) last.items.push(it);
-    else out.push({ key, unit, items: [it] });
+    if (last && last.id === id) last.items.push(it);
+    else out.push({ id, name: unit ? `Unit ${unit.id} — ${unit.title}` : WHOLE_STAGE_UNITS[stage], items: [it] });
   }
   return out;
 }
@@ -110,22 +115,13 @@ export function Lessons() {
                 </span>
               </p>
             ) : null}
-            {groupsOf(inStage).map((group) => {
+            {groupsOf(stage, inStage).map((group) => {
               const groupPassed = group.items.filter((l) => passed(l.lesson.id)).length;
-              if (!group.unit) {
-                return (
-                  <ul key={group.key} className="lessons__list">
-                    {group.items.map((it) => (
-                      <li key={it.lesson.id}>{row(it)}</li>
-                    ))}
-                  </ul>
-                );
-              }
-              const unitId = group.unit.id;
+              const unitId = group.id;
               const holdsNext = group.items.some((l) => l.lesson.id === recommendedId);
               const open = unitToggles.get(unitId) ?? holdsNext;
               return (
-                <div key={group.key} className="unit" data-testid={`unit-${unitId}`}>
+                <div key={unitId} className="unit" data-testid={`unit-${unitId}`}>
                   <button
                     type="button"
                     className="unit__toggle"
@@ -137,9 +133,7 @@ export function Lessons() {
                       bump((n) => n + 1);
                     }}
                   >
-                    <span className="unit__name">
-                      Unit {unitId} — {group.unit.title}
-                    </span>
+                    <span className="unit__name">{group.name}</span>
                     <span className="unit__meta">
                       <span data-testid={`unit-${unitId}-count`} className="lessons__count">
                         {groupPassed} of {group.items.length} passed

@@ -49,6 +49,7 @@ import { buildRunRecord, matchNoteRecords } from '../../core/insights/record';
 import type { RunRecord } from '../../core/insights/types';
 import { todayString } from '../../storage/today';
 import { RunFocus } from '../components/RunFocus';
+import { WeekRingFill } from '../components/WeekRingFill';
 import { describeTolerance } from '../describeTolerance';
 import { describeMatchLine } from '../describeReason';
 import './Lesson.css';
@@ -487,6 +488,7 @@ export function MatchRun({
           {result.accuracy !== undefined && accuracies.length > 0 ? (
             <AccuracyResultLine accuracy={result.accuracy} prevBest={prevBest} />
           ) : null}
+          {result.passed && runRecord ? <WeekRingFill date={runRecord.date} /> : null}
           {result.passed ? <span className="burst" aria-hidden="true" data-testid="celebration" /> : null}
         </Card>
         <p className="lesson-tip" data-testid="results-tip">
@@ -510,7 +512,7 @@ export function MatchRun({
             {notice}
           </p>
         ) : null}
-        <ActionBar className="lesson-actions" data-testid="results-actions">
+        <ActionBar className="lesson-actions action-bar--stack" data-testid="results-actions">
           {!embedded && result.passed && nextLesson ? <NextLessonLink lesson={nextLesson} /> : null}
           {!embedded && result.passed && !nextLesson ? <BackToLessonsLink primary /> : null}
           <Button variant={!result.passed && !embedded ? 'primary' : 'secondary'} onClick={() => void runAll()}>

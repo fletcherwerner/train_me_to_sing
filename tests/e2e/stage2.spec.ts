@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openUnitOf } from './nav';
 
 test.setTimeout(120_000);
 
@@ -19,6 +20,7 @@ test('sim=perfect: complete s2-03; home shows Stage 2 1 of 8 passed', async ({ p
   await page.goto('/#/lessons?sim=perfect');
   await expect(page.getByTestId('stage-2-count')).toHaveText('0 of 8 passed');
   await expect(page.getByTestId('stage-2-note')).toBeVisible();
+  await openUnitOf(page, 's2-03');
   await page.getByTestId('lesson-s2-03').click();
   await expect(page.getByTestId('lesson-tolerance')).toHaveText(
     'Pitch: within 40 cents · Hold: 60% of each note · Timing: within 0.3 s',

@@ -36,9 +36,10 @@
   --guide-h: 48px;
 }
 
+/* The target line and its band start to the right of the note name, so the name can be large. */
 .note-guide__line {
   position: absolute;
-  left: 0;
+  left: 7.5rem;
   right: 0;
   top: 50%;
   height: 3px;
@@ -48,7 +49,7 @@
 
 .note-guide__band {
   position: absolute;
-  left: 0;
+  left: 7.5rem;
   right: 0;
   top: 50%;
   transform: translateY(-50%);
@@ -59,10 +60,11 @@
 .note-guide__note {
   position: absolute;
   left: var(--space-3);
-  top: 3px;
-  /* Grows with the guide up to the display size, always clear of the target line. */
+  top: 50%;
+  transform: translateY(-50%);
+  /* The display size (UR-06); only the short target-only strip makes it smaller. */
   font-weight: var(--weight-bold);
-  font-size: clamp(var(--text-lg), calc(var(--guide-h) * 0.42), var(--text-display));
+  font-size: min(var(--text-display), calc(var(--guide-h) - var(--space-1)));
   line-height: 1;
   color: var(--text);
 }

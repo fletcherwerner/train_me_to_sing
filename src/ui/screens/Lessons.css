@@ -36,7 +36,10 @@
 .unit__chevron { display: inline-flex; transition: transform var(--dur-med) var(--ease); }
 .unit__chevron--open { transform: rotate(90deg); }
 
+/* Phone: the status sits under the title, and the chevron stays at the right of the row. */
 @media (max-width: 719px) {
-  .list-row { flex-wrap: wrap; }
-  .list-row__trailing { flex-basis: 100%; }
+  .lessons a.list-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-1); }
+  .lessons a.list-row > .list-row__main,
+  .lessons a.list-row > .list-row__trailing { grid-column: 1; }
+  .lessons a.list-row > .icon { grid-column: 2; grid-row: 1 / span 2; }
 }

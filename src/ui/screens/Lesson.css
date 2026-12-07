@@ -12,24 +12,56 @@
 
 /* The instruction is the most prominent text. */
 .lesson-instruction {
-  margin: var(--space-2) 0;
+  margin: var(--space-1) 0;
   font-size: var(--text-lg);
   font-weight: var(--weight-semi);
   line-height: var(--lh-tight);
 }
 .lesson-retry-help { margin: 0 0 var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-semi); color: var(--primary); }
 /* Level, help and starting note: one compact row. */
-.lesson-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: center; margin: 0 0 var(--space-1); }
+.lesson-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: center; margin: 0; }
 .chip { display: inline-block; padding: 2px var(--space-3); border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-size: var(--text-sm); font-weight: var(--weight-semi); }
 .lesson-level-info { margin: 0 0 var(--space-2); padding: var(--space-2) var(--space-3); background: var(--surface-2); border-radius: var(--radius-sm); font-size: var(--text-sm); text-align: left; }
-.lesson-notes { font-size: var(--text-sm); font-weight: var(--weight-semi); margin: var(--space-1) 0; color: var(--muted); font-variant-numeric: tabular-nums; }
-.lesson-phrase { max-width: 360px; margin-inline: auto; }
-.lesson-status { margin: 2px 0; font-weight: var(--weight-bold); min-height: 1.3em; }
+.lesson-notes { font-size: var(--text-sm); font-weight: var(--weight-semi); margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lesson-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: var(--space-4); }
+.lesson-toolbar .lesson-phrase { flex-direction: row; align-items: center; gap: var(--space-2); margin: 0; }
+.lesson-toolbar .lesson-phrase .field__input { width: auto; max-width: 180px; min-height: var(--target-min); }
+.lesson-status { margin: 0; font-weight: var(--weight-bold); }
 
 /* The piano is the main visualization: the whole column on the laptop, never taller than the screen allows. */
-.lesson-page .piano { max-height: 150px; margin-bottom: var(--space-3); }
+.lesson-page .piano { max-height: 150px; margin-bottom: var(--space-1); }
 @media (min-width: 720px) {
   .lesson-page .piano { max-height: 190px; }
+}
+
+/*
+ * The run screen fits the window with the action bar showing (UR-22): the header, steps and gaps are tight,
+ * and a short window (a phone with its toolbars) trims the secondary things further.
+ */
+.lesson-page { padding-top: var(--space-1); }
+.lesson-page .screen-header { margin-bottom: var(--space-1); }
+.lesson-page .screen-header__bar { min-height: 48px; }
+.lesson-page .seg { margin: var(--space-1) 0; }
+.lesson-page .now-singing { margin: 0; }
+.lesson-page .sequence-strip { margin: var(--space-1) 0; }
+.lesson-page .graph-legend { margin: 0; }
+
+@media (max-width: 719px) {
+  .lesson-page .screen-header--long .screen-header__bar { min-height: 0; row-gap: 0; padding-bottom: var(--space-1); }
+  .lesson-chips { column-gap: var(--space-1); row-gap: 0; }
+  .lesson-chips .chip { padding: 2px var(--space-2); font-size: var(--text-xs); white-space: nowrap; }
+}
+
+@media (max-width: 719px) and (max-height: 720px) {
+  .lesson-page .seg__item { min-height: 32px; }
+  .lesson-page .beat-indicator { height: 32px; }
+  .lesson-page .note-guide--line { --guide-h: 32px; }
+  .lesson-page .now-singing { min-height: 0; }
+  .lesson-page .now-singing__current { font-size: var(--text-2xl); }
+  .lesson-page .sequence-chip:not(.sequence-chip--result) { height: 48px; }
+  .lesson-page .pitch-graph { height: 80px; }
+  .lesson-page .action-bar { padding-top: var(--space-2); padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom)); }
+  .lesson-page .action-bar .btn { min-height: var(--target-min); }
 }
 
 /* Results. */

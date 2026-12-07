@@ -23,24 +23,14 @@
 .competition-status { font-size: var(--text-lg); }
 .competition .sequence-strip { justify-content: center; }
 
-/* Leaderboard: rank, name, %, notes on one row, with the accuracy bar under them. */
+/* Leaderboard rows are kit list rows: rank and name, then % and notes, with the accuracy bar under the name. */
 .leaderboard { list-style: none; margin: var(--space-3) 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
-.leaderboard__row {
-  display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr) 3.4rem 5.2rem;
-  align-items: center;
-  gap: 2px var(--space-2);
-  min-height: 56px;
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-}
-.leaderboard__rank { display: flex; gap: var(--space-1); align-items: center; font-weight: var(--weight-bold); }
-.leaderboard__name { font-weight: var(--weight-semi); overflow-wrap: anywhere; }
-.leaderboard__percent { font-weight: var(--weight-bold); font-size: var(--text-lg); text-align: right; font-variant-numeric: tabular-nums; }
-.leaderboard__hits { color: var(--muted); font-size: var(--text-sm); text-align: right; white-space: nowrap; }
-.leaderboard__skipped { grid-column: 3 / -1; color: var(--muted); text-align: right; }
-.leaderboard__track { grid-column: 2 / -1; height: 5px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.leaderboard__who { display: flex; align-items: center; gap: var(--space-2); }
+.leaderboard__rank { display: flex; flex: none; width: 3.2rem; gap: var(--space-1); align-items: center; font-weight: var(--weight-bold); }
+.leaderboard__score { display: flex; align-items: baseline; justify-content: flex-end; gap: var(--space-2); }
+.leaderboard__percent { font-weight: var(--weight-bold); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.leaderboard__hits { color: var(--muted); font-size: var(--text-sm); white-space: nowrap; }
+.leaderboard__skipped { color: var(--muted); }
+.leaderboard__track { display: block; height: 5px; border-radius: 3px; background: var(--track); overflow: hidden; }
 .leaderboard__bar { display: block; height: 100%; background: var(--accent); }
 .leaderboard__winner { font-size: var(--text-lg); font-weight: var(--weight-bold); overflow-wrap: anywhere; }

@@ -2,3 +2,5 @@
 .week-ring { color: var(--text); }
 .week-ring__count { font-size: var(--text-md); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
 .week-ring--met { color: var(--hit); }
+/* Beside a passed verdict, when the run made today an active day. */
+.week-fill { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-2) 0; font-weight: var(--weight-semi); font-variant-numeric: tabular-nums; }

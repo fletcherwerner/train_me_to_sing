@@ -34,6 +34,7 @@ import { proofTonics } from '../../core/progress/mastery';
 import { LEARN_PASSES_TO_UNLOCK, learnPassesOf } from '../../storage/level';
 import { MatchRun } from './MatchRun';
 import { LessonHeader } from '../components/LessonHeader';
+import { WeekRingFill } from '../components/WeekRingFill';
 import { ActionBar, Button, ButtonLink, Card, Icon, SegmentedControl, Select } from '../components/kit';
 import { AccuracyResultLine, BestAccuracyLine, storedBestAccuracy } from '../components/BestAccuracy';
 import { midiToName } from '../../core/music/notes';
@@ -722,6 +723,7 @@ export function LessonRun({
                 : `The guide helped on ${guideHelped} of ${r.notes.length} notes.`}
             </p>
           ) : null}
+          {r.passed && runRecord ? <WeekRingFill date={runRecord.date} /> : null}
           {r.passed ? <span className="burst" aria-hidden="true" data-testid="celebration" /> : null}
         </Card>
         <SequenceStrip
@@ -759,7 +761,7 @@ export function LessonRun({
             <ResultsGraph exercise={rex} range={range} frames={youDoFrames} />
           </>
         ) : null}
-        <ActionBar className="lesson-actions" data-testid="results-actions">
+        <ActionBar className="lesson-actions action-bar--stack" data-testid="results-actions">
           {levelPassed && nextLevel ? (
             <Button variant={embedded ? 'secondary' : 'primary'} data-testid="advance-level" onClick={() => advance()}>
               Go to {LEVEL_NAMES[nextLevel]}
@@ -864,33 +866,36 @@ export function LessonRun({
           The microphone can hear the piano. Use headphones, or sing louder than the piano.
         </p>
       ) : null}
-      {showStatus ? (
-        <p className="lesson-status" data-testid="run-status" aria-live="polite">
-          {listening ? 'Listen…' : 'Your turn'}
-        </p>
-      ) : null}
-      <BeatIndicator
-        beatsPerBar={ex.beatsPerBar}
-        beatInBar={live.position.beatInBar}
-        countInRemaining={live.position.countInRemaining}
-      />
-      {phrases && (step === 'iDo' || step === 'weDo') ? (
-        <Select
-          label="Practise"
-          className="lesson-phrase"
-          data-testid="phrase-select"
-          value={phraseIdx === null ? '' : String(phraseIdx)}
-          disabled={running}
-          onChange={(e) => setPhraseIdx(e.target.value === '' ? null : Number(e.target.value))}
-        >
-          <option value="">Whole song</option>
-          {phrases.map((p, i) => (
-            <option key={p.label} value={String(i)}>
-              {p.label}
-            </option>
-          ))}
-        </Select>
-      ) : null}
+      {/* One row: "Listen…" or "Your turn", the beat, and the phrase picker. Stacked they would not fit the window. */}
+      <div className="lesson-toolbar">
+        {showStatus ? (
+          <p className="lesson-status" data-testid="run-status" aria-live="polite">
+            {listening ? 'Listen…' : 'Your turn'}
+          </p>
+        ) : null}
+        <BeatIndicator
+          beatsPerBar={ex.beatsPerBar}
+          beatInBar={live.position.beatInBar}
+          countInRemaining={live.position.countInRemaining}
+        />
+        {phrases && (step === 'iDo' || step === 'weDo') ? (
+          <Select
+            label="Practise"
+            className="lesson-phrase"
+            data-testid="phrase-select"
+            value={phraseIdx === null ? '' : String(phraseIdx)}
+            disabled={running}
+            onChange={(e) => setPhraseIdx(e.target.value === '' ? null : Number(e.target.value))}
+          >
+            <option value="">Whole song</option>
+            {phrases.map((p, i) => (
+              <option key={p.label} value={String(i)}>
+                {p.label}
+              </option>
+            ))}
+          </Select>
+        ) : null}
+      </div>
       {hasLyrics ? <NowSinging notes={ex.notes} currentIndex={running ? live.currentNoteIndex : null} /> : null}
       {helpLevel === 'learn' || (helpLevel === 'practise' && rescue.visible) ? (
         <NoteGuide

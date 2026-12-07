@@ -236,6 +236,12 @@ a.list-row:hover { background: var(--surface-2); }
 .action-bar__inner { box-sizing: border-box; max-width: var(--column); margin: 0 auto; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .action-bar__inner > .btn { flex: 1 1 0; min-width: 0; }
 .action-bar__inner > .btn--primary { order: -1; flex: 1 1 100%; }
+@media (max-width: 719px) {
+  .action-bar__inner > .btn:not(.btn--primary) { padding: 0 var(--space-2); }
+  /* Results: every action on its own full-width row, in the order written (E19 R8). */
+  .action-bar--stack .action-bar__inner { flex-direction: column; flex-wrap: nowrap; }
+  .action-bar--stack .action-bar__inner > .btn { flex: none; width: 100%; }
+}
 @media (min-width: 720px) {
   /* The primary sits on the right on the laptop. */
   .action-bar__inner { flex-direction: row-reverse; flex-wrap: nowrap; justify-content: flex-start; }
