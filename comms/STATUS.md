@@ -34,4 +34,4 @@ Maintained by the orchestrator. Status is one of: `Not started`, `In progress`, 
 | S11 | Spike: hear the whole pattern, earn the solo, and a faster guide | Approved | 1 | APPROVED / APPROVED | 2026-11-26 |
 | E18 | Just for fun: a singing competition | Approved | 1 | APPROVED / APPROVED | 2026-11-29 |
 | S12 | Spike: a retry keeps the key, and a Practise retry shows the guide | Approved | 1 | APPROVED / APPROVED | 2026-12-02 |
-| E19 | Polish: navigation, components, and a warm, consistent look | In progress | 0 | — | 2026-12-07 |
+| E19 | Polish: navigation, components, and a warm, consistent look | In progress | 1 | CHANGES REQUIRED / CHANGES REQUIRED | 2026-12-07 |
