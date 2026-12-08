@@ -1,6 +1,7 @@
 import { fit } from '../exercise/fit';
 import { parseNotation } from '../exercise/notation';
 import type { ExerciseTemplate, ResolvedExercise } from '../exercise/types';
+import { midiToName } from '../music/notes';
 import { accuracyOf, type AccuracyFrame } from '../scoring/accuracy';
 import { evaluateAttempt } from '../scoring/evaluate';
 import type { ToleranceProfile } from '../scoring/types';
@@ -23,11 +24,41 @@ const TEMPLATE: ExerciseTemplate = {
   notes: parseNotation('0:2 2:2 4:2'),
 };
 
-export function competitionExercise(tonicMidi: number = DEFAULT_TONIC): ResolvedExercise {
+function doReMiAt(template: ExerciseTemplate, tonicMidi: number): ResolvedExercise {
   // A range exactly as wide as the scale, so the tonic is the one asked for.
-  const r = fit(TEMPLATE, { lowMidi: tonicMidi, highMidi: tonicMidi + 4 }, { tonicMidi });
+  const r = fit(template, { lowMidi: tonicMidi, highMidi: tonicMidi + 4 }, { tonicMidi });
   if (!r.ok) throw new Error('do-re-mi always fits its own span');
   return r.exercise;
+}
+
+export function competitionExercise(tonicMidi: number = DEFAULT_TONIC): ResolvedExercise {
+  return doReMiAt(TEMPLATE, tonicMidi);
+}
+
+/** The octave preview on the hand-off (S13): two beats at 300 bpm, so 0.4 s a note. */
+const PREVIEW_TEMPLATE: ExerciseTemplate = { ...TEMPLATE, id: 'fun-do-re-mi-preview', tempoBpm: 300 };
+
+export function previewExercise(tonicMidi: number): ResolvedExercise {
+  return doReMiAt(PREVIEW_TEMPLATE, tonicMidi);
+}
+
+/** The octave a singer picks for their turn (S13). */
+export type Octave = 'low' | 'middle' | 'high';
+
+export const OCTAVES: readonly Octave[] = ['low', 'middle', 'high'];
+
+export const OCTAVE_SHIFT: Record<Octave, number> = { low: -12, middle: 0, high: 12 };
+
+const OCTAVE_NAMES: Record<Octave, string> = { low: 'Low', middle: 'Middle', high: 'High' };
+
+/** The turn's tonic: the shared key's tonic, moved to the chosen octave. */
+export function octaveTonic(keyTonic: number, octave: Octave): number {
+  return keyTonic + OCTAVE_SHIFT[octave];
+}
+
+/** For example "Low · C3": the octave and its starting note. */
+export function octaveLabel(keyTonic: number, octave: Octave): string {
+  return `${OCTAVE_NAMES[octave]} · ${midiToName(octaveTonic(keyTonic, octave))}`;
 }
 
 export const KEY_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const;

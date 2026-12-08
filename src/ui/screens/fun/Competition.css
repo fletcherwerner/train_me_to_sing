@@ -20,6 +20,8 @@
 .competition-card__score { font-size: var(--text-2xl); margin: var(--space-2) 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .competition-card__hits { font-size: var(--text-lg); font-weight: var(--weight-bold); margin: var(--space-1) 0; }
 .competition-card__line { font-size: var(--text-lg); font-weight: var(--weight-semi); }
+/* The octave choice (S13) stays compact on the laptop; on the phone it fills the card. */
+.competition-octave { max-width: 420px; margin-inline: auto; }
 .competition-status { font-size: var(--text-lg); }
 .competition .sequence-strip { justify-content: center; }
 

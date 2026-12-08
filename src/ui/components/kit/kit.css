@@ -46,6 +46,7 @@
 .field__input:focus-visible,
 .slider:focus-visible,
 .radio-group__option:focus-within,
+.choice__option:focus-visible,
 .unit__toggle:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -158,6 +159,32 @@ a.list-row:hover { background: var(--surface-2); }
 .seg__item--current { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: var(--weight-bold); }
 .seg__item--done { color: var(--text); }
 .seg__item--done .icon { color: var(--hit); }
+
+/* ---------- Single choice, side by side ---------- */
+.choice { margin-block: var(--space-3); }
+.choice__label { display: block; margin-bottom: var(--space-2); font-weight: var(--weight-bold); }
+.choice__options { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); }
+.choice__option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.choice__option--selected { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: var(--weight-bold); }
+/* The tick keeps its space when hidden, so choosing never moves the labels. */
+.choice__mark { display: flex; visibility: hidden; }
+.choice__option--selected .choice__mark { visibility: visible; }
 
 /* ---------- Stepper ---------- */
 .stepper { display: inline-flex; align-items: center; gap: var(--space-2); }
