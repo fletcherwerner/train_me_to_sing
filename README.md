@@ -257,6 +257,7 @@ Every epic ends with something you can open and review. "Depends on" means those
 | E18 | [Just for fun: a singing competition](planning/epics/E18-fun-competition.md) | Pass the phone: 1–20 named singers each sing do–re–mi once in the same key (any octave), get a score, and a leaderboard ranks everyone by accuracy %; nothing is saved | S11 |
 | S12 | [Spike: a retry keeps the key, and a Practise retry shows the guide](planning/epics/S12-retry-same-key.md) | A failed You do is retried in the same key (a new key only after a pass); a Practise retry shows the full note guide from the start; Prove retries keep the key with no guide | E18 |
 | E19 | [Polish: navigation, components, and a warm, consistent look](planning/epics/E19-polish.md) | A tab bar (Today, Lessons, Progress, Settings) with one header pattern for focused screens; a token system and component kit; a warm look; every screen restyled, and the open UI findings fixed | S12 |
+| S13 | [Spike: each singer picks their octave in Just for fun](planning/epics/S13-fun-octave-choice.md) | Each hand-off screen has a Low / Middle / High octave choice that plays do–re–mi when tapped; the turn uses the octave still selected; scoring and folding are unchanged | E19 |
 
 ### How each epic file is laid out
 
@@ -315,6 +316,14 @@ When the coder reports `BLOCKED - NEEDS OWNER`, the driver does not stop at once
 Triage never approves work with failing checks: every failure is either shown to be environmental or gets a fix. Owner notes override a triage.
 
 A scan that blocks one of the driver's own commits is handled the same way: the driver fixes agent output it can fix safely before it asks you (section 5, "PII and security scan", "When the scan blocks the driver").
+
+### Merging an approved epic
+
+Main moves on while an epic runs (plans for later epics, harness fixes), and both sides edit `comms/STATUS.md`. So before merging an approved epic into `main`, the driver first merges `main` into `epic/<id>` (`harness/lib/merge.mjs`):
+
+- **A conflict only in `comms/STATUS.md`** is resolved by the driver: main's rows, with this epic's row from the branch. It commits that, then merges the branch into `main`.
+- **Any other conflict** (source, tests, planning) is aborted, and the loop stops for you with the list of files. On `epic/<id>`, run `git merge main`, resolve keeping both sides' changes, commit, and run the driver again.
+- **An approved epic that isn't merged yet**, for example after that stop, is merged first the next time the driver runs, with any command. Its row on the branch says Approved, so it would otherwise be skipped.
 
 ### Verdict line
 
@@ -440,6 +449,7 @@ The commit message lists each fix. The loop still stops for you on any secret (i
 | `harness/lib/escalate.mjs` | Escalation of a coder blocker: the driver's own checks, `checks.md`, triage validation and limits (section 5, "Escalation before the owner") |
 | `harness/lib/scan.mjs`, `harness/scan.mjs`, `harness/scan-allow.json` | The PII and security scan, its command (`npm run scan`) and the owner's allow list (section 5, "PII and security scan") |
 | `harness/lib/scanfix.mjs` | What the driver fixes itself when the scan blocks one of its commits (section 5, "PII and security scan") |
+| `harness/lib/merge.mjs` | Bringing main into an approved epic branch before the merge, and finishing a merge that stopped (section 5, "Merging an approved epic") |
 | `harness/profiles/` | Run profiles such as `local.json`: environment applied to every agent session, and for the local model the `flushUrl` the driver calls after each agent |
 | `harness/local/` | `start-qwen.sh` starts the local model with memory limits and saves its log; `qwen_server.py` is the launcher it runs (limits, working cache byte limit, `POST /flush`); `cache-check.mjs` tests that the server reuses its saved conversations |
 | `planning/harness-local-model-memory.md` | The work order these were built from, with the measured numbers |
