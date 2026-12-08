@@ -317,6 +317,14 @@ Triage never approves work with failing checks: every failure is either shown to
 
 A scan that blocks one of the driver's own commits is handled the same way: the driver fixes agent output it can fix safely before it asks you (section 5, "PII and security scan", "When the scan blocks the driver").
 
+### Merging an approved epic
+
+Main moves on while an epic runs (plans for later epics, harness fixes), and both sides edit `comms/STATUS.md`. So before merging an approved epic into `main`, the driver first merges `main` into `epic/<id>` (`harness/lib/merge.mjs`):
+
+- **A conflict only in `comms/STATUS.md`** is resolved by the driver: main's rows, with this epic's row from the branch. It commits that, then merges the branch into `main`.
+- **Any other conflict** (source, tests, planning) is aborted, and the loop stops for you with the list of files. On `epic/<id>`, run `git merge main`, resolve keeping both sides' changes, commit, and run the driver again.
+- **An approved epic that isn't merged yet**, for example after that stop, is merged first the next time the driver runs, with any command. Its row on the branch says Approved, so it would otherwise be skipped.
+
 ### Verdict line
 
 Each review has exactly one line in this form near the top. The driver reads it.
@@ -441,6 +449,7 @@ The commit message lists each fix. The loop still stops for you on any secret (i
 | `harness/lib/escalate.mjs` | Escalation of a coder blocker: the driver's own checks, `checks.md`, triage validation and limits (section 5, "Escalation before the owner") |
 | `harness/lib/scan.mjs`, `harness/scan.mjs`, `harness/scan-allow.json` | The PII and security scan, its command (`npm run scan`) and the owner's allow list (section 5, "PII and security scan") |
 | `harness/lib/scanfix.mjs` | What the driver fixes itself when the scan blocks one of its commits (section 5, "PII and security scan") |
+| `harness/lib/merge.mjs` | Bringing main into an approved epic branch before the merge, and finishing a merge that stopped (section 5, "Merging an approved epic") |
 | `harness/profiles/` | Run profiles such as `local.json`: environment applied to every agent session, and for the local model the `flushUrl` the driver calls after each agent |
 | `harness/local/` | `start-qwen.sh` starts the local model with memory limits and saves its log; `qwen_server.py` is the launcher it runs (limits, working cache byte limit, `POST /flush`); `cache-check.mjs` tests that the server reuses its saved conversations |
 | `planning/harness-local-model-memory.md` | The work order these were built from, with the measured numbers |

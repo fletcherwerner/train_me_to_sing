@@ -37,6 +37,7 @@ import {
 import { loadProfile, checkReachable, checkModel, flushCache } from './lib/profile.mjs';
 import { scan, formatFindings, SCAN_HELP } from './lib/scan.mjs';
 import { planScanFixes, applyScanFixes } from './lib/scanfix.mjs';
+import { mergeMainIntoBranch, approvedButUnmerged } from './lib/merge.mjs';
 import { mayEscalate, runChecks, writeChecks, validateTriage, triageNote, TRIAGE_FILE } from './lib/escalate.mjs';
 
 let TRAILER = 'Co-Authored-By: Claude <noreply@anthropic.com>';
@@ -464,17 +465,42 @@ async function approve(epic, turn) {
   writeUiPass(epic, turn, readEpicTable().find((r) => r.id === epic)?.title || epic);
   setStatusRow(epic, { status: 'Approved', turns: turn });
   commit(`${epic}: approved after ${turn} turn${turn === 1 ? '' : 's'}`);
+  mergeIntoMain(epic);
+  await ensureSummary(epic);
+}
+
+/**
+ * Brings main into the approved epic branch, then merges the branch into main (README.md, section 5,
+ * "Merging an approved epic"). A conflict only in comms/STATUS.md is resolved here; any other conflict stops the loop.
+ */
+function mergeIntoMain(epic) {
+  const ref = `epic/${epic}`;
+  if (branch() !== ref) {
+    if (dirtyPaths().filter((f) => !isOwnerNotes(f)).length) throw new Stop(`Uncommitted changes on ${branch()}; cannot finish merging ${ref}.`);
+    const s = git(['switch', '-q', ref]);
+    if (!s.ok) throw new Stop(`Could not switch to ${ref}: ${s.err}`);
+  }
+  const sync = mergeMainIntoBranch(epic, { write: (f, text) => fs.writeFileSync(path.join(ROOT, f), text) });
+  if (!sync.ok) {
+    throw new Stop(
+      `${epic} is approved, but main has changed since and merging it into ${ref} conflicts in:\n${sync.conflicts.map((f) => `- ${f}`).join('\n')}\n\n` +
+      `On ${ref}, run \`git merge main\`, resolve these keeping both sides' changes, commit, and run the driver again: it finishes the merge into main.`,
+    );
+  }
+  if (sync.resolved.length) {
+    commit(`${epic}: merge main (combined the rows in ${sync.resolved.join(', ')})`, sync.resolved);
+    log(`${epic}: merged main into ${ref}; resolved ${sync.resolved.join(', ')}`);
+  }
   const title = readEpicTable().find((r) => r.id === epic)?.title || epic;
   const m = git(['switch', '-q', 'main']);
   if (!m.ok) throw new Stop(`Could not switch to main: ${m.err}`);
-  const merge = git(['merge', '--no-ff', '-q', `epic/${epic}`, '-m', TRAILER ? `Merge epic/${epic}: ${title}\n\n${TRAILER}` : `Merge epic/${epic}: ${title}`]);
+  const merge = git(['merge', '--no-ff', '-q', ref, '-m', TRAILER ? `Merge ${ref}: ${title}\n\n${TRAILER}` : `Merge ${ref}: ${title}`]);
   if (!merge.ok) {
     git(['merge', '--abort']);
-    git(['switch', '-q', `epic/${epic}`]);
-    throw new Stop(`Merging epic/${epic} into main failed:\n${merge.err}`);
+    git(['switch', '-q', ref]);
+    throw new Stop(`Merging ${ref} into main failed:\n${merge.err}`);
   }
   log(`${epic}: approved and merged into main`);
-  await ensureSummary(epic);
 }
 
 async function ensureSummary(epic) {
@@ -505,6 +531,14 @@ async function main() {
     log(`Using profile "${PROFILE.name}" for every agent (${PROFILE.baseUrl || 'default endpoint'})`);
   }
   if (!git(['rev-parse', '--is-inside-work-tree']).ok) fail('This folder is not a git repository. Run `git init` and commit first.');
+  // An epic approved on its branch whose merge into main did not finish (for example a conflict) is merged first.
+  for (const r of readEpicTable()) {
+    if (!approvedButUnmerged(r.id)) continue;
+    if (DRY) { log(`would finish merging epic/${r.id} into main (approved, not merged)`); continue; }
+    log(`${r.id}: approved but not merged into main; finishing the merge`);
+    mergeIntoMain(r.id);
+    await ensureSummary(r.id);
+  }
   const table = readEpicTable();
   const status = readStatus();
   if (!table.length) fail('No epic table found in README.md section 4.');
