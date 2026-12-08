@@ -314,6 +314,8 @@ When the coder reports `BLOCKED - NEEDS OWNER`, the driver does not stop at once
 
 Triage never approves work with failing checks: every failure is either shown to be environmental or gets a fix. Owner notes override a triage.
 
+A scan that blocks one of the driver's own commits is handled the same way: the driver fixes agent output it can fix safely before it asks you (section 5, "PII and security scan", "When the scan blocks the driver").
+
 ### Verdict line
 
 Each review has exactly one line in this form near the top. The driver reads it.
@@ -391,7 +393,7 @@ Every commit is scanned for personal data (PII) and secrets before it is made, a
 **When it runs:**
 
 1. **Before any `git commit`, in any Claude Code session.** This is done by the hook, `checkBash` in `harness/lib/rules.mjs`. The commit is refused and the redacted findings go back to the agent to fix. If the same line also stages (`git add … && git commit`, or `git commit -a`), everything not yet committed is scanned.
-2. **Before each of the driver's own commits** (`commit()` in `harness/run-epics.mjs`). The files are unstaged and left as they are. Only `NEEDS-INPUT.md` and `STATUS.md` are committed, and the loop stops for you.
+2. **Before each of the driver's own commits** (`commit()` in `harness/run-epics.mjs`). The driver first fixes what it safely can (see "When the scan blocks the driver" below) and scans again. If anything is left, the files are unstaged and left as they are, only `NEEDS-INPUT.md` and `STATUS.md` are committed, and the loop stops for you.
 3. **After each coder turn, and again before the merge.** This covers everything `epic/<id>` adds over `main`, and its commit emails. Anything found here is already in the branch history, so the loop stops for you before any review or merge.
 
 **Findings are always redacted.** For example, `j…@g….com` or `sk-a…(51 chars)`, so a secret never reaches a log, a report or `NEEDS-INPUT.md`.
@@ -412,6 +414,13 @@ It exits with 3 when it finds something.
 
 **Your own terms.** Put words that must never appear in the repository in `.git/info/pii-terms`, one per line. Examples are your personal email, phone number, address and other people's names. The file is inside `.git`, so it is never committed or pushed.
 
+**When the scan blocks the driver.** Agents save raw output next to their reports, and a test log or script quotes local paths. Before it stops, the driver fixes agent output in a turn folder (`comms/<epic>/turn-NN/`) itself, then scans again (`harness/lib/scanfix.mjs`):
+
+- **An artefact** (anything that is not a `.md` report: a log, a script, data) with personal data is moved to `.driver-logs/<epic>/turn-NN-<path>`, which is never committed.
+- **Your home folder in a `.md` report** is written as `~`. Nothing else in a report is changed.
+
+The commit message lists each fix. The loop still stops for you on any secret (it may need rotating), on other personal data in a report, and on anything outside a turn folder: source, tests, planning and owner notes. `TMTS_SCAN_FIX=0` turns the fixes off. Logs under `comms/` (`comms/**/*.log`) are ignored by git in the first place.
+
 **Found after it was committed on an epic branch.** A new commit doesn't remove the value from history. Rewrite the branch so the commit that added it no longer has it, then say what you did in `OWNER-NOTES.md` and run the epic again.
 
 ---
@@ -430,6 +439,7 @@ It exits with 3 when it finds something.
 | `harness/lib/rules.mjs`, `harness/hooks/guard.mjs` | Path and command rules applied to agent sessions through a hook in `.claude/settings.json` |
 | `harness/lib/escalate.mjs` | Escalation of a coder blocker: the driver's own checks, `checks.md`, triage validation and limits (section 5, "Escalation before the owner") |
 | `harness/lib/scan.mjs`, `harness/scan.mjs`, `harness/scan-allow.json` | The PII and security scan, its command (`npm run scan`) and the owner's allow list (section 5, "PII and security scan") |
+| `harness/lib/scanfix.mjs` | What the driver fixes itself when the scan blocks one of its commits (section 5, "PII and security scan") |
 | `harness/profiles/` | Run profiles such as `local.json`: environment applied to every agent session, and for the local model the `flushUrl` the driver calls after each agent |
 | `harness/local/` | `start-qwen.sh` starts the local model with memory limits and saves its log; `qwen_server.py` is the launcher it runs (limits, working cache byte limit, `POST /flush`); `cache-check.mjs` tests that the server reuses its saved conversations |
 | `planning/harness-local-model-memory.md` | The work order these were built from, with the measured numbers |

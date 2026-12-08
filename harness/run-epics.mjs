@@ -22,6 +22,7 @@
 //   TMTS_MAX_ESCALATIONS   escalations per epic until the owner next answers (default 2)
 //   TMTS_CHECK_TIMEOUT_MIN minutes before one of the driver's own checks is stopped (default 60)
 //   TMTS_QUIET_WAIT_MIN    minutes to wait for a quiet machine before the end-to-end run (default 10)
+//   TMTS_SCAN_FIX=0        stop for the owner on every scan finding, without fixing agent output in turn folders
 //
 // Exit codes: 0 finished as asked, 2 stopped and needs the owner, 1 could not start.
 
@@ -35,6 +36,7 @@ import {
 } from './lib/comms.mjs';
 import { loadProfile, checkReachable, checkModel, flushCache } from './lib/profile.mjs';
 import { scan, formatFindings, SCAN_HELP } from './lib/scan.mjs';
+import { planScanFixes, applyScanFixes } from './lib/scanfix.mjs';
 import { mayEscalate, runChecks, writeChecks, validateTriage, triageNote, TRIAGE_FILE } from './lib/escalate.mjs';
 
 let TRAILER = 'Co-Authored-By: Claude <noreply@anthropic.com>';
@@ -173,11 +175,24 @@ function commit(message, paths = ['-A']) {
   git(['add', ...paths]);
   if (git(['diff', '--cached', '--quiet']).ok) return; // nothing staged
   // PII and security scan of exactly what is about to be committed (README.md, section 5).
-  const findings = scan({ staged: true });
+  let findings = scan({ staged: true });
+  let fixed = [];
+  if (findings.length && process.env.TMTS_SCAN_FIX !== '0') {
+    // Agent output in a turn folder is fixed by the driver and the commit retried once ("When the scan blocks the driver").
+    const { fixes } = planScanFixes(findings);
+    if (fixes.length) {
+      git(['reset', '-q']);
+      fixed = applyScanFixes(fixes);
+      for (const line of fixed) log(`scan fix: ${line}`);
+      git(['add', ...paths]);
+      findings = scan({ staged: true });
+    }
+  }
   if (findings.length) {
     git(['reset', '-q']); // unstage only; the files stay as they are
     throw new ScanStop(`The PII and security scan blocked the commit "${message}":\n${formatFindings(findings)}\n\n${SCAN_HELP}`);
   }
+  if (fixed.length) message += `\n\nScan fixes by the driver:\n${fixed.map((l) => `- ${l}`).join('\n')}`;
   const r = git(['commit', '-q', '-m', TRAILER ? `${message}\n\n${TRAILER}` : message]);
   if (!r.ok) throw new Stop(`git commit failed: ${r.err}`);
 }
