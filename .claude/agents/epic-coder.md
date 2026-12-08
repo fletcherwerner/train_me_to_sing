@@ -33,6 +33,7 @@ Work only from the previous turn's reviews.
 
 ## Rules
 
+- Save command output you keep (test runs, server output) as `.log` files; `comms/**/*.log` is not committed, because logs carry local paths. Quote only the lines you need in your report, with the home folder written as `~`.
 - The planning documents are the source of truth. If the epic is ambiguous, take the simplest reading that is consistent with the architecture file and record the assumption in your report. If two documents conflict, or the epic cannot be built as written, stop and report `BLOCKED - NEEDS OWNER`.
 - Do not edit anything in `planning/` or anything in `comms/` other than your own report for this turn.
 - Do not add runtime dependencies beyond those named in the planning documents unless you record the reason in your report.

@@ -6,3 +6,4 @@ test-results
 .driver-logs
 profiles
 tsconfig.tsbuildinfo
+comms/**/*.log

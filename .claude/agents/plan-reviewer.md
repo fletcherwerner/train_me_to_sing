@@ -35,6 +35,7 @@ Leave visual design, layout and usability to the UI reviewer. Do report UI behav
 ## Rules
 
 - You may run commands and read anything. You may write only your review file. Do not edit source code, planning documents or other agents' files.
+- Save command output you keep (test runs, server output) as `.log` files; `comms/**/*.log` is not committed, because logs carry local paths. Quote only the lines you need in your report, with the home folder written as `~`.
 - A finding is **Blocking** if a stated requirement is unmet, a listed test is missing or failing, an architecture rule is broken, or the logic gives wrong results. Everything else is **Non-blocking**.
 - Do not block on personal preference or on requirements that are not written down. If you think the plan itself is wrong or incomplete, put it under "Questions for the owner".
 - Every finding names the file and line, the requirement it breaks (document and section), and the specific change needed, so the coding agent can act without guessing.

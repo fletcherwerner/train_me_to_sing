@@ -435,6 +435,7 @@ It exits with 3 when it finds something.
 | `planning/harness-local-model-memory.md` | The work order these were built from, with the measured numbers |
 | `harness/test/` | Tests for the validator, rules and profiles (`npm run test:harness`) |
 | `.driver-logs/` | Raw output of every agent run, per epic and turn (not committed). Look here when an agent run fails. |
+| `comms/**/*.log` | Logs an agent saved next to its report (not committed: they hold local paths) |
 | `comms/templates/` | The format of each report |
 | `harness/screenshot.mjs` | Screenshot tool used by the UI reviewer |
 | `harness/dev-server.mjs`, `harness/lib/app-url.mjs` | `node harness/dev-server.mjs start\|stop\|url`: the UI reviewer's dev server. It uses port 5173 when free and otherwise a free port, so a server you already have on 5173 is neither disturbed nor reviewed by mistake. Scripts in `comms/` get the address from `appUrl()`. The driver stops it after each review. Its log is `.driver-logs/dev-server.log` |
