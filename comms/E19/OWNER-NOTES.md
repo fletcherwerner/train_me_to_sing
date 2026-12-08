@@ -28,3 +28,7 @@ npx playwright test tests/e2e/accuracy.spec.ts tests/e2e/exercise.spec.ts tests/
 - Run the full `npm run test:e2e` to the end and report the exact pass, fail and skip counts. It takes about 23 minutes; let it finish rather than stopping it at 10 minutes.
 - Do this on a quiet machine. If audio specs fail with "Sound is paused", re-run those spec files alone before calling it an environment problem.
 - Reviewers: run the full suite once as well, and quote the counts.
+
+## 2026-12-07: answer to the turn 3 scan stop
+
+The scan stopped the turn 3 commit because the UI reviewer saved a full test log, `turn-03/ui-scripts/e2e.log`, with absolute home paths. The log was moved to `.driver-logs/E19/`, and `comms/**/*.log` is now ignored. The turn 3 reviews stand as written; carry on with turn 4 from them. Keep logs as `.log` files and quote only the lines you need, with `~` for the home folder.
