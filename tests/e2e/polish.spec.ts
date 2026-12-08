@@ -524,7 +524,7 @@ for (const size of SIZES) {
       const chips = page.getByTestId('missed-notes');
       await expect(chips).toContainText('✗');
       await expect(chips).toContainText(/low/i);
-      await expect(page.getByTestId('note-accuracy-0')).toContainText(/✗ A little low \(70 cents\) · \d+%/);
+      await expect(page.getByTestId('note-accuracy-0')).toContainText(/✗ Far low \(70 cents\) · \d+%/);
       await expect(page.getByTestId('results-accuracy')).not.toContainText('New best');
       const tip = page.getByTestId('run-focus');
       await expect(tip).not.toContainText('You kept going');

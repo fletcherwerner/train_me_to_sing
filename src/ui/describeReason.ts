@@ -31,6 +31,12 @@ export function describeMatchLine(outcome: MatchOutcome, d: MatchDescription | u
   return `✗ Not found · ${describeMatchMiss(outcome.reason)}`;
 }
 
+/** The words on the chip of a note sung off pitch, the same on every results screen (UR-24). */
+function pitchChip(cents: number): string {
+  const size = sized(cents, cents > 0 ? 'high' : 'low');
+  return `${size[0].toUpperCase()}${size.slice(1)} (${Math.round(Math.abs(cents))} cents)`;
+}
+
 /** The few words on a missed target's chip, worded like a missed note of any other lesson (UR-24). */
 export function shortMatchReason(outcome: MatchOutcome, d: MatchDescription | undefined): string {
   switch (outcome.reason) {
@@ -43,8 +49,7 @@ export function shortMatchReason(outcome: MatchOutcome, d: MatchDescription | un
     default: {
       const c = d?.typicalCents ?? null;
       if (c === null || Math.abs(c) <= 10) return 'Not held long enough';
-      const size = sized(c, c > 0 ? 'high' : 'low');
-      return `${size[0].toUpperCase()}${size.slice(1)} (${Math.round(Math.abs(c))} cents)`;
+      return pitchChip(c);
     }
   }
 }
@@ -55,10 +60,9 @@ export function describeReason(r: NoteResult): string {
       return 'No sound detected';
     case 'wrong-octave':
       return 'Right note, wrong octave';
-    case 'wrong-note': {
-      const c = Math.round(Math.abs(r.medianCents ?? 0));
-      return (r.medianCents ?? 0) > 0 ? `A little high (${c} cents)` : `A little low (${c} cents)`;
-    }
+    case 'wrong-note':
+      // Always further off than the tolerance, which is never under 25 cents.
+      return pitchChip(r.medianCents ?? 0);
     case 'wavered':
       return 'Drifted off the note';
     case 'scooped':
