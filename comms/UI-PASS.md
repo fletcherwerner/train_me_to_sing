@@ -1256,3 +1256,84 @@ Approved after turn 1, 2026-12-02. Review: `comms/S12/turn-01/ui-review.md`.
 - `comms/S12/turn-01/screenshots/prove-phone-3-retry-ready.png`
 - `comms/S12/turn-01/screenshots/prove-phone-4-retry-singing.png`
 - `comms/S12/turn-01/screenshots/prove-phone-5-retry-results.png`
+
+## S13 — Spike: each singer picks their octave in Just for fun
+
+Approved after turn 1, 2026-12-08. Review: `comms/S13/turn-01/ui-review.md`.
+
+### Not verified by the UI reviewer
+
+- **Sound (review script steps 2 and 3):** whether the preview and the turn are audible and recognisably low, middle and high on your headphones, and whether the count-in clicks are heard.
+- **Real voice (steps 3 and 4):** singing in Low and Middle with a real microphone.
+- **Real iPhone:** the Playwright WebKit browser is not installed here, so the iPhone screenshots come from Chromium at iPhone size. Check in Safari that a tap on an octave makes sound, including with the ring/silent switch as you normally leave it.
+- **Key G#, High:** the coder reports that the top note is close to the highest pitch the app can detect, so a singer well sharp on it is not heard. I did not test this with a voice.
+- **Leaving without a score:** with no dialog, whether the preview audibly stops on going back to Today.
+
+### Screens reviewed
+
+| Screen / state | Laptop | iPhone | Screenshot files |
+|----------------|--------|--------|------------------|
+| Setup, new tip line | OK | OK | `screenshots/laptop-01-setup.png`, `screenshots/iphone-01-setup.png` |
+| Hand-off, Middle by default | OK | OK | `screenshots/laptop-02-handoff-default.png`, `screenshots/iphone-02-handoff-default.png` |
+| Hand-off, Low / High selected | OK | OK | `screenshots/laptop-03-handoff-low.png`, `screenshots/iphone-03-handoff-low.png`, `screenshots/laptop-04-handoff-high.png`, `screenshots/iphone-04-handoff-high.png` |
+| Hand-off, widest labels (G#) and a 24-letter name | OK | OK | `screenshots/laptop-15-key-gsharp-longname.png`, `screenshots/iphone-15-key-gsharp-longname.png` |
+| Turn in Low: listen, sing, result | OK | OK | `screenshots/iphone-05-low-listen.png`, `screenshots/iphone-06-low-sing.png`, `screenshots/iphone-07-low-result.png`, `screenshots/laptop-06-low-sing.png` |
+| Turn in High | OK | OK | `screenshots/laptop-09-high-sing.png`, `screenshots/iphone-09-high-sing.png` |
+| Hand-off after Stop (choice kept) | OK | OK | `screenshots/laptop-10-after-stop.png`, `screenshots/iphone-10-after-stop.png` |
+| Leave dialog during a preview | OK | OK | `screenshots/laptop-11-leave-dialog.png`, `screenshots/iphone-11-leave-dialog.png` |
+| Leaderboard, then "Play again" (Low kept) | OK | OK | `screenshots/iphone-13-leaderboard.png`, `screenshots/laptop-14-play-again.png`, `screenshots/iphone-14-play-again.png` |
+| Dark mode, keyboard focus ring | OK | OK | `screenshots/laptop-16-dark-handoff-low.png`, `screenshots/iphone-17-dark-keyboard-focus.png` |
+| Silent take | OK | OK | `screenshots/laptop-18-silent.png`, `screenshots/iphone-18-silent.png` |
+| Short iPhone Safari view (393×659) | — | OK | `screenshots/iphone-20-safari-handoff.png`, `screenshots/iphone-21-safari-sing.png` |
+| `#/dev/ui` single-choice entry | OK | OK | `screenshots/laptop-19-dev-ui.png`, `screenshots/iphone-19-dev-ui.png` |
+
+No screen scrolled sideways. The three options sit side by side and measure 135×57 px on the laptop and 104×57 px at 393 px. The pale blue tint on some tapped options in the phone screenshots is the emulated browser's tap highlight, not the app's selected style; the selected option is the one with the tick.
+
+I also counted the sounds the app schedules (`ui-scripts/audio-check.mjs`). In C, Low asks for 131, 147 and 165 Hz (C3, D3, E3) 0.4 s apart, Middle and High are one and two octaves above, and tapping Low again plays it again.
+
+### Screenshots
+
+- `comms/S13/turn-01/screenshots/iphone-01-setup.png`
+- `comms/S13/turn-01/screenshots/iphone-02-handoff-default.png`
+- `comms/S13/turn-01/screenshots/iphone-03-handoff-low.png`
+- `comms/S13/turn-01/screenshots/iphone-04-handoff-high.png`
+- `comms/S13/turn-01/screenshots/iphone-05-low-listen.png`
+- `comms/S13/turn-01/screenshots/iphone-06-low-sing.png`
+- `comms/S13/turn-01/screenshots/iphone-07-low-result.png`
+- `comms/S13/turn-01/screenshots/iphone-08-singer2-handoff.png`
+- `comms/S13/turn-01/screenshots/iphone-09-high-sing.png`
+- `comms/S13/turn-01/screenshots/iphone-10-after-stop.png`
+- `comms/S13/turn-01/screenshots/iphone-11-leave-dialog.png`
+- `comms/S13/turn-01/screenshots/iphone-12-after-stay.png`
+- `comms/S13/turn-01/screenshots/iphone-13-leaderboard.png`
+- `comms/S13/turn-01/screenshots/iphone-14-play-again.png`
+- `comms/S13/turn-01/screenshots/iphone-15-key-a-longname.png`
+- `comms/S13/turn-01/screenshots/iphone-15-key-gsharp-longname.png`
+- `comms/S13/turn-01/screenshots/iphone-16-dark-handoff-low.png`
+- `comms/S13/turn-01/screenshots/iphone-17-dark-keyboard-focus.png`
+- `comms/S13/turn-01/screenshots/iphone-18-silent.png`
+- `comms/S13/turn-01/screenshots/iphone-19-dev-ui.png`
+- `comms/S13/turn-01/screenshots/iphone-20-narrow-handoff.png`
+- `comms/S13/turn-01/screenshots/iphone-20-safari-handoff.png`
+- `comms/S13/turn-01/screenshots/iphone-21-narrow-sing.png`
+- `comms/S13/turn-01/screenshots/iphone-21-safari-sing.png`
+- `comms/S13/turn-01/screenshots/laptop-01-setup.png`
+- `comms/S13/turn-01/screenshots/laptop-02-handoff-default.png`
+- `comms/S13/turn-01/screenshots/laptop-03-handoff-low.png`
+- `comms/S13/turn-01/screenshots/laptop-04-handoff-high.png`
+- `comms/S13/turn-01/screenshots/laptop-05-low-listen.png`
+- `comms/S13/turn-01/screenshots/laptop-06-low-sing.png`
+- `comms/S13/turn-01/screenshots/laptop-07-low-result.png`
+- `comms/S13/turn-01/screenshots/laptop-08-singer2-handoff.png`
+- `comms/S13/turn-01/screenshots/laptop-09-high-sing.png`
+- `comms/S13/turn-01/screenshots/laptop-10-after-stop.png`
+- `comms/S13/turn-01/screenshots/laptop-11-leave-dialog.png`
+- `comms/S13/turn-01/screenshots/laptop-12-after-stay.png`
+- `comms/S13/turn-01/screenshots/laptop-13-leaderboard.png`
+- `comms/S13/turn-01/screenshots/laptop-14-play-again.png`
+- `comms/S13/turn-01/screenshots/laptop-15-key-a-longname.png`
+- `comms/S13/turn-01/screenshots/laptop-15-key-gsharp-longname.png`
+- `comms/S13/turn-01/screenshots/laptop-16-dark-handoff-low.png`
+- `comms/S13/turn-01/screenshots/laptop-17-dark-keyboard-focus.png`
+- `comms/S13/turn-01/screenshots/laptop-18-silent.png`
+- `comms/S13/turn-01/screenshots/laptop-19-dev-ui.png`
