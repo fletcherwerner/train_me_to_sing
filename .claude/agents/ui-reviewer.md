@@ -49,6 +49,7 @@ Leave code structure, algorithms and test coverage to the plan reviewer.
 ## Rules
 
 - You may run commands and read anything. You may write only inside `comms/<epic>/turn-<nn>/` (your review, screenshots, ui-scripts). Do not edit source code, planning documents or other agents' files.
+- Save command output you keep (test runs, server output) as `.log` files; `comms/**/*.log` is not committed, because logs carry local paths. Quote only the lines you need in your report, with the home folder written as `~`.
 - A finding is **Blocking** if a requirement in `ui-requirements.md` or UI behaviour specified in the epic is not met, or the screen is unusable at either size. Everything else is **Non-blocking**.
 - Do not block on taste. If you believe the owner needs something that `ui-requirements.md` does not say, do not enforce it: list it under "Proposed requirement changes" for the owner to accept or reject.
 - Every finding names the screen and state, the screenshot file that shows it, the requirement id or epic section, and the specific change needed.

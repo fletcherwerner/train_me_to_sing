@@ -192,7 +192,7 @@ const dirtyPaths = () =>
 function ensureGitignore() {
   const p = path.join(ROOT, '.gitignore');
   const have = (read(p) || '').split('\n');
-  const want = ['node_modules', 'dist', '.DS_Store', '.driver-logs', 'test-results', 'playwright-report'];
+  const want = ['node_modules', 'dist', '.DS_Store', '.driver-logs', 'test-results', 'playwright-report', 'comms/**/*.log'];
   const missing = want.filter((w) => !have.includes(w));
   if (missing.length) fs.appendFileSync(p, (have.at(-1) === '' || !have.length ? '' : '\n') + missing.join('\n') + '\n');
 }
