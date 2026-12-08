@@ -10,6 +10,11 @@ import {
   foldToTarget,
   KEY_NAMES,
   keyTonic,
+  OCTAVE_SHIFT,
+  octaveLabel,
+  OCTAVES,
+  octaveTonic,
+  previewExercise,
   rankPlayers,
   scoreTurn,
   winnerLine,
@@ -240,5 +245,86 @@ describe('turn flow', () => {
     expect(s.phase).toBe('leaderboard');
     expect(hasScores(s)).toBe(false);
     expect(playersOf(s)[0].skipped).toBe(true);
+  });
+});
+
+describe('octave choice (S13)', () => {
+  const set = (s: CompetitionState, octave: 'low' | 'middle' | 'high') =>
+    competitionReducer(s, { type: 'SET_OCTAVE', octave });
+  const sungScore: TurnScore = { accuracy: 1, hits: 3, notes: 3, silent: false, noteHits: [true, true, true] };
+
+  it('moves the tonic an octave down or up, and leaves Middle where it was', () => {
+    expect(OCTAVES).toEqual(['low', 'middle', 'high']);
+    expect(OCTAVE_SHIFT).toEqual({ low: -12, middle: 0, high: 12 });
+    // C, F, A (the lowest key) and G# (the highest).
+    for (const t of [60, 65, 57, 68]) {
+      expect(OCTAVES.map((o) => octaveTonic(t, o))).toEqual([t - 12, t, t + 12]);
+    }
+  });
+
+  it('labels each octave with its starting note', () => {
+    const labels = (t: number) => OCTAVES.map((o) => octaveLabel(t, o));
+    expect(labels(keyTonic(0))).toEqual(['Low · C3', 'Middle · C4', 'High · C5']);
+    expect(labels(keyTonic(9))).toEqual(['Low · A2', 'Middle · A3', 'High · A4']);
+    expect(labels(keyTonic(8))).toEqual(['Low · G#3', 'Middle · G#4', 'High · G#5']);
+  });
+
+  it('previews do–re–mi in that octave, 0.4 s a note', () => {
+    const preview = previewExercise(48);
+    expect(preview.notes.map((n) => n.midi)).toEqual([48, 50, 52]);
+    preview.notes.forEach((n, i) => {
+      expect(n.startSec).toBeCloseTo(0.4 * i, 9);
+      expect(n.durationSec).toBeCloseTo(0.4, 9);
+    });
+    expect(preview.totalSec).toBeCloseTo(1.2, 9);
+  });
+
+  it('never changes a score: a take sung low scores the same against Low as against Middle or High', () => {
+    const low = competitionExercise(octaveTonic(60, 'low'));
+    const high = competitionExercise(octaveTonic(60, 'high'));
+    // Spot on, a little flat, and one wrong note, all sung at the Low tonic.
+    for (const offset of [0, -0.4, (note: number) => (note === 1 ? 2 : 0)]) {
+      const sung = take(offset, low);
+      const againstLow = scoreTurn(low, sung, tol);
+      for (const other of [ex, high]) {
+        const s = scoreTurn(other, sung, tol);
+        expect({ ...s, accuracy: 0 }).toEqual({ ...againstLow, accuracy: 0 });
+        expect(s.accuracy).toBeCloseTo(againstLow.accuracy, 9);
+      }
+    }
+  });
+
+  it('starts every singer at Middle', () => {
+    expect(createCompetition(['A', 'B', 'C']).octaves).toEqual(['middle', 'middle', 'middle']);
+  });
+
+  it('SET_OCTAVE changes only the current singer', () => {
+    let s = set(createCompetition(['A', 'B', 'C']), 'low');
+    expect(s.octaves).toEqual(['low', 'middle', 'middle']);
+    s = set(competitionReducer(s, { type: 'SKIP' }), 'high');
+    expect(s.octaves).toEqual(['low', 'high', 'middle']);
+  });
+
+  it('SET_OCTAVE is accepted only at the hand-off', () => {
+    const turn = competitionReducer(createCompetition(['A']), { type: 'READY' });
+    expect(set(turn, 'low')).toBe(turn);
+    const silent = competitionReducer(turn, { type: 'SCORED', score: { ...sungScore, silent: true } });
+    expect(silent.phase).toBe('silent');
+    expect(set(silent, 'low')).toBe(silent);
+    const result = competitionReducer(turn, { type: 'SCORED', score: sungScore });
+    expect(result.phase).toBe('result');
+    expect(set(result, 'low')).toBe(result);
+    const board = competitionReducer(result, { type: 'NEXT' });
+    expect(board.phase).toBe('leaderboard');
+    expect(set(board, 'low')).toBe(board);
+  });
+
+  it('PLAY_AGAIN keeps each singer’s octave; a new competition starts at Middle', () => {
+    let s = set(createCompetition(['A', 'B']), 'low');
+    s = competitionReducer(s, { type: 'SKIP' });
+    s = competitionReducer(set(s, 'high'), { type: 'SKIP' });
+    const again = competitionReducer(s, { type: 'PLAY_AGAIN' });
+    expect(again).toMatchObject({ phase: 'handoff', index: 0, outcomes: [], octaves: ['low', 'high'] });
+    expect(createCompetition(['A', 'B']).octaves).toEqual(['middle', 'middle']);
   });
 });

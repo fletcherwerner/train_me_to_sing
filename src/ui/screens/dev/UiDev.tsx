@@ -5,6 +5,7 @@ import {
   BADGE_ICONS,
   Button,
   Card,
+  ChoiceGroup,
   ConfirmDialog,
   EmptyState,
   ICON_NAMES,
@@ -38,6 +39,7 @@ export function UiDev() {
   const [count, setCount] = useState(3);
   const [radio, setRadio] = useState<'a' | 'b'>('a');
   const [slider, setSlider] = useState(120);
+  const [choice, setChoice] = useState<'low' | 'middle' | 'high'>('middle');
   const [dialog, setDialog] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   return (
@@ -131,6 +133,18 @@ export function UiDev() {
               { id: 'iDo', label: 'I do' },
               { id: 'weDo', label: 'We do' },
               { id: 'youDo', label: 'You do' },
+            ]}
+          />
+        </Card>
+        <Card title="Single choice">
+          <ChoiceGroup
+            label="Octave"
+            value={choice}
+            onSelect={setChoice}
+            options={[
+              { value: 'low', label: 'Low · C3' },
+              { value: 'middle', label: 'Middle · C4' },
+              { value: 'high', label: 'High · C5' },
             ]}
           />
         </Card>

@@ -95,7 +95,7 @@ export function CompetitionSetup({
           </option>
         ))}
       </Select>
-      <p className="competition-setup__tip">Everyone sings do–re–mi once. Sing in whatever octave suits your voice.</p>
+      <p className="competition-setup__tip">Everyone sings do–re–mi once. Each singer picks the octave that suits their voice.</p>
       <div className="competition-actions">
         <Button type="submit" variant="primary" size="lg" data-testid="competition-start" disabled={starting}>
           Start

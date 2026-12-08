@@ -1,4 +1,4 @@
-import type { Player, TurnScore } from './competition';
+import type { Octave, Player, TurnScore } from './competition';
 
 /** The competition's turn flow (E18 C) as a pure state machine. Held in memory only. */
 
@@ -13,6 +13,8 @@ export type Outcome = { kind: 'scored'; score: TurnScore } | { kind: 'skipped' }
 
 export interface CompetitionState {
   names: string[];
+  /** The octave each singer has picked (S13), in turn order. */
+  octaves: Octave[];
   /** The singer whose turn it is. */
   index: number;
   phase: TurnPhase;
@@ -25,6 +27,7 @@ export interface CompetitionState {
 }
 
 export type CompetitionAction =
+  | { type: 'SET_OCTAVE'; octave: Octave } // the current singer's choice, at the hand-off
   | { type: 'READY' } // "I'm ready", or "Try again" after a silent take
   | { type: 'CANCEL'; notice?: string } // Stop, mic lost, audio interrupted
   | { type: 'SCORED'; score: TurnScore }
@@ -33,7 +36,7 @@ export type CompetitionAction =
   | { type: 'PLAY_AGAIN' };
 
 export function createCompetition(names: string[]): CompetitionState {
-  return { names, index: 0, phase: 'handoff', outcomes: [], silentUsed: false, notice: null };
+  return { names, octaves: names.map((): Octave => 'middle'), index: 0, phase: 'handoff', outcomes: [], silentUsed: false, notice: null };
 }
 
 function finishSinger(state: CompetitionState, outcomes: Outcome[]): CompetitionState {
@@ -50,6 +53,10 @@ function finishSinger(state: CompetitionState, outcomes: Outcome[]): Competition
 
 export function competitionReducer(state: CompetitionState, action: CompetitionAction): CompetitionState {
   switch (action.type) {
+    case 'SET_OCTAVE':
+      return state.phase === 'handoff'
+        ? { ...state, octaves: state.octaves.map((o, i) => (i === state.index ? action.octave : o)) }
+        : state;
     case 'READY':
       return state.phase === 'handoff' || state.phase === 'silent' ? { ...state, phase: 'turn', notice: null } : state;
     case 'CANCEL':
@@ -68,7 +75,7 @@ export function competitionReducer(state: CompetitionState, action: CompetitionA
     case 'NEXT':
       return state.phase === 'result' ? finishSinger(state, state.outcomes) : state;
     case 'PLAY_AGAIN':
-      return state.phase === 'leaderboard' ? createCompetition(state.names) : state;
+      return state.phase === 'leaderboard' ? { ...createCompetition(state.names), octaves: state.octaves } : state;
   }
 }
 

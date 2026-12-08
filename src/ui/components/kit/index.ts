@@ -6,6 +6,8 @@ export { Badge, BADGE_ICONS } from './Badge';
 export type { BadgeStatus } from './Badge';
 export { ProgressRing, ProgressBar } from './Progress';
 export { SegmentedControl } from './SegmentedControl';
+export { ChoiceGroup } from './ChoiceGroup';
+export type { Choice } from './ChoiceGroup';
 export { Stepper, clampStep } from './Stepper';
 export { TextField, Select, RadioGroup, Slider } from './Fields';
 export { Dialog, ConfirmDialog } from './Dialog';

@@ -1,14 +1,19 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type MouseEvent } from 'react';
-import { now, watchAudioClock } from '../../../audio/audioEngine';
-import { playExercise, type PlaybackHandle } from '../../../audio/exercisePlayer';
+import { now, unlockAudio, watchAudioClock } from '../../../audio/audioEngine';
+import { playCallClip, playExercise, type ClipHandle, type PlaybackHandle } from '../../../audio/exercisePlayer';
 import { advanceSimSeq, recordFrames, registerSimExercise } from '../../../audio/pitch';
 import {
   competitionExercise,
   COMPETITION_TOLERANCE_ID,
   encouragement,
   foldCents,
+  octaveLabel,
+  OCTAVES,
+  octaveTonic,
   percentOf,
+  previewExercise,
   scoreTurn,
+  type Octave,
 } from '../../../core/fun/competition';
 import { competitionReducer, createCompetition, hasScores, playersOf } from '../../../core/fun/turns';
 import { displayRange } from '../../../core/exercise/fit';
@@ -17,7 +22,7 @@ import { getTolerance } from '../../../core/scoring/tolerance';
 import { useAppStore } from '../../../storage/store';
 import { BeatIndicator } from '../../components/BeatIndicator';
 import { LessonHeader } from '../../components/LessonHeader';
-import { ActionBar, Button, Card } from '../../components/kit';
+import { ActionBar, Button, Card, ChoiceGroup } from '../../components/kit';
 import { NoteGuide } from '../../components/NoteGuide';
 import { PianoKeyboard } from '../../components/PianoKeyboard';
 import { SequenceStrip } from '../../components/SequenceStrip';
@@ -59,8 +64,13 @@ export function CompetitionRun({
   const handleRef = useRef<PlaybackHandle | null>(null);
   const recordingRef = useRef<{ stop(): void } | null>(null);
   const runRef = useRef(0);
+  const previewRef = useRef<ClipHandle | null>(null);
+  /** The tonic of the last octave preview, until something stops it. */
+  const [previewed, setPreviewed] = useState<number | null>(null);
 
-  const ex = useMemo(() => competitionExercise(tonic), [tonic]);
+  // The current singer's own octave (S13). Scoring folds octaves as before, against this exercise.
+  const turnTonic = octaveTonic(tonic, state.octaves[state.index]);
+  const ex = useMemo(() => competitionExercise(turnTonic), [turnTonic]);
   const tol = getTolerance(COMPETITION_TOLERANCE_ID);
   const { phase, index } = state;
   const running = phase === 'turn';
@@ -71,9 +81,27 @@ export function CompetitionRun({
   const scored = hasScores(state);
   useEffect(() => onScoredChange(scored), [scored, onScoredChange]);
 
+  const stopPreview = () => {
+    // Stopping silences the shared piano, so a preview's handle is dropped here and never stopped during a turn.
+    previewRef.current?.stop();
+    previewRef.current = null;
+    setPreviewed(null);
+  };
+  /** Picks the octave and plays do–re–mi in it, from the start. No microphone is involved. */
+  const chooseOctave = (octave: Octave) => {
+    stopPreview();
+    dispatch({ type: 'SET_OCTAVE', octave });
+    // Inside the tap, in case the phone has paused the sound since Start.
+    void unlockAudio().catch(() => undefined);
+    const previewTonic = octaveTonic(tonic, octave);
+    previewRef.current = playCallClip(previewExercise(previewTonic));
+    setPreviewed(previewTonic);
+  };
+
   /** Stops the sound and the recording; the take, if any, is thrown away. */
   const halt = () => {
     runRef.current++;
+    stopPreview();
     recordingRef.current?.stop();
     recordingRef.current = null;
     handleRef.current?.stop();
@@ -123,6 +151,7 @@ export function CompetitionRun({
   /** One take: the piano plays do–re–mi, a count-in follows, and the singer sings with the piano silent. */
   const take = async () => {
     const myRun = ++runRef.current;
+    stopPreview();
     dispatch({ type: 'READY' });
     const problem = await prepare();
     if (myRun !== runRef.current) return;
@@ -178,6 +207,14 @@ export function CompetitionRun({
           <h2 className="competition-card__title">
             Pass to <strong>{name}</strong>
           </h2>
+          <ChoiceGroup
+            label="Octave"
+            className="competition-octave"
+            value={state.octaves[index]}
+            options={OCTAVES.map((o) => ({ value: o, label: octaveLabel(tonic, o), testId: `octave-${o}` }))}
+            onSelect={chooseOctave}
+            data-previewed={previewed ?? undefined}
+          />
         </Card>
         {state.notice ? (
           <p className="tuner-error" role="alert">
@@ -188,7 +225,13 @@ export function CompetitionRun({
           <Button variant="primary" size="lg" icon="mic" data-testid="turn-ready" onClick={() => void take()}>
             I&apos;m ready
           </Button>
-          <Button data-testid="turn-skip" onClick={() => dispatch({ type: 'SKIP' })}>
+          <Button
+            data-testid="turn-skip"
+            onClick={() => {
+              stopPreview();
+              dispatch({ type: 'SKIP' });
+            }}
+          >
             Skip
           </Button>
         </ActionBar>
