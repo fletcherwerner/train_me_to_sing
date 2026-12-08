@@ -41,6 +41,7 @@ import { NoteGuide } from '../components/NoteGuide';
 import { PianoKeyboard } from '../components/PianoKeyboard';
 import { GraphLegend, PitchGraph } from '../components/PitchGraph';
 import { LessonHeader } from '../components/LessonHeader';
+import { ActionBar, Button, Card, Icon } from '../components/kit';
 import { BackToLessonsLink, NextLessonLink, useNextLesson } from '../components/ResultsNav';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { flushPracticeTime, usePracticeTime } from '../hooks/usePracticeTime';
@@ -48,8 +49,11 @@ import { buildRunRecord, matchNoteRecords } from '../../core/insights/record';
 import type { RunRecord } from '../../core/insights/types';
 import { todayString } from '../../storage/today';
 import { RunFocus } from '../components/RunFocus';
+import { WeekRingFill } from '../components/WeekRingFill';
 import { describeTolerance } from '../describeTolerance';
-import { describeMatchLine } from '../describeReason';
+import { describeMatchLine, shortMatchReason } from '../describeReason';
+import { SequenceStrip } from '../components/SequenceStrip';
+import { usePianoKeyPx } from '../hooks/usePianoKeyPx';
 import './Lesson.css';
 
 const PIANO_SEC = 1.5;
@@ -113,6 +117,7 @@ export function MatchRun({
   embedded?: boolean;
 }) {
   const nextLesson = useNextLesson(lesson.id, range);
+  const keyPx = usePianoKeyPx();
   const latencyMs = useAppStore((s) => s.settings.latencyOffsetMs);
   const recordAttempt = useAppStore((s) => s.recordAttempt);
   const tol = getTolerance(lesson.toleranceId);
@@ -263,7 +268,7 @@ export function MatchRun({
         if (t >= singSec) break;
         if (!found && matchTarget(rec.frames, midi, tol, holdSec, landWithinSec, singSec).matched) {
           found = true;
-          setStatus('Now sing it and hold the note. ✓ Found it — keep holding');
+          setStatus('✓ Found it — keep holding.');
         }
       }
       outcome = matchTarget(rec.frames, midi, tol, holdSec, landWithinSec, singSec);
@@ -355,7 +360,8 @@ export function MatchRun({
         setOutcomes([...results]);
         setDescs([...ds]);
         if (kept) lastTake = kept;
-        setStatus(describeMatchLine(outcome, desc));
+        // The line leads with a few words; the full report of this note is in the list below the piano.
+        setStatus(outcome.matched ? '✓ Found it.' : '✗ Not that time.');
         await waitUntil(now() + FEEDBACK_SEC, myRun);
       }
     } catch (err) {
@@ -416,33 +422,41 @@ export function MatchRun({
     setPhase('results');
   };
 
-  const header = (
-    <LessonHeader title={lesson.title} right={<BestAccuracyLine lessonId={lesson.id} />} />
-  );
+  // Inside Today's practice the practice screen owns the header.
+  const header = embedded ? null : <LessonHeader title={lesson.title} />;
   const disp = displayRange(range);
   const target = echoRunning && take ? take.midi : (targets[idx] ?? null);
   const graphEx = useMemo(() => (target === null ? null : targetExercise(target, singSec)), [target, singSec]);
 
   if (phase === 'intro') {
     return (
-      <main className="dev-page lesson-page" data-testid="match-intro">
-        <LessonHeader title={lesson.title} />
-        <p data-testid="lesson-goal">{lesson.goal}</p>
-        <BestAccuracyLine lessonId={lesson.id} />
-        <p data-testid="lesson-tolerance">{describeTolerance(tol)}</p>
-        <p data-testid="match-how">
-          {specs.length} notes. Listen to each one, then sing it and hold it for {holdSec} second{holdSec === 1 ? '' : 's'}.
-          Each note runs for {singSec} seconds. Keep holding it until the bar runs out.{' '}
-          {landWithinSec === null
-            ? 'Sliding up to the note is fine for now.'
-            : `Start right on the note: you have ${landWithinSec} seconds from your first sound.`}
-        </p>
-        <p>Put on headphones so the piano does not get picked up by the microphone.</p>
-        <p>
-          <button className="btn btn--primary" onClick={() => void begin()} disabled={starting} data-testid="run-button">
+      <main className="screen lesson-page has-action-bar" data-testid="match-intro">
+        {header}
+        <Card className="lesson-intro">
+          <p className="lesson-intro__goal" data-testid="lesson-goal">
+            {lesson.goal}
+          </p>
+          <p className="muted" data-testid="lesson-tolerance">
+            {describeTolerance(tol)}
+          </p>
+          <BestAccuracyLine lessonId={lesson.id} />
+          <p data-testid="match-how">
+            {specs.length} notes. Listen to each one, then sing it and hold it for {holdSec} second{holdSec === 1 ? '' : 's'}.
+            Each note runs for {singSec} seconds. Keep holding it until the bar runs out.{' '}
+            {landWithinSec === null
+              ? 'Sliding up to the note is fine for now.'
+              : `Start right on the note: you have ${landWithinSec} seconds from your first sound.`}
+          </p>
+          <p className="lesson-intro__tip">
+            <Icon name="info" size={18} />
+            <span>Put on headphones so the piano does not get picked up by the microphone.</span>
+          </p>
+        </Card>
+        <ActionBar>
+          <Button variant="primary" size="lg" icon="play" onClick={() => void begin()} disabled={starting} data-testid="run-button">
             {error === SOUND_PAUSED_MSG ? 'Try again' : 'Start'}
-          </button>
-        </p>
+          </Button>
+        </ActionBar>
         {notice ? (
           <p className="tuner-error" role="alert">
             {notice}
@@ -462,73 +476,83 @@ export function MatchRun({
     const matched = outcomes.filter((o) => o.matched).length;
     const firstMiss = outcomes.find((o) => !o.matched);
     return (
-      <main className="dev-page lesson-page" data-testid="results">
+      <main className="screen lesson-page has-action-bar" data-testid="results">
         {header}
-        <h2 className="lesson-verdict" data-testid="results-verdict">
-          {result.passed ? 'Passed' : 'Not yet'}
-        </h2>
-        <p className="lesson-score" data-testid="results-score">
-          {matched} of {outcomes.length} notes matched · pass mark {Math.round(lesson.passScore * 100)}%
-        </p>
-        {result.accuracy !== undefined && accuracies.length > 0 ? (
-          <AccuracyResultLine accuracy={result.accuracy} prevBest={prevBest} />
-        ) : null}
-        <p className="lesson-tip" data-testid="results-tip">
-          <strong>Tip:</strong>{' '}
-          {firstMiss ? describeMatchMiss(firstMiss.reason) : 'Every note matched. Move on to the next lesson, or try again to match faster.'}
-        </p>
-        {runRecord ? <RunFocus run={runRecord} links={!embedded} /> : null}
-        <ol className="lesson-misses" data-testid="match-results">
-          {outcomes.map((o, i) => (
-            <li key={i} data-testid={`match-result-${i}`}>
-              Note {i + 1} ({midiToName(targets[i])}): {describeMatchLine(o, descs[i])}
-              {accuracies[i] !== undefined ? (
-                <span data-testid={`note-accuracy-${i}`}> · accuracy {Math.round(accuracies[i] * 100)}%</span>
-              ) : null}
-            </li>
-          ))}
-        </ol>
+        <Card className={`verdict ${result.passed ? 'verdict--pass' : 'verdict--notyet'}`} aria-label="Result">
+          <h2 className="lesson-verdict" data-testid="results-verdict">
+            <span className="verdict__icon" aria-hidden="true">
+              <Icon name={result.passed ? 'check' : 'info'} size={28} />
+            </span>
+            {result.passed ? 'Passed' : 'Not yet'}
+          </h2>
+          <p className="lesson-score" data-testid="results-score">
+            {matched} of {outcomes.length} notes matched. You need {Math.ceil(lesson.passScore * outcomes.length - 1e-9)} of{' '}
+            {outcomes.length} to pass.
+          </p>
+          {result.accuracy !== undefined && accuracies.length > 0 ? (
+            <AccuracyResultLine accuracy={result.accuracy} prevBest={prevBest} passed={result.passed} />
+          ) : null}
+          {result.passed && runRecord ? <WeekRingFill date={runRecord.date} /> : null}
+          {result.passed ? <span className="burst" aria-hidden="true" data-testid="celebration" /> : null}
+        </Card>
+        <SequenceStrip
+          expanded
+          testId="match-results"
+          chipTestId={(i) => `match-result-${i}`}
+          notes={targets.slice(0, outcomes.length).map((midi, i) => ({ index: i, midi, startSec: 0, durationSec: 0 }))}
+          currentIndex={null}
+          results={outcomes.map((o) => o.matched)}
+          accuracies={accuracies}
+          reasons={outcomes.map((o, i) => (o.matched ? undefined : shortMatchReason(o, descs[i])))}
+          // A miss already says why on its chip; a hit says how fast and how well it was found.
+          details={outcomes.map((o, i) => (o.matched ? describeMatchLine(o, descs[i]).replace(/^✓ /, '') : 'Not found'))}
+        />
         {echoLine ? <p data-testid="echo-line">{echoLine}</p> : null}
+        {runRecord ? (
+          <RunFocus
+            run={runRecord}
+            links={!embedded}
+            max={1}
+            fallbackTip={
+              firstMiss ? describeMatchMiss(firstMiss.reason) : 'Move on to the next lesson, or try again to match faster.'
+            }
+          />
+        ) : null}
         {notice ? (
           <p className="tuner-error" role="alert">
             {notice}
           </p>
         ) : null}
-        <p className="lesson-actions" data-testid="results-actions">
+        <ActionBar className="lesson-actions action-bar--stack" data-testid="results-actions">
           {!embedded && result.passed && nextLesson ? <NextLessonLink lesson={nextLesson} /> : null}
           {!embedded && result.passed && !nextLesson ? <BackToLessonsLink primary /> : null}
-          <button className={!result.passed && !embedded ? 'btn btn--primary' : 'btn'} onClick={() => void runAll()}>
+          <Button variant={!result.passed && !embedded ? 'primary' : 'secondary'} onClick={() => void runAll()}>
             Try again
-          </button>
+          </Button>
           {take ? (
-            <button className="btn" data-testid="echo-button" onClick={() => void echoYourself()}>
+            <Button data-testid="echo-button" onClick={() => void echoYourself()}>
               Echo yourself
-            </button>
+            </Button>
           ) : null}
           {embedded || (result.passed && !nextLesson) ? null : <BackToLessonsLink />}
-        </p>
+        </ActionBar>
       </main>
     );
   }
 
   return (
-    <main className="dev-page lesson-page" data-testid="match-run">
+    <main className="screen lesson-page has-action-bar" data-testid="match-run">
       {header}
-      <p className="lesson-instruction" data-testid="match-target">
-        {echoRunning ? 'Echo yourself' : `Note ${idx + 1} of ${targets.length}`}
+      <p className="lesson-chips">
+        <span className="chip" data-testid="match-target">
+          {echoRunning ? 'Echo yourself' : `Note ${idx + 1} of ${targets.length}`}
+        </span>
       </p>
+      {/* One line leads: what to do right now. */}
       <p className="lesson-instruction" data-testid="match-status" aria-live="polite">
         {status}
       </p>
-      {outcomes.length > 0 && !echoRunning ? (
-        <ol className="lesson-misses" data-testid="match-lines">
-          {outcomes.map((o, i) => (
-            <li key={i} data-testid={`match-line-${i}`}>
-              Note {i + 1}: {describeMatchLine(o, descs[i])}
-            </li>
-          ))}
-        </ol>
-      ) : null}
+      {/* The bar keeps its place between notes, so the piano does not jump. */}
       {singing ? (
         <div
           className="match-countdown"
@@ -538,11 +562,12 @@ export function MatchRun({
           aria-valuemin={0}
           aria-valuemax={singSec}
           aria-valuenow={Math.round(remainingSec * 10) / 10}
-          style={{ height: 6, background: '#ddd', borderRadius: 3, margin: '4px 0 8px' }}
         >
-          <div style={{ height: '100%', width: `${(remainingSec / singSec) * 100}%`, background: '#2a7', borderRadius: 3 }} />
+          <div className="match-countdown__fill" style={{ width: `${(remainingSec / singSec) * 100}%` }} />
         </div>
-      ) : null}
+      ) : (
+        <div className="match-countdown match-countdown--empty" aria-hidden="true" />
+      )}
       {target !== null ? (
         <NoteGuide
           target={midiToName(target)}
@@ -551,13 +576,8 @@ export function MatchRun({
           showDot={singing}
         />
       ) : null}
-      {graphEx ? (
-        <>
-          <PitchGraph exercise={graphEx} range={range} startSec={listenStart} frames={liveFrames} showSung />
-          <GraphLegend />
-        </>
-      ) : null}
       <PianoKeyboard
+        keyPx={keyPx}
         lowMidi={disp.lowMidi}
         highMidi={disp.highMidi}
         targetMidi={target}
@@ -569,11 +589,30 @@ export function MatchRun({
         Target: {target === null ? '—' : midiToName(target)}
         {singing ? <> · Sung: {sungMidi === null ? '—' : midiToName(sungMidi)}</> : null}
       </p>
-      <p className="lesson-controls">
-        <button className="btn btn--primary" onClick={stop}>
+      {graphEx ? (
+        <>
+          <PitchGraph exercise={graphEx} range={range} startSec={listenStart} frames={liveFrames} showSung />
+          <div className="lesson-legend">
+            <GraphLegend />
+            <BestAccuracyLine lessonId={lesson.id} />
+          </div>
+        </>
+      ) : null}
+      {/* What has been sung so far, under the picture of the note in hand. */}
+      {outcomes.length > 0 && !echoRunning ? (
+        <ol className="lesson-misses" data-testid="match-lines">
+          {outcomes.map((o, i) => (
+            <li key={i} data-testid={`match-line-${i}`}>
+              Note {i + 1}: {describeMatchLine(o, descs[i])}
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      <ActionBar className="lesson-controls">
+        <Button variant="primary" size="lg" icon="stop" onClick={stop}>
           Stop
-        </button>
-      </p>
+        </Button>
+      </ActionBar>
     </main>
   );
 }

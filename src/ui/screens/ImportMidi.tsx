@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { BackLink } from '../components/BackLink';
+import { ScreenHeader } from '../components/kit/ScreenHeader';
+import { ActionBar, Button, Card, TextField } from '../components/kit';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAppStore } from '../../storage/store';
 import { midiToName } from '../../core/music/notes';
@@ -10,7 +11,6 @@ import { makeImportedLesson } from '../../content/importedSource';
 import { getAllLessons } from '../../content/registry';
 import { createTonePlayer, type TonePlayer } from '../../audio/tonePlayer';
 import { now, unlockAudio } from '../../audio/audioEngine';
-import './Home.css';
 import './ImportMidi.css';
 
 const CHORD_WARNING_RATIO = 0.3;
@@ -118,25 +118,14 @@ export function ImportMidi() {
     if (!built?.ok || !tempoValid) return;
     const order = getAllLessons().filter((l) => l.source === 'imported').length + 1;
     addImportedLesson(makeImportedLesson(built.template, title.trim() || 'My song', order));
-    navigate({ pathname: '/', search });
+    navigate({ pathname: '/lessons', search });
   };
 
   return (
-    <main className="dev-page import-midi">
-      <p>
-        <BackLink />
-      </p>
-      <h1>Import a MIDI file</h1>
-      <p>Choose a .mid file, pick the track with the melody, and add it as a lesson.</p>
-      <p>
-        <button
-          type="button"
-          className={parsed ? 'btn' : 'btn btn--primary'}
-          onClick={() => fileRef.current?.click()}
-          data-testid="midi-button"
-        >
-          Choose MIDI file
-        </button>
+    <main className="screen import-midi has-action-bar">
+      <ScreenHeader title="Add a song" parent="/lessons" />
+      <Card>
+        <p>Choose a .mid file, pick the track with the melody, and add it as a lesson.</p>
         <input
           ref={fileRef}
           type="file"
@@ -145,25 +134,41 @@ export function ImportMidi() {
           data-testid="midi-file"
           onChange={onPickFile}
         />
-      </p>
-      {error ? (
-        <p className="tuner-error" role="alert" data-testid="midi-error">
-          {error}
-        </p>
-      ) : null}
+        {error ? (
+          <p className="tuner-error" role="alert" data-testid="midi-error">
+            {error}
+          </p>
+        ) : null}
+      </Card>
+      {/* The main action of each state sits in the bar: choose a file, then add the lesson. */}
+      <ActionBar>
+        {built?.ok ? (
+          <Button variant="primary" size="lg" onClick={add} disabled={!tempoValid} data-testid="add-lesson">
+            Add lesson
+          </Button>
+        ) : null}
+        <Button
+          variant={parsed ? 'secondary' : 'primary'}
+          size={parsed ? 'md' : 'lg'}
+          onClick={() => fileRef.current?.click()}
+          data-testid="midi-button"
+        >
+          Choose MIDI file
+        </Button>
+      </ActionBar>
 
       {parsed ? (
         <>
-          <h2>Tracks</h2>
-          <ul className="home__list" data-testid="track-list">
+          <Card title="Tracks">
+          <ul className="import-midi__tracks" data-testid="track-list">
             {parsed.tracks.map((t, i) => {
               const s = summaries[i];
               const chords = s.overlapRatio > CHORD_WARNING_RATIO;
               return (
                 <li key={i} className={`import-midi__track${trackIdx === i ? ' import-midi__track--selected' : ''}`} data-testid={`track-${i}`}>
-                  <span className="home__row-main">
-                    <span className="home__row-title">{t.name}</span>
-                    <span className="home__row-notes">
+                  <span className="import-midi__main">
+                    <span className="import-midi__name">{t.name}</span>
+                    <span className="import-midi__sub">
                       {s.noteCount} notes · {midiToName(s.lowMidi)}–{midiToName(s.highMidi)}
                     </span>
                     {chords ? (
@@ -173,83 +178,74 @@ export function ImportMidi() {
                     ) : null}
                   </span>
                   <span className="import-midi__actions">
-                    <button type="button" className="btn" onClick={() => void preview(i)} data-testid={`preview-${i}`}>
+                    <Button icon="play" onClick={() => void preview(i)} data-testid={`preview-${i}`}>
                       Preview
-                    </button>{' '}
-                    <button
-                      type="button"
-                      className={trackIdx === null && i === 0 ? 'btn btn--primary' : 'btn'}
+                    </Button>
+                    <Button
+                      variant={trackIdx === null && i === 0 ? 'primary' : 'secondary'}
                       aria-pressed={trackIdx === i}
                       onClick={() => setTrackIdx(i)}
                       data-testid={`select-${i}`}
                     >
                       {trackIdx === i ? 'Selected' : 'Use this track'}
-                    </button>
+                    </Button>
                   </span>
                 </li>
               );
             })}
           </ul>
+          </Card>
 
           {trackIdx !== null ? (
-            <section className="import-midi__options">
-              <h2>Options</h2>
-              <label className="import-midi__field">
-                <span>Title</span>
-                <input
-                  type="text"
-                  className="import-midi__title"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  data-testid="import-title"
-                />
-              </label>
-              <label className="import-midi__field">
-                <span>Tempo (40–160 bpm)</span>
-                <input
-                  type="number"
-                  min={40}
-                  max={160}
-                  value={tempo}
-                  onChange={(e) => setTempo(Number(e.target.value))}
-                  data-testid="import-tempo"
-                />
-              </label>
+            <Card className="import-midi__options" title="Options">
+              <TextField label="Title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} data-testid="import-title" />
+              <TextField
+                label="Tempo (40–160 bpm)"
+                type="number"
+                min={40}
+                max={160}
+                value={tempo}
+                onChange={(e) => setTempo(Number(e.target.value))}
+                data-testid="import-tempo"
+              />
               {!tempoValid ? (
                 <p className="tuner-error" role="alert">
                   Tempo must be between 40 and 160.
                 </p>
               ) : null}
               <div className="import-midi__bars">
-                <label className="import-midi__field">
-                  <span>First bar (optional)</span>
-                  <input type="number" min={1} value={startBar} onChange={(e) => setStartBar(e.target.value)} data-testid="import-start-bar" />
-                </label>
-                <label className="import-midi__field">
-                  <span>Last bar (optional)</span>
-                  <input type="number" min={1} value={endBar} onChange={(e) => setEndBar(e.target.value)} data-testid="import-end-bar" />
-                </label>
+                <TextField
+                  label="First bar (optional)"
+                  type="number"
+                  min={1}
+                  value={startBar}
+                  onChange={(e) => setStartBar(e.target.value)}
+                  data-testid="import-start-bar"
+                />
+                <TextField
+                  label="Last bar (optional)"
+                  type="number"
+                  min={1}
+                  value={endBar}
+                  onChange={(e) => setEndBar(e.target.value)}
+                  data-testid="import-end-bar"
+                />
               </div>
 
-              <h2>Summary</h2>
+              <h3>Summary</h3>
               {built?.ok ? (
                 <>
                   <p data-testid="import-summary">
                     {built.template.notes.length} notes, span {span} semitones.
                   </p>
                   <p data-testid="import-fit">{fitText}</p>
-                  <p>
-                    <button type="button" className="btn btn--primary" onClick={add} disabled={!tempoValid} data-testid="add-lesson">
-                      Add lesson
-                    </button>
-                  </p>
                 </>
               ) : (
                 <p className="tuner-error" role="alert" data-testid="import-build-error">
                   {built?.message}
                 </p>
               )}
-            </section>
+            </Card>
           ) : (
             <p>Choose a track to continue.</p>
           )}

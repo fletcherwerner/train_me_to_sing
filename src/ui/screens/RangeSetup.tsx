@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { BackLink } from '../components/BackLink';
+import { ActionBar, Button, Card, ScreenHeader } from '../components/kit';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ensureAudioRunning, now, watchAudioClock } from '../../audio/audioEngine';
 import {
@@ -226,33 +226,25 @@ export function RangeSetup() {
     await retry();
   };
 
-  // Home is always the first element, top left. Leaving the screen stops everything via the unmount cleanup.
-  const homeLink = (
-    <p className="range-back">
-      <BackLink />
-    </p>
-  );
-
-  const heading = (
-    <>
-      {homeLink}
-      <h1>Vocal Range Assessment</h1>
-    </>
-  );
+  // The back button is always the first element, top left ("‹ Today", or "‹ Settings" when opened from there).
+  // Leaving the screen stops everything via the unmount cleanup.
+  const heading = <ScreenHeader title="Find your range" />;
   const sungName = sungMidi != null ? midiToName(Math.round(sungMidi)) : '';
   const found = pick === 'lowest' ? lowNote : highNote;
 
   if (step === 'intro') {
     return (
-      <main className="range-setup">
+      <main className="screen range-setup has-action-bar">
         {heading}
-        <p>Put on headphones. You will hold your lowest comfortable note, then your highest.</p>
-        {error && <p className="range-error">{error}</p>}
-        <div className="range-buttons">
-          <button className="btn btn--primary" onClick={start}>
+        <Card>
+          <p>Put on headphones. You will hold your lowest comfortable note, then your highest.</p>
+          {error && <p className="range-error">{error}</p>}
+        </Card>
+        <ActionBar>
+          <Button variant="primary" size="lg" onClick={start}>
             Start
-          </button>
-        </div>
+          </Button>
+        </ActionBar>
       </main>
     );
   }
@@ -262,55 +254,56 @@ export function RangeSetup() {
     const kbLow = Math.floor(low / 12) * 12;
     const kbHigh = Math.ceil(high / 12) * 12;
     return (
-      <main className="range-setup">
+      <main className="screen range-setup has-action-bar">
         {heading}
-        <p className="range-range-display">
-          Your range: {midiToName(low)} – {midiToName(high)} ({span} semitones)
-        </p>
-        <PianoKeyboard
-          lowMidi={kbLow}
-          highMidi={kbHigh}
-          rangeMarkers={{ lowMidi: low, highMidi: high }}
-          onKeyPress={playNote}
-        />
-        <div className="range-nudge">
-          <span>Low:</span>
-          <button className="btn" onClick={() => nudgeLow(-1)} aria-label="Lower the low note">−</button>
-          <span>{midiToName(low)}</span>
-          <button className="btn" onClick={() => nudgeLow(1)} aria-label="Raise the low note">+</button>
-        </div>
-        <div className="range-nudge">
-          <span>High:</span>
-          <button className="btn" onClick={() => nudgeHigh(-1)} aria-label="Lower the high note">−</button>
-          <span>{midiToName(high)}</span>
-          <button className="btn" onClick={() => nudgeHigh(1)} aria-label="Raise the high note">+</button>
-        </div>
-        {span < WARN_SPAN && (
-          <p className="range-warning">Your range is narrow, so some lessons will not fit.</p>
-        )}
-        <div className="range-buttons">
-          <button className="btn btn--primary" onClick={save}>
+        <Card>
+          <p className="range-range-display">
+            Your range: {midiToName(low)} – {midiToName(high)} ({span} semitones)
+          </p>
+          <PianoKeyboard
+            lowMidi={kbLow}
+            highMidi={kbHigh}
+            rangeMarkers={{ lowMidi: low, highMidi: high }}
+            onKeyPress={playNote}
+          />
+          <div className="range-nudge">
+            <span>Low:</span>
+            <Button onClick={() => nudgeLow(-1)} aria-label="Lower the low note">−</Button>
+            <span>{midiToName(low)}</span>
+            <Button onClick={() => nudgeLow(1)} aria-label="Raise the low note">+</Button>
+          </div>
+          <div className="range-nudge">
+            <span>High:</span>
+            <Button onClick={() => nudgeHigh(-1)} aria-label="Lower the high note">−</Button>
+            <span>{midiToName(high)}</span>
+            <Button onClick={() => nudgeHigh(1)} aria-label="Raise the high note">+</Button>
+          </div>
+          {span < WARN_SPAN && (
+            <p className="range-warning">Your range is narrow, so some lessons will not fit.</p>
+          )}
+        </Card>
+        <ActionBar>
+          <Button variant="primary" size="lg" onClick={save}>
             Save
-          </button>
-          <button className="btn" onClick={redo}>
-            Redo
-          </button>
-        </div>
+          </Button>
+          <Button onClick={redo}>Redo</Button>
+        </ActionBar>
       </main>
     );
   }
 
   return (
-    <main className="range-setup">
+    <main className="screen range-setup has-action-bar">
       {heading}
+      <Card>
       {step === 'fail' ? (
         <>
           <p className="range-error">{error}</p>
-          <div className="range-buttons">
-            <button className="btn btn--primary" onClick={retry}>
+          <ActionBar>
+            <Button variant="primary" size="lg" onClick={retry}>
               Try again
-            </button>
-          </div>
+            </Button>
+          </ActionBar>
         </>
       ) : (
         <>
@@ -334,11 +327,11 @@ export function RangeSetup() {
           />
           {step !== 'result' && <div className="range-note-name">{sungName}</div>}
           {step === 'find' && (
-            <div className="range-buttons">
-              <button className="btn btn--primary" onClick={record}>
+            <ActionBar>
+              <Button variant="primary" size="lg" icon="mic" onClick={record}>
                 Record
-              </button>
-            </div>
+              </Button>
+            </ActionBar>
           )}
           {step === 'record' &&
             (countdown != null ? (
@@ -359,17 +352,16 @@ export function RangeSetup() {
               </div>
             ))}
           {step === 'result' && (
-            <div className="range-buttons">
-              <button className="btn btn--primary" onClick={useThis}>
+            <ActionBar>
+              <Button variant="primary" size="lg" onClick={useThis}>
                 Use this
-              </button>
-              <button className="btn" onClick={retry}>
-                Try again
-              </button>
-            </div>
+              </Button>
+              <Button onClick={retry}>Try again</Button>
+            </ActionBar>
           )}
         </>
       )}
+      </Card>
     </main>
   );
 }

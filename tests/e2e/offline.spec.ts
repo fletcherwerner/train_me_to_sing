@@ -35,6 +35,8 @@ test('home screen renders offline after the first visit', async ({ page, context
   });
   await context.setOffline(true);
   await page.reload();
+  await expect(page.getByTestId('continue-card')).toBeVisible();
+  await page.getByTestId('tab-lessons').click();
   await expect(page.getByTestId('stage-1-count')).toBeVisible();
   await expect(page.getByTestId('lesson-s1a-01')).toBeVisible();
 });

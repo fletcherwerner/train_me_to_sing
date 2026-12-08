@@ -1,0 +1,45 @@
+.lessons__stage h2 { margin: var(--space-2) 0 var(--space-1); }
+.lessons__count { margin: 0 0 var(--space-2); color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.lessons__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.lessons__list[hidden] { display: none; }
+.lessons__info { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0 0 var(--space-3); padding: var(--space-3); background: var(--surface-2); border-radius: var(--radius-sm); color: var(--text); font-size: var(--text-sm); }
+.lessons__info .icon { margin-top: 2px; color: var(--primary); }
+.lessons__inline-link { display: inline-flex; align-items: center; min-height: var(--target-min); color: var(--primary); font-weight: var(--weight-semi); }
+.lessons__next { margin-left: var(--space-2); vertical-align: middle; }
+.status { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.lessons__song { display: flex; gap: var(--space-2); align-items: stretch; }
+.lessons__song > :first-child { flex: 1; min-width: 0; }
+.lessons__delete { min-height: 0; }
+
+/* A unit folds: its name, count and a chevron are one big button. */
+.unit { margin: var(--space-2) 0; }
+.unit__toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.unit__name { font-weight: var(--weight-bold); }
+.unit__meta { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--muted); }
+.unit__chevron { display: inline-flex; transition: transform var(--dur-med) var(--ease); }
+.unit__chevron--open { transform: rotate(90deg); }
+
+/* Phone: the status sits under the title, and the chevron stays at the right of the row. */
+@media (max-width: 719px) {
+  .lessons a.list-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-1); }
+  .lessons a.list-row > .list-row__main,
+  .lessons a.list-row > .list-row__trailing { grid-column: 1; }
+  .lessons a.list-row > .icon { grid-column: 2; grid-row: 1 / span 2; }
+}

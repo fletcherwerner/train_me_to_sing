@@ -112,6 +112,7 @@ for (const size of SIZES) {
       await expect(page.getByTestId('run-focus')).toBeVisible();
       await expect(page.getByTestId('run-focus-positive')).toBeVisible();
       await page.getByTestId('back-to-lessons').click();
+      await page.getByTestId('tab-today').click();
       await expect(page.getByTestId('home-week-ring')).toContainText('1 of 4 days this week');
       await page.getByTestId('home-week-ring').click();
       await expect(page.getByTestId('progress')).toBeVisible();
@@ -144,6 +145,7 @@ for (const size of SIZES) {
       await page.getByRole('button', { name: 'Play', exact: true }).click();
       await page.getByRole('button', { name: 'Stop' }).click();
       await page.getByRole('link', { name: 'Back to lessons' }).first().click();
+      await page.getByTestId('tab-today').click();
       await expect(page.getByTestId('home-week-ring')).toContainText('0 of 4 days this week');
     });
 

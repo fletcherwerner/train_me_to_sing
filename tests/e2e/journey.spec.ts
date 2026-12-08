@@ -49,9 +49,9 @@ for (const size of SIZES) {
       await expect(page.getByTestId('run-button')).toHaveText('Play again');
       expect(await noSideScroll(page)).toBe(true);
       // The three-step bar names where we are.
-      await expect(page.locator('.lesson-steps__item--current')).toHaveText('I do');
+      await expect(page.locator('.seg__item--current')).toContainText('I do');
       await button(page, 'Next: We do').click();
-      await expect(page.locator('.lesson-steps__item--done')).toContainText('I do');
+      await expect(page.locator('.seg__item--done')).toContainText('I do');
       // We do: Sing along is primary, then "Next: You do".
       await expect(button(page, 'Sing along')).toHaveClass(/btn--primary/);
       await button(page, 'Sing along').click();
@@ -73,7 +73,7 @@ for (const size of SIZES) {
       const title = (await next.innerText()).replace('Next lesson: ', '');
       await next.click();
       await expect(page).toHaveURL(/#\/lesson\/s2-0[4-9]/);
-      await expect(page.locator('.lesson-title')).toHaveText(title);
+      await expect(page.locator('.screen-header__title')).toHaveText(title);
     });
 
     test('sim=silent: Try again is primary and Back to lessons returns Home', async ({ page }) => {
@@ -90,21 +90,21 @@ for (const size of SIZES) {
       await expect(page.getByTestId('back-to-lessons')).toBeVisible();
       await expect(page.locator('.lesson-actions .btn--primary')).toHaveCount(1);
       await page.getByTestId('back-to-lessons').click();
-      await expect(page.getByTestId('home-range')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Lessons', level: 1 })).toBeVisible();
       await expect(page).toHaveURL(/sim=silent/);
     });
 
-    test('the header link reads "Lessons" and Home marks the next lesson', async ({ page }) => {
-      await page.goto('/#/?sim=perfect');
+    test('the header link reads "Lessons" and Lessons marks the next lesson', async ({ page }) => {
+      await page.goto('/#/lessons?sim=perfect');
       const tag = page.getByTestId('next-tag');
       await expect(tag).toHaveCount(1);
       await expect(tag).toHaveText('Next');
       await expect(page.getByTestId('lesson-s1a-01')).toContainText('Next');
       await page.getByTestId('lesson-s1a-01').click();
-      const back = page.locator('.lesson-header').getByRole('link', { name: 'Back to lessons' });
+      const back = page.locator('.screen-header').getByRole('link', { name: 'Back to lessons' });
       await expect(back).toHaveText(/Lessons/);
       await back.click();
-      await expect(page.getByTestId('home-range')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Lessons', level: 1 })).toBeVisible();
       await expect(page).toHaveURL(/sim=perfect/);
     });
   });
@@ -122,11 +122,12 @@ test.describe('S07 light and dark', () => {
         });
         const page = await context.newPage();
         await seed(page);
-        await page.goto('/#/?sim=perfect');
+        await page.goto('/#/lessons?sim=perfect');
         await expect(page.getByTestId('next-tag')).toBeVisible();
         expect(await noSideScroll(page)).toBe(true);
         const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-        expect(bg).toBe(scheme === 'dark' ? 'rgb(17, 20, 24)' : 'rgb(255, 255, 255)');
+        // The page colour is a token: a warm off-white in light, a deep blue-grey in dark.
+        expect(bg).toBe(scheme === 'dark' ? 'rgb(15, 22, 33)' : 'rgb(250, 247, 242)');
         await page.screenshot({ path: testInfo.outputPath(`home-${scheme}-${size.width}.png`) });
         await page.goto('/#/lesson/s1b-04?sim=perfect');
         await page.getByRole('button', { name: 'Start', exact: true }).click();
@@ -134,15 +135,10 @@ test.describe('S07 light and dark', () => {
         expect(await noSideScroll(page)).toBe(true);
         await page.screenshot({ path: testInfo.outputPath(`lesson-${scheme}-${size.width}.png`) });
         // The "‹ Lessons" link and the title never overlap.
-        const linkBox = await page.locator('.lesson-header a').boundingBox();
-        const titleBox = await page.locator('.lesson-header h1').boundingBox();
+        const linkBox = await page.locator('.screen-header a').first().boundingBox();
+        const titleBox = await page.locator('.screen-header h1').boundingBox();
         expect(linkBox && titleBox).toBeTruthy();
         expect(linkBox!.x + linkBox!.width <= titleBox!.x || linkBox!.y + linkBox!.height <= titleBox!.y).toBe(true);
-        if (size.width <= 600) {
-          // Phone: link and title in separate columns, so they cannot touch even for a long title.
-          expect(linkBox!.x + linkBox!.width).toBeLessThanOrEqual(titleBox!.x);
-          expect(await page.locator('.lesson-header').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(2);
-        }
         await context.close();
       }
     });

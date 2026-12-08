@@ -16,7 +16,7 @@ import {
   type WeekPoint,
 } from '../../core/insights/summary';
 import { EMPTY_HISTORY } from '../../core/insights/types';
-import { LessonHeader } from '../components/LessonHeader';
+import { Card, EmptyState } from '../components/kit';
 import { WeekRing } from '../components/WeekRing';
 import { INSIGHT_OPTS } from '../insightOptions';
 import { usePracticeTime } from '../hooks/usePracticeTime';
@@ -37,11 +37,14 @@ export function streakText(s: { goalMet: boolean; streak: number; daysToGo: numb
 
 function Trend({ points }: { points: WeekPoint[] }) {
   const W = 320;
-  const H = 120;
-  const pad = 14;
+  const H = 150;
+  // Room at the sides for the two scales: minutes on the left, accuracy on the right.
+  const pad = 38;
   const maxMin = Math.max(10, ...points.map((p) => p.minutes));
   const step = (W - pad * 2) / points.length;
   const x = (i: number) => pad + step * i + step / 2;
+  /** The y of the top of both scales. */
+  const top = 20;
   const accPoints = points.map((p, i) => (p.accuracy === null ? null : { x: x(i), y: H - 20 - p.accuracy * (H - 40) }));
   const path = accPoints
     .map((p, i) => (p ? `${accPoints.slice(0, i).some(Boolean) && accPoints[i - 1] ? 'L' : 'M'}${p.x},${p.y}` : ''))
@@ -59,15 +62,44 @@ function Trend({ points }: { points: WeekPoint[] }) {
           const h = (p.minutes / maxMin) * (H - 40);
           return <rect key={p.weekStart} className="progress__trend-bar" x={x(i) - step * 0.35} y={H - 20 - h} width={step * 0.7} height={h} />;
         })}
-        {path ? <path className="progress__trend-line" d={path} /> : null}
+        <line className="progress__trend-axis" x1={pad} x2={W - pad} y1={H - 20} y2={H - 20} />
+        <text className="progress__trend-label" x={2} y={top - 8}>
+          min
+        </text>
+        <text className="progress__trend-label" x={W - 2} y={top - 8} textAnchor="end">
+          %
+        </text>
+        <text className="progress__trend-label" x={pad - 4} y={top + 4} textAnchor="end">
+          {Math.round(maxMin)}
+        </text>
+        <text className="progress__trend-label" x={pad - 4} y={H - 20} textAnchor="end">
+          0
+        </text>
+        <text className="progress__trend-label" x={W - pad + 4} y={top + 4}>
+          100
+        </text>
+        {path ? (
+          <>
+            <path className="progress__trend-line-edge" d={path} />
+            <path className="progress__trend-line" d={path} />
+          </>
+        ) : null}
         {accPoints.map((p, i) => (p ? <circle key={i} className="progress__trend-dot" cx={p.x} cy={p.y} r="3" /> : null))}
         {points.map((p, i) => (
+          // Every other week is labelled, so the dates stay large enough to read on a phone.
           <text key={p.weekStart} className="progress__trend-label" x={x(i)} y={H - 6} textAnchor="middle">
-            {p.weekStart.slice(5)}
+            {(points.length - 1 - i) % 2 === 0 ? p.weekStart.slice(5) : ''}
           </text>
         ))}
       </svg>
-      <figcaption className="progress__muted">Line: mean accuracy per week. Bars: practice minutes per week (last 8 weeks).</figcaption>
+      <ul className="progress__legend" aria-label="Legend">
+        <li>
+          <span className="progress__swatch progress__swatch--bar" aria-hidden="true" /> Practice minutes per week (left scale, 0–{Math.round(maxMin)} min)
+        </li>
+        <li>
+          <span className="progress__swatch progress__swatch--line" aria-hidden="true" /> Mean accuracy per week (0–100%)
+        </li>
+      </ul>
       <p className="visually-hidden">{summary}</p>
     </figure>
   );
@@ -96,11 +128,10 @@ export function Progress() {
   const empty = history.runs.length === 0;
 
   return (
-    <main className="dev-page progress" data-testid="progress">
-      <LessonHeader title="Progress" />
+    <div className="progress" data-testid="progress">
+      <h1>Progress</h1>
 
-      <section className="progress__card" data-testid="week-goal" aria-label="This week">
-        <h2>This week</h2>
+      <Card title="This week" data-testid="week-goal" aria-label="This week">
         <div className="progress__week">
           <WeekRing count={week.count} />
           <div className="progress__week-text">
@@ -135,10 +166,9 @@ export function Progress() {
             </li>
           ))}
         </ol>
-      </section>
+      </Card>
 
-      <section className="progress__card" data-testid="practice-time" aria-label="Practice time">
-        <h2>Time practised</h2>
+      <Card title="Time practised" data-testid="practice-time" aria-label="Practice time">
         <ul className="progress__times">
           <li>
             <strong data-testid="time-today">{formatMinutes(history.days[today]?.seconds ?? 0)}</strong>
@@ -153,16 +183,15 @@ export function Progress() {
             <span className="progress__muted">Last week</span>
           </li>
         </ul>
-      </section>
+      </Card>
 
       {empty ? (
-        <p className="progress__card" data-testid="progress-empty">
-          Sing your first lesson to start your week.
-        </p>
+        <Card data-testid="progress-empty" aria-label="Getting started">
+          <EmptyState icon="mic">Sing your first lesson to start your week.</EmptyState>
+        </Card>
       ) : (
         <>
-          <section className="progress__card" data-testid="today-card" aria-label="Today">
-            <h2>Today</h2>
+          <Card title="Today" data-testid="today-card" aria-label="Today">
             {card.runCount === 0 ? (
               <p>No runs yet today.</p>
             ) : (
@@ -187,13 +216,15 @@ export function Progress() {
                 {card.quiet ? <p data-testid="today-quiet">{QUIET_NOTICE}</p> : null}
               </>
             )}
-          </section>
+          </Card>
 
-          <section className="progress__card" data-testid="patterns" aria-label="Your patterns">
-            <h2>Your patterns</h2>
-            <p className="progress__muted" data-testid="patterns-window">
-              {pats.heading}
-            </p>
+          <Card title="Your patterns" data-testid="patterns" aria-label="Your patterns">
+            {/* The window line is only shown when it adds something; before there is enough data it would repeat the card title. */}
+            {pats.heading !== 'Your patterns' ? (
+              <p className="progress__muted" data-testid="patterns-window">
+                {pats.heading}
+              </p>
+            ) : null}
             {pats.items.length > 0 ? (
               <ul className="progress__list">
                 {pats.items.map((p) => {
@@ -214,13 +245,14 @@ export function Progress() {
                 })}
               </ul>
             ) : (
-              <p data-testid="patterns-message">{pats.message}</p>
+              <EmptyState icon="progress" data-testid="patterns-message">
+                {pats.message}
+              </EmptyState>
             )}
             {pats.quiet ? <p data-testid="patterns-quiet">{QUIET_NOTICE}</p> : null}
-          </section>
+          </Card>
 
-          <section className="progress__card" data-testid="improvements" aria-label="Improvements">
-            <h2>Improvements</h2>
+          <Card title="Improvements" data-testid="improvements" aria-label="Improvements">
             {imps.text ? (
               <p>{imps.text}</p>
             ) : (
@@ -230,19 +262,17 @@ export function Progress() {
                 ))}
               </ul>
             )}
-          </section>
+          </Card>
 
-          <section className="progress__card" aria-label="Trend">
-            <h2>Trend</h2>
+          <Card title="Trend" aria-label="Trend">
             <Trend points={trend} />
-          </section>
+          </Card>
         </>
       )}
 
-      <section className="progress__card" data-testid="best-runs" aria-label="Best runs">
-        <h2>Best runs</h2>
+      <Card title="Best runs" data-testid="best-runs" aria-label="Best runs">
         {bests.length === 0 ? (
-          <p className="progress__muted">Your best scores show here once you finish a lesson.</p>
+          <EmptyState icon="check">Your best scores show here once you finish a lesson.</EmptyState>
         ) : (
           <ul className="progress__best">
             {bests.map((b) => {
@@ -266,7 +296,7 @@ export function Progress() {
             })}
           </ul>
         )}
-      </section>
-    </main>
+      </Card>
+    </div>
   );
 }

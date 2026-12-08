@@ -2,11 +2,18 @@ import { expect, test } from '@playwright/test';
 
 test('first launch opens Home; the range wizard completes and persists', async ({ page }) => {
   await page.goto('/#/?sim=range:45,64');
-  await expect(page.getByTestId('home-range')).toHaveText('Your range: not set yet');
+  // Today is a welcoming empty state: no lesson rows, "Find my range" is the primary.
+  await expect(page.getByTestId('setup-card')).toBeVisible();
+  await expect(page.getByTestId('home-range')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Load a profile' })).toBeVisible();
+  // Lessons wait for the range test.
+  await page.getByTestId('tab-lessons').click();
   await expect(page.getByTestId('status-s1a-01')).toHaveText('Find your range first');
-  await expect(page.getByRole('link', { name: 'Load it in Settings' })).toBeVisible();
+  await page.getByTestId('tab-today').click();
   await page.getByRole('link', { name: 'Find my range' }).click();
-  await expect(page.getByRole('heading', { name: 'Vocal Range Assessment' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Find your range' })).toBeVisible();
+  // Opened from Today: back says "Today".
+  await expect(page.getByTestId('screen-back')).toContainText('Today');
   await page.getByRole('button', { name: 'Start' }).click();
 
   await expect(page.getByText('Sing your lowest comfortable note and hold it.')).toBeVisible();

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openUnitOf } from './nav';
 
 test.setTimeout(180_000);
 
@@ -16,8 +17,9 @@ test('sim=perfect: Stage 3 listed; We do Line 1 only; complete s3-01', async ({ 
       }),
     );
   });
-  await page.goto('/#/?sim=perfect');
+  await page.goto('/#/lessons?sim=perfect');
   await expect(page.getByTestId('stage-3-count')).toHaveText('0 of 5 passed');
+  await openUnitOf(page, 's3-01');
   await page.getByTestId('lesson-s3-01').click();
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByTestId('now-singing')).toBeVisible();

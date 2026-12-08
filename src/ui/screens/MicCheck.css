@@ -4,16 +4,16 @@
   background: var(--track);
   border-radius: 8px;
   overflow: hidden;
-  margin: 8px 0 4px;
+  margin: var(--space-2) 0 var(--space-1);
 }
 .mic-check__fill {
   height: 100%;
-  background: var(--theme);
-  transition: width 0.05s linear;
+  background: var(--hit);
+  transition: width var(--dur-live) linear;
 }
 .mic-check__fill--quiet,
 .mic-check__fill--silent {
-  background: #f59e0b;
+  background: var(--accent);
 }
 .mic-check__mark {
   position: absolute;
@@ -24,40 +24,40 @@
   opacity: 0.6;
 }
 .mic-check__status {
-  margin: 4px 0;
-  font-weight: 600;
+  margin: var(--space-1) 0;
+  font-weight: var(--weight-semi);
 }
 .mic-check__now {
-  margin: 4px 0 12px;
-  font-size: 1.2rem;
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--text-lg);
 }
 .mic-check__caught h2 {
-  margin: 20px 0 4px;
-  font-size: 1.2rem;
+  margin: var(--space-5) 0 var(--space-1);
+  font-size: var(--text-lg);
 }
 .mic-check__last {
-  margin: 4px 0 8px;
-  font-size: 1.2rem;
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: var(--text-lg);
 }
 .mic-check__list {
   list-style: none;
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   padding: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 .mic-check__chip {
-  padding: 4px 10px;
-  border: 1px solid currentColor;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-strong);
   border-radius: 999px;
-  font-size: 0.95rem;
+  font-size: var(--text-sm);
 }
 .mic-check__chip:first-child {
-  background: var(--theme);
-  color: var(--on-theme);
-  border-color: var(--theme);
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
 }
 .mic-check__empty {
-  opacity: 0.75;
+  color: var(--muted);
 }

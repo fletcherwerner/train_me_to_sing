@@ -6,17 +6,18 @@
   height: 44px;
 }
 .beat-indicator--countin {
-  font-size: 2.2rem;
+  font-size: var(--text-2xl);
   line-height: 1;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
 }
 .beat-dot {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 2px solid #9ca3af;
+  border: 2px solid var(--border-strong);
 }
 .beat-dot--active {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: var(--primary);
+  border-color: var(--primary);
 }

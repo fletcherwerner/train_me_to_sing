@@ -2,9 +2,9 @@
 .sequence-strip {
   display: flex;
   flex-wrap: nowrap;
-  gap: 4px;
+  gap: var(--space-1);
   list-style: none;
-  margin: 8px 0;
+  margin: var(--space-2) 0;
   padding: 0 0 2px;
   position: relative;
   max-width: 100%;
@@ -18,20 +18,36 @@
   box-sizing: border-box;
   flex: none;
   width: auto;
-  height: 56px;
-  padding: 4px 6px;
-  border: 2px solid #9ca3af;
-  border-radius: 6px;
+  height: 52px;
+  padding: var(--space-1) 6px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   text-align: center;
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   white-space: nowrap;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  background: var(--surface);
 }
+/* A result chip carries a reason in words, which may wrap; the note name and lyric never do. */
 .sequence-chip--result {
   height: auto;
   min-height: 56px;
+  max-width: 100%;
+  white-space: normal;
+}
+.sequence-chip__name,
+.sequence-chip__lyric {
+  white-space: nowrap;
+}
+/* Match results: a few targets with more to say each, so the chips share the width. */
+.sequence-strip--detailed .sequence-chip {
+  flex: 1 1 140px;
+}
+.sequence-chip__detail {
+  font-size: var(--text-xs);
+  line-height: var(--lh-tight);
 }
 /* Results view: show every chip, wrapping onto as many rows as needed. */
 .sequence-strip--expanded {
@@ -40,26 +56,26 @@
   justify-content: center;
 }
 .sequence-chip__name {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .sequence-chip__lyric {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   opacity: 0.8;
 }
 .sequence-chip--current {
-  border-color: #2563eb;
-  background: #2563eb;
-  color: #fff;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 .sequence-chip--hit {
-  background: #16a34a;
-  border-color: #16a34a;
-  color: #fff;
+  background: var(--hit-soft);
+  border-color: var(--hit);
+  color: var(--on-hit-soft);
 }
 .sequence-chip--miss {
-  background: #dc2626;
-  border-color: #dc2626;
-  color: #fff;
+  background: var(--miss-soft);
+  border-color: var(--miss);
+  color: var(--on-miss-soft);
 }
 .sequence-chip__button {
   all: unset;
@@ -72,7 +88,8 @@
   min-height: 44px;
   width: 100%;
 }
+.sequence-chip__button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .sequence-chip__mark {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
 }

@@ -4,6 +4,7 @@ import { ensureAudioRunning } from '../../../audio/audioEngine';
 import { DEFAULT_COMPETITORS, defaultName, finalNames, keyTonic, MAX_COMPETITORS } from '../../../core/fun/competition';
 import { SOUND_PAUSED_MSG } from '../../audioMessages';
 import { LessonHeader } from '../../components/LessonHeader';
+import { Button, Dialog } from '../../components/kit';
 import { CompetitionRun } from './CompetitionRun';
 import { CompetitionSetup, type CompetitionDraft } from './CompetitionSetup';
 import { useCompetitionMic } from './useCompetitionMic';
@@ -16,6 +17,16 @@ const newDraft = (): CompetitionDraft => ({
   names: Array.from({ length: MAX_COMPETITORS }, (_, i) => defaultName(i)),
   keyPc: 0,
 });
+
+/**
+ * The setup typed so far, kept in memory (never localStorage) while the student visits the mic check, so it is
+ * still there when they come back (E19 N5). It is read (not taken) as the screen starts, because React may start
+ * a screen twice in development, and is cleared once the screen is up, so a later visit starts fresh.
+ */
+let stashedDraft: CompetitionDraft | null = null;
+function takeStashedDraft(): CompetitionDraft | null {
+  return stashedDraft;
+}
 
 function micError(err: unknown): string {
   const code = err instanceof Error ? err.message : '';
@@ -30,11 +41,17 @@ function micError(err: unknown): string {
  * Everything is component state: closing, reloading or leaving ends it, and nothing is stored.
  */
 export function Competition() {
-  const [draft, setDraft] = useState<CompetitionDraft>(newDraft);
+  const [draft, setDraft] = useState<CompetitionDraft>(() => takeStashedDraft() ?? newDraft());
   const [session, setSession] = useState<{ names: string[]; tonic: number } | null>(null);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [scored, setScored] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      stashedDraft = null;
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, []);
   const mic = useCompetitionMic();
   const { search } = useLocation();
   const navigate = useNavigate();
@@ -94,9 +111,17 @@ export function Competition() {
           onNewCompetition={newCompetition}
         />
       ) : (
-        <main className="dev-page competition">
-          <LessonHeader title="Competition" />
-          <CompetitionSetup draft={draft} onChange={setDraft} onStart={() => void start()} starting={starting} />
+        <main className="screen competition">
+          <LessonHeader title="Competition" parent="/" />
+          <CompetitionSetup
+            draft={draft}
+            onChange={setDraft}
+            onStart={() => void start()}
+            onCheckMic={() => {
+              stashedDraft = draft;
+            }}
+            starting={starting}
+          />
           {error ? (
             <p className="tuner-error" role="alert">
               {error}
@@ -105,19 +130,22 @@ export function Competition() {
         </main>
       )}
       {guard.asking ? (
-        <div className="competition-leave">
-          <div role="alertdialog" aria-modal="true" aria-labelledby="leave-title" className="settings__dialog">
-            <h3 id="leave-title">Leave the competition? Scores will be lost.</h3>
-            <p className="settings__dialog-actions">
-              <button type="button" className="btn btn--primary" onClick={guard.stay} autoFocus data-testid="leave-stay">
+        <Dialog
+          title="Leave the competition?"
+          onClose={guard.stay}
+          actions={
+            <>
+              <Button variant="primary" onClick={guard.stay} data-testid="leave-stay">
                 Stay
-              </button>
-              <button type="button" className="btn btn--danger" onClick={guard.leave} data-testid="leave-confirm">
+              </Button>
+              <Button variant="danger" onClick={guard.leave} data-testid="leave-confirm">
                 Leave
-              </button>
-            </p>
-          </div>
-        </div>
+              </Button>
+            </>
+          }
+        >
+          <p>Scores will be lost.</p>
+        </Dialog>
       ) : null}
     </>
   );

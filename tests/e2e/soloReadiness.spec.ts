@@ -158,7 +158,7 @@ for (const size of SIZES) {
       await page.reload();
       await intro(page);
       await expect(page.getByTestId('level-label')).toContainText('Practise');
-      await expect(page.locator('.lesson-steps__item--current')).toHaveText('We do');
+      await expect(page.locator('.seg__item--current')).toContainText('We do');
     });
 
     test('"Go to Practise" lands on We do', async ({ page }) => {
@@ -170,7 +170,7 @@ for (const size of SIZES) {
       await run(page).click();
       await expect(page.getByTestId('results-level')).toContainText('Practise is unlocked', { timeout: 40000 });
       await page.getByTestId('advance-level').click();
-      await expect(page.locator('.lesson-steps__item--current')).toHaveText('We do');
+      await expect(page.locator('.seg__item--current')).toContainText('We do');
     });
 
     test('guide speed: data-state flips within 120 ms of a 300-cent step, the text within 150 ms', async ({ page }) => {

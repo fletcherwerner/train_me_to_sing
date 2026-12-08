@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { listProfiles, profileSync, useProfileStatus } from '../../storage/profiles';
 import type { ProfileSummary } from '../../storage/profileFormat';
+import { Button, RadioGroup, TextField } from './kit';
 import './ProfilesSection.css';
 
 /** Settings → Profiles. */
@@ -53,9 +54,11 @@ export function ProfilesSection() {
 
   return (
     <section className="profiles" aria-label="Profiles" data-testid="profiles-section">
-      <h2>Profiles</h2>
+      <h2 className="profiles__title">Profiles</h2>
       {available === false ? (
-        <p data-testid="profiles-unavailable">Profiles work when the app runs locally with <code>npm run dev</code>.</p>
+        <p data-testid="profiles-unavailable">
+          Profiles work when the app runs locally with <code>npm run dev</code>.
+        </p>
       ) : available === null ? (
         <p>Checking for profiles…</p>
       ) : (
@@ -66,30 +69,27 @@ export function ProfilesSection() {
 
           <form onSubmit={onCreate} className="profiles__new">
             <h3>New profile</h3>
-            <label>
-              Name
-              <input
-                type="text"
-                value={name}
-                maxLength={40}
-                onChange={(e) => setName(e.target.value)}
-                data-testid="profile-name"
-              />
-            </label>
-            <fieldset>
-              <legend>Start with</legend>
-              <label className="profiles__choice">
-                <input type="radio" name="profile-mode" checked={mode === 'fresh'} onChange={() => setMode('fresh')} />
-                Start fresh
-              </label>
-              <label className="profiles__choice">
-                <input type="radio" name="profile-mode" checked={mode === 'copy'} onChange={() => setMode('copy')} />
-                Copy current range and progress
-              </label>
-            </fieldset>
-            <button type="submit" className="btn btn--primary" disabled={busy} data-testid="profile-create">
+            <TextField
+              label="Name"
+              type="text"
+              value={name}
+              maxLength={40}
+              onChange={(e) => setName(e.target.value)}
+              data-testid="profile-name"
+            />
+            <RadioGroup
+              legend="Start with"
+              name="profile-mode"
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: 'fresh', label: 'Start fresh' },
+                { value: 'copy', label: 'Copy current range and progress' },
+              ]}
+            />
+            <Button type="submit" variant="primary" disabled={busy} data-testid="profile-create">
               Create profile
-            </button>
+            </Button>
           </form>
           {error ? (
             <p className="tuner-error" role="alert" data-testid="profile-error">
@@ -118,8 +118,7 @@ export function ProfilesSection() {
                     </span>
                     <span className="profiles__meta">
                       {p.range ? `Range ${p.range.low}–${p.range.high}` : 'No range'} · {p.passedCount}{' '}
-                      {p.passedCount === 1 ? 'lesson' : 'lessons'} passed · saved{' '}
-                      {new Date(p.updatedAt).toLocaleString()}
+                      {p.passedCount === 1 ? 'lesson' : 'lessons'} passed · saved {new Date(p.updatedAt).toLocaleString()}
                     </span>
                   </button>
                 </li>

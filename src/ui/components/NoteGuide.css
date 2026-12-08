@@ -1,15 +1,12 @@
 .note-guide {
   width: 100%;
-  margin: 4px 0;
+  margin: var(--space-1) 0;
+  /* About 120 px on a tall window; shrinks on short ones so the actions stay on screen. */
+  --guide-h: clamp(56px, 7vh, 120px);
 }
 
 .note-guide--fade {
-  animation: note-guide-fade 150ms ease-out;
-}
-
-.note-guide {
-  /* About 120 px on a tall window; shrinks on short ones so the Stop button stays on screen. */
-  --guide-h: clamp(56px, 7vh, 120px);
+  animation: note-guide-fade var(--dur-med) ease-out;
 }
 
 .note-guide__box {
@@ -17,11 +14,11 @@
   height: var(--guide-h);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
-/* On the laptop the guide is tall enough (at least 90 px) to show a small miss and a big miss at different heights. */
+/* On the laptop the guide is at least 90 px, so a small miss and a big miss sit at visibly different heights. */
 @media (min-width: 900px) {
   .note-guide {
     --guide-h: clamp(90px, 10vh, 130px);
@@ -34,38 +31,41 @@
   }
 }
 
-/* Target line only (I do, or while the piano plays): a short strip, no text, so nothing below it moves off screen. */
+/* Target line only (I do, or while the piano plays): a short strip, no text. */
 .note-guide--line {
   --guide-h: 48px;
 }
 
+/* The target line and its band start to the right of the note name, so the name can be large. */
 .note-guide__line {
   position: absolute;
-  left: 0;
+  left: 7.5rem;
   right: 0;
   top: 50%;
-  height: 2px;
+  height: 3px;
   margin-top: -1px;
-  background: var(--text);
+  background: var(--target);
 }
 
 .note-guide__band {
   position: absolute;
-  left: 0;
+  left: 7.5rem;
   right: 0;
   top: 50%;
   transform: translateY(-50%);
-  background: var(--success);
-  opacity: 0.18;
+  background: var(--hit);
+  opacity: 0.2;
 }
 
 .note-guide__note {
   position: absolute;
-  left: 10px;
+  left: var(--space-3);
   top: 50%;
-  transform: translateY(-120%);
-  font-weight: 700;
-  font-size: 1.1rem;
+  transform: translateY(-50%);
+  /* The display size (UR-06); only the short target-only strip makes it smaller. */
+  font-weight: var(--weight-bold);
+  font-size: min(var(--text-display), calc(var(--guide-h) - var(--space-1)));
+  line-height: 1;
   color: var(--text);
 }
 
@@ -76,7 +76,7 @@
   width: 0;
   height: 0;
   /* Short enough to follow the voice with no visible lag. */
-  transition: transform 30ms linear;
+  transition: transform var(--dur-live) linear;
 }
 
 .note-guide__dot {
@@ -86,27 +86,27 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--theme);
+  background: var(--sung);
   border: 2px solid var(--bg);
   box-sizing: border-box;
 }
 
 .note-guide__dot--on {
-  background: var(--success);
+  background: var(--hit);
 }
 .note-guide__dot--near {
-  background: var(--theme);
+  background: var(--sung);
 }
 .note-guide__dot--far,
 .note-guide__dot--octave {
-  background: var(--warn);
+  background: var(--miss);
 }
 
 .note-guide__mark {
   position: absolute;
   left: 26px;
   top: 1px;
-  font-size: 1rem;
+  font-size: var(--text-md);
   line-height: 1;
   color: var(--text);
 }
@@ -116,19 +116,19 @@
   min-height: 1.3em;
   line-height: 1.3;
   text-align: center;
-  font-weight: 600;
+  font-weight: var(--weight-semi);
   color: var(--text);
 }
 .note-guide__text--on {
-  color: var(--success);
+  color: var(--hit);
 }
 .note-guide__text--far,
 .note-guide__text--octave {
-  color: var(--warn);
+  color: var(--miss);
 }
 .note-guide__text--silent {
   color: var(--muted);
-  font-weight: 400;
+  font-weight: var(--weight-normal);
 }
 
 @keyframes note-guide-fade {

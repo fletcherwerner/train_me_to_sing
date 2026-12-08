@@ -2,11 +2,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  font-family: system-ui, sans-serif;
-  font-size: 1.2rem;
-  font-weight: 600;
-  padding: 4px 0;
+  gap: var(--space-1);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semi);
+  padding: var(--space-1) 0;
 }
 
 .cents-meter__bar {
@@ -14,22 +13,16 @@
   width: 100%;
   max-width: 320px;
   height: 12px;
-  background: #e5e7eb;
+  background: var(--track);
   border-radius: 6px;
   overflow: visible;
-}
-
-@media (prefers-color-scheme: dark) {
-  .cents-meter__bar {
-    background: #374151;
-  }
 }
 
 .cents-meter__zone {
   position: absolute;
   top: 0;
   height: 100%;
-  background: rgba(34, 165, 91, 0.2);
+  background: var(--hit-soft);
   border-radius: 6px;
 }
 
@@ -38,14 +31,14 @@
   top: -4px;
   width: 3px;
   height: 20px;
-  background: #f08a1c;
+  background: var(--sung);
   border-radius: 2px;
   transform: translateX(-1.5px);
-  transition: left 0.08s ease-out;
+  transition: left var(--dur-live) ease-out;
 }
 
 .cents-meter__needle--in-zone {
-  background: #22a55b;
+  background: var(--hit);
 }
 
 .cents-meter__text {
@@ -53,9 +46,9 @@
 }
 
 .cents-meter__text--in-zone {
-  color: #22a55b;
+  color: var(--hit);
 }
 
 .cents-meter__text--off-zone {
-  color: #f08a1c;
+  color: var(--sung);
 }

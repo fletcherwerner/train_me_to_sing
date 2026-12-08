@@ -1,0 +1,164 @@
+/*
+ * Design tokens. The only place raw colours and sizes live (E19).
+ * Light values are the default; dark values follow the system setting.
+ * The pairs that must keep their contrast are checked by src/styles/contrast.test.ts.
+ */
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Surfaces and text: warm off-white page, cards one step lighter. */
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --surface-2: #f1ede4;
+  --text: #1b2433;
+  --muted: #475467;
+  --faint: #667085;
+  --border: #e3ddd0;
+  --border-strong: #76706a;
+
+  /* Navy primary and one warm accent. */
+  --primary: #1f3a5f;
+  --on-primary: #ffffff;
+  --accent: #b45309;
+  --on-accent: #ffffff;
+  --accent-soft: #fdebd3;
+  --on-accent-soft: #6b2f00;
+
+  /* Meaning colours. Hit and miss are soft; danger is only for destructive actions. */
+  --hit: #2f7d4f;
+  --hit-soft: #dff2e5;
+  --on-hit-soft: #14532d;
+  --miss: #c2553b;
+  --miss-soft: #fbe4dd;
+  --on-miss-soft: #7a2412;
+  --danger: #a61b1b;
+  --on-danger: #ffffff;
+
+  /* Singing: the note to sing and your voice. Blue and orange stay apart for colour-blind users. */
+  --target: #2563c9;
+  --sung: #c2570c;
+  --focus: #1d4ed8;
+
+  /* Piano and graph artwork (read through CSS variables). */
+  --key-white: #ffffff;
+  --key-black: #22252d;
+  --key-outline: #5b6270;
+  --key-label: #4b5260;
+  --graph-bg: #ffffff;
+  --graph-fg: #26303f;
+  --graph-grid: #e5e1d8;
+  --track: #d9d3c6;
+  --scrim: rgb(16 24 40 / 55%);
+  --banner-bg: #1f3a5f;
+  --banner-fg: #ffffff;
+  --warn-bg: #7a4a00;
+  --warn-fg: #ffffff;
+  --warn-line: #d98e04;
+
+  /* Type scale (six steps plus the display size). Weights: 400, 600, 700. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.25rem;
+  --text-display: 3.25rem;
+  --lh-tight: 1.2;
+  --lh-body: 1.5;
+  --weight-normal: 400;
+  --weight-semi: 600;
+  --weight-bold: 700;
+
+  /* Spacing on a 4 px base. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radius and elevation. In dark mode elevation is a lighter surface, not a shadow. */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow-1: 0 1px 2px rgb(60 40 10 / 8%), 0 1px 3px rgb(60 40 10 / 6%);
+  --shadow-2: 0 6px 20px rgb(60 40 10 / 16%);
+
+  /* Motion. */
+  /* Smoothing for things that follow the voice or the clock: short enough to show no lag. */
+  --dur-live: 30ms;
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+  --dur-slow: 400ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout. */
+  --column: 720px;
+  --gutter: 16px;
+  --tabbar-h: 56px;
+  --target-min: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1621;
+    --surface: #172131;
+    --surface-2: #1f2c40;
+    --text: #e9eef6;
+    --muted: #aab6c7;
+    --faint: #8d9bb0;
+    --border: #2a3850;
+    --border-strong: #8393ad;
+
+    --primary: #a9c8f5;
+    --on-primary: #0b1b30;
+    --accent: #f0a04b;
+    --on-accent: #2b1a05;
+    --accent-soft: #3b2a14;
+    --on-accent-soft: #fbd9ae;
+
+    --hit: #5fcf8a;
+    --hit-soft: #1c3a2a;
+    --on-hit-soft: #c3f3d5;
+    --miss: #f08a73;
+    --miss-soft: #43241f;
+    --on-miss-soft: #ffd5ca;
+    --danger: #f87171;
+    --on-danger: #2a0808;
+
+    --target: #6aa4ff;
+    --sung: #ffa95a;
+    --focus: #8ec1ff;
+
+    /* Dark piano: slate keys, so the target, sung and matched colours stand out from them at 3:1 or more. */
+    --key-white: #3b475c;
+    --key-black: #06080c;
+    --key-outline: #a9b4c8;
+    --key-label: #e9eef6;
+    --graph-bg: #111a28;
+    --graph-fg: #dbe3ef;
+    --graph-grid: #2a3850;
+    --track: #3a4a63;
+    --scrim: rgb(0 0 0 / 65%);
+    --banner-bg: #a9c8f5;
+    --banner-fg: #0b1b30;
+    --warn-bg: #4a3200;
+    --warn-fg: #ffe9b8;
+    --warn-line: #fbbf24;
+
+    --shadow-1: none;
+    --shadow-2: 0 0 0 1px var(--border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-live: 0ms;
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+    --dur-slow: 0ms;
+  }
+}

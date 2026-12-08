@@ -1,53 +1,52 @@
-.range-setup {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 16px;
-  text-align: center;
-}
-
-.range-setup h1 {
-  font-size: 1.5rem;
-  margin-bottom: 16px;
-}
+.range-setup { text-align: center; }
 
 .range-prompt {
-  font-size: 1.1rem;
-  margin-bottom: 16px;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semi);
+  margin-bottom: var(--space-4);
 }
 
 .range-error {
-  color: var(--danger);
-  font-weight: 600;
-  margin-bottom: 16px;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--miss);
+  border-radius: var(--radius-sm);
+  background: var(--miss-soft);
+  color: var(--on-miss-soft);
+  font-weight: var(--weight-semi);
+  margin-bottom: var(--space-4);
+  text-align: left;
 }
 
 .range-result-label {
-  font-size: 1.3rem;
-  font-weight: 600;
-  margin-bottom: 16px;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semi);
+  margin-bottom: var(--space-4);
 }
 
 .range-range-display {
-  font-size: 1.2rem;
-  font-weight: 600;
-  margin-bottom: 16px;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semi);
+  margin-bottom: var(--space-4);
 }
 
 .range-note-name {
-  font-size: 2.5rem;
-  font-weight: 700;
-  margin: 16px 0;
+  font-size: var(--text-display);
+  font-weight: var(--weight-bold);
+  line-height: 1.1;
+  margin: var(--space-4) 0;
+  min-height: 1.1em;
 }
 
 .range-countdown {
-  font-size: 4rem;
-  font-weight: 700;
-  margin: 24px 0;
+  font-size: var(--text-display);
+  font-weight: var(--weight-bold);
+  margin: var(--space-5) 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .range-countdown-number {
   display: inline-block;
-  animation: range-pulse 0.5s ease-in-out;
+  animation: range-pulse var(--dur-med) ease-in-out;
 }
 
 @keyframes range-pulse {
@@ -56,7 +55,7 @@
 }
 
 .range-recording {
-  margin: 16px 0;
+  margin: var(--space-4) 0;
 }
 
 .range-progress-bar {
@@ -64,67 +63,44 @@
   background: var(--track);
   border-radius: 4px;
   overflow: hidden;
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 
 .range-progress-fill {
   height: 100%;
-  background: var(--theme);
-  transition: width 0.1s linear;
+  background: var(--primary);
+  transition: width var(--dur-fast) linear;
 }
 
 .range-warning {
-  color: inherit;
-  border-left: 4px solid #f59e0b;
-  padding-left: 8px;
-  font-weight: 500;
-  margin: 16px 0;
-}
-
-.range-buttons {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  margin: 24px 0;
-}
-
-.range-buttons button {
-  min-width: 120px;
+  border-left: 4px solid var(--accent);
+  padding-left: var(--space-2);
+  font-weight: var(--weight-semi);
+  margin: var(--space-4) 0;
+  text-align: left;
 }
 
 .range-nudge {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin: 8px 0;
-  font-size: 1.1rem;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  font-size: var(--text-lg);
 }
 
 .range-nudge button {
   width: 48px;
   height: 48px;
-  font-size: 1.3rem;
+  min-width: 48px;
+  font-size: var(--text-xl);
   padding: 0;
-}
-
-.range-back {
-  margin: 0 0 8px;
-  text-align: left;
 }
 
 .range-countdown-dim {
   opacity: 0.3;
 }
 
-@media (max-width: 600px) {
-  .range-note-name {
-    font-size: 2rem;
-  }
-  .range-countdown {
-    font-size: 3rem;
-  }
-  .range-buttons button {
-    min-width: 100px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .range-countdown-number { animation: none; }
 }

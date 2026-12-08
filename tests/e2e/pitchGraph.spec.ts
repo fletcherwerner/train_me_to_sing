@@ -47,16 +47,18 @@ for (const size of [
     await page.getByRole('button', { name: 'Next' }).click();
     await expect(page.getByTestId('results-graph')).toHaveCount(0);
 
-    // You do: graph above the piano, black and red present, Stop visible.
+    // You do: graph under the piano, black and red present, Stop visible.
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
     await expect(page.getByTestId('graph-sung')).toHaveAttribute('d', /^M/, { timeout: 15000 });
     expect(await page.getByTestId('graph-target').count()).toBeGreaterThan(0);
     const gBox = await graph.boundingBox();
     const pBox = await page.locator('.piano').boundingBox();
-    expect(gBox && pBox && gBox.y + gBox.height <= pBox.y + 1).toBe(true);
+    // E19: the piano is the main visualization, so it sits above the graph.
+    expect(gBox && pBox && pBox.y + pBox.height <= gBox.y + 1).toBe(true);
     // E13 B1: the graph shrinks (100 to 160 px; S11 gave the guide more room on the laptop) so the run fits.
-    expect(gBox!.height).toBeGreaterThanOrEqual(size.width >= 900 ? 100 : 110);
+    // E19: the graph is secondary to the piano, so it may be as short as 80 px.
+    expect(gBox!.height).toBeGreaterThanOrEqual(80);
     expect(gBox!.height).toBeLessThanOrEqual(160);
     await expect(page.getByRole('button', { name: 'Stop' })).toBeInViewport();
     expect(await noSideScroll(page)).toBe(true);

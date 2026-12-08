@@ -3,6 +3,7 @@ import { useAppStore } from '../../storage/store';
 
 export const STORAGE_FAILED_TEXT =
   "Couldn't save on this device. Your progress will be lost when you close the app. Export it from Settings.";
+import { Button } from './kit/Button';
 import './ProfileNotices.css';
 
 /** Small non-blocking messages about profiles: a missing profile file, or a failed save. */
@@ -16,9 +17,7 @@ export function ProfileNotices() {
       {notice ? (
         <p className="profile-notices__item" data-testid="profile-notice">
           <span>{notice}</span>
-          <button type="button" className="btn" onClick={() => useProfileStatus.setState({ notice: null })}>
-            OK
-          </button>
+          <Button onClick={() => useProfileStatus.setState({ notice: null })}>OK</Button>
         </p>
       ) : null}
       {storageFailed ? (

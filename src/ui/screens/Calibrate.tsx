@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { BackLink } from '../components/BackLink';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { ActionBar, Button, Card, ScreenHeader } from '../components/kit';
 import { useAppStore } from '../../storage/store';
 import { ensureAudioRunning, now, watchAudioClock } from '../../audio/audioEngine';
 import {
@@ -14,7 +14,6 @@ import { scheduleClick, stopClicks } from '../../audio/metronome';
 import { createPitchSource } from '../../audio/pitch';
 import type { PitchFrame, PitchSource } from '../../audio/pitch/PitchSource';
 import { measureLatency } from '../../core/scoring/calibration';
-import './Home.css';
 
 const COUNT_IN = 4;
 const MEASURED = 8;
@@ -160,15 +159,10 @@ export function Calibrate() {
   };
 
   return (
-    <main className="dev-page">
-      <p className="nav-row">
-        <BackLink />{' '}
-        <Link to={{ pathname: '/settings', search }} className="nav-link">
-          Settings
-        </Link>
-      </p>
-      <h1>Calibrate timing</h1>
+    <main className="screen has-action-bar">
+      <ScreenHeader title="Calibrate timing" parent="/settings" />
 
+      <Card>
       {phase === 'intro' || phase === 'failed' || phase === 'error' ? (
         <>
           <p>
@@ -181,11 +175,11 @@ export function Calibrate() {
             </p>
           ) : null}
           {phase === 'error' ? <p role="alert">{error}</p> : null}
-          <p>
-            <button className="btn btn--primary" onClick={start} data-testid="calibrate-start">
+          <ActionBar>
+            <Button variant="primary" size="lg" onClick={start} data-testid="calibrate-start">
               {phase === 'intro' ? 'Start' : 'Try again'}
-            </button>
-          </p>
+            </Button>
+          </ActionBar>
         </>
       ) : null}
 
@@ -193,8 +187,9 @@ export function Calibrate() {
         <div role="status" data-testid="calibrate-running">
           <p>Listen to the 4 count-in clicks, then say &apos;ta&apos; on each of the next 8.</p>
           <p
+            className="calibrate-beat"
             data-testid="calibrate-beat"
-            style={{ fontSize: '2.5rem', fontWeight: 700, textAlign: 'center', opacity: pulse ? 1 : 0.6 }}
+            style={{ opacity: pulse ? 1 : 0.6 }}
           >
             {beat === 0
               ? 'Get ready…'
@@ -202,20 +197,21 @@ export function Calibrate() {
                 ? `Count-in ${beat} of ${COUNT_IN}`
                 : `Click ${Math.min(beat - COUNT_IN, MEASURED)} of ${MEASURED} — say "ta"`}
           </p>
-          <p>
-            <button className="btn btn--primary" onClick={stop} data-testid="calibrate-stop">
+          <ActionBar>
+            <Button variant="primary" size="lg" icon="stop" onClick={stop} data-testid="calibrate-stop">
               Stop
-            </button>
-          </p>
+            </Button>
+          </ActionBar>
         </div>
       ) : null}
 
       {phase === 'result' && measured !== null ? (
         <>
           <p data-testid="calibrate-result">Measured delay: {measured} ms</p>
-          <p>
-            <button
-              className="btn btn--primary"
+          <ActionBar>
+            <Button
+              variant="primary"
+              size="lg"
               onClick={() => {
                 setLatencyOffset(measured, true);
                 setSaved(true);
@@ -223,14 +219,13 @@ export function Calibrate() {
               disabled={saved}
             >
               Save
-            </button>{' '}
-            <button className="btn" onClick={start}>
-              Retry
-            </button>
-          </p>
+            </Button>
+            <Button onClick={start}>Retry</Button>
+          </ActionBar>
           {saved ? <p role="status">Saved.</p> : null}
         </>
       ) : null}
+      </Card>
     </main>
   );
 }

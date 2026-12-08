@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openUnitOf } from './nav';
 
 const SIZES = [
   { name: 'laptop', width: 1280, height: 800 },
@@ -42,7 +43,8 @@ test.describe('mastery over two days', () => {
 
   test('Passed once, then Passed in a new key the next day, then a review is due', async ({ page }) => {
     await seed(page, { 's1b-01': atProve() });
-    await page.goto('/#/?sim=perfect&today=2026-11-20');
+    await page.goto('/#/lessons?sim=perfect&today=2026-11-20');
+    await openUnitOf(page, 's1b-01');
     await page.getByTestId('lesson-s1b-01').click();
     await proveRun(page);
     await expect(page.getByTestId('results-verdict')).toHaveText('Passed');
@@ -52,6 +54,7 @@ test.describe('mastery over two days', () => {
     expect(day1.progress['s1b-01'].proofs).toHaveLength(1);
     expect(day1.progress['s1b-01'].passed).toBe(false);
     await page.getByRole('link', { name: 'Back to lessons' }).first().click();
+    await openUnitOf(page, 's1b-01');
     await expect(page.getByTestId('status-s1b-01')).toContainText('Passed once');
 
     // Passing again the same day is not a second day.
@@ -60,7 +63,8 @@ test.describe('mastery over two days', () => {
     await expect(page.getByTestId('results-mastery')).toContainText('Passed once');
 
     // The next day, in a new key.
-    await page.goto('/#/?sim=perfect&today=2026-11-21');
+    await page.goto('/#/lessons?sim=perfect&today=2026-11-21');
+    await openUnitOf(page, 's1b-01');
     await page.getByTestId('lesson-s1b-01').click();
     await proveRun(page);
     await expect(page.getByTestId('results-mastery')).toContainText('Mastered');
@@ -69,13 +73,16 @@ test.describe('mastery over two days', () => {
     expect(tonics.size).toBeGreaterThanOrEqual(2);
     expect(day2.progress['s1b-01']).toMatchObject({ passed: true, review: { step: 0, dueOn: '2026-11-22' } });
     await page.getByRole('link', { name: 'Back to lessons' }).first().click();
+    await openUnitOf(page, 's1b-01');
     await expect(page.getByTestId('status-s1b-01')).toContainText('Passed');
     await expect(page.getByTestId('status-s1b-01')).not.toContainText('Passed once');
     await expect(page.getByTestId('unit-B-count')).toHaveText('1 of 7 passed');
 
     // The day after: the review is due, and Today's practice brings the lesson back.
-    await page.goto('/#/?sim=perfect&today=2026-11-22');
+    await page.goto('/#/lessons?sim=perfect&today=2026-11-22');
     await expect(page.getByTestId('status-s1b-01')).toContainText('Review due');
+    await page.getByTestId('tab-today').click();
+    await expect(page.getByTestId('reviews-due')).toContainText('Review due');
     await expect(page.getByTestId('practice-summary')).toContainText('1 review');
     await page.getByTestId('start-practice').click();
     await expect(page.getByTestId('practice-part')).toContainText('Part 1 of');
@@ -145,7 +152,8 @@ for (const size of SIZES) {
       await expect(page.getByTestId('match-target')).toContainText('Note 1 of 4');
       await expect(page.getByTestId('match-countdown')).toBeVisible({ timeout: 10000 });
       await expect(page.getByTestId('results-score')).toContainText('4 of 4', { timeout: 120000 });
-      await expect(page.getByTestId('match-result-3')).toContainText('✓ Found in');
+      await expect(page.getByTestId('match-result-3')).toContainText('✓ hit');
+      await expect(page.getByTestId('match-result-3')).toContainText('Found in');
       await expect(page.locator('.btn--primary')).toHaveCount(1);
       await expect(page.getByTestId('back-to-lessons')).toHaveCount(0);
       await page.getByTestId('practice-next').click();
@@ -195,6 +203,8 @@ for (const size of SIZES) {
       await expect(page.getByTestId('practice-stop')).toBeVisible();
       expect(await noSideScroll(page)).toBe(true);
       await page.getByTestId('practice-stop').click();
+      // Stopping asks first, in a proper dialog.
+      await page.getByTestId('practice-stop-confirm').click();
       await expect(page.getByTestId('wrapup')).toBeVisible();
       await expect(page.getByTestId('wrapup-practised')).toContainText('Warm-up — skipped');
       expect(await noSideScroll(page)).toBe(true);
@@ -244,8 +254,9 @@ test('a review comes back at Prove in a new key and moves the schedule on', asyn
       }),
     );
   }, mastered);
-  await page.goto('/#/?sim=perfect&today=2026-11-20');
+  await page.goto('/#/lessons?sim=perfect&today=2026-11-20');
   await expect(page.getByTestId('status-s1b-01')).toContainText('Review due');
+  await openUnitOf(page, 's1b-01');
   await page.getByTestId('lesson-s1b-01').click();
   await expect(page.getByTestId('lesson-goal')).toBeVisible();
   await proveRun(page);

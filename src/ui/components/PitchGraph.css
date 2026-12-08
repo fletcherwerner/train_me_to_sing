@@ -1,43 +1,43 @@
 .pitch-graph {
-  /* Own light background so black and red read the same in dark mode. */
-  background: #fafafa;
-  color: #222;
-  border: 1px solid #bbb;
-  border-radius: 6px;
+  /* Reads the tokens, so it is dark in dark mode (E19 L6). */
+  background: var(--graph-bg);
+  color: var(--graph-fg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   width: 100%;
-  /* Shrinks with short windows so the whole lesson run fits (E13 B1); never below 110px. */
-  height: clamp(110px, 15vh, 160px);
+  /* Secondary to the piano: short, and shrinks with short windows so the whole run fits. */
+  height: clamp(90px, 13vh, 140px);
   overflow: hidden;
-  margin: 4px 0;
+  margin: var(--space-1) 0;
   position: relative;
   box-sizing: border-box;
 }
-/* On the laptop the note guide is taller (S11), and the room comes from the graph; never below 100px. */
 @media (min-width: 900px) {
   .pitch-graph {
-    height: clamp(100px, 12vh, 160px);
+    height: clamp(80px, 10vh, 130px);
   }
 }
 .graph-legend {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-4);
   margin: 2px 0;
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
+  color: var(--muted);
 }
 .graph-legend__item { display: inline-flex; align-items: center; gap: 6px; }
-.graph-legend__sample-target { stroke: currentColor; stroke-width: 6; }
-.graph-legend__sample-you { stroke: #d32f2f; stroke-width: 2; }
+.graph-legend__sample-target { stroke: var(--target); stroke-width: 6; }
+.graph-legend__sample-you { stroke: var(--sung); stroke-width: 2; }
 .pitch-graph svg { display: block; }
-.pitch-graph__grid { stroke: #000; stroke-opacity: 0.08; stroke-width: 1; }
-.pitch-graph__black-row { fill: #000; fill-opacity: 0.06; }
-.pitch-graph__now { stroke: #1976d2; stroke-width: 1.5; stroke-dasharray: 4 3; }
-.pitch-graph__target { stroke: #000; stroke-width: 6; stroke-linecap: butt; }
-.pitch-graph__sung { fill: none; stroke: #d32f2f; stroke-width: 3; stroke-linecap: butt; stroke-linejoin: round; }
-.pitch-graph__label { font: 10px system-ui, sans-serif; fill: #444; }
-.pitch-graph__marker { font: 12px system-ui, sans-serif; fill: #d32f2f; }
+.pitch-graph__grid { stroke: var(--graph-grid); stroke-width: 1; }
+.pitch-graph__black-row { fill: var(--graph-grid); fill-opacity: 0.4; }
+.pitch-graph__now { stroke: var(--primary); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.pitch-graph__target { stroke: var(--target); stroke-width: 6; stroke-linecap: butt; }
+.pitch-graph__sung { fill: none; stroke: var(--sung); stroke-width: 3; stroke-linecap: butt; stroke-linejoin: round; }
+.pitch-graph__label { font: 10px system-ui, sans-serif; /* svg-units */ fill: var(--graph-fg); }
+.pitch-graph__marker { font: 12px system-ui, sans-serif; /* svg-units */ fill: var(--sung); }
 .pitch-graph--results { display: flex; }
-.pitch-graph--results .pitch-graph__labels { flex: none; background: #fafafa; }
+.pitch-graph--results .pitch-graph__labels { flex: none; background: var(--graph-bg); }
 .pitch-graph__scroll { overflow-x: auto; overflow-y: hidden; flex: none; max-width: 100%; }
 .pitch-graph__sung--off { stroke-dasharray: 4 4; opacity: 0.85; }

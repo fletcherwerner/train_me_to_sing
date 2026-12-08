@@ -733,6 +733,57 @@ I also sampled one full simulated turn at both sizes (`ui-scripts/extra.mjs`):
 - `comms/E18/turn-01/screenshots/phone-32-miccheck-from-setup.png`
 - `comms/E18/turn-01/screenshots/phone-33-setup-after-miccheck.png`
 
+## E19 — Polish: navigation, components, and a warm, consistent look
+
+Approved after turn 4, 2026-12-08. Review: `comms/E19/turn-04/ui-review.md`.
+
+### Not verified by the UI reviewer
+
+- Review script steps 1, 2, 3 and 7 with a real microphone, headphones and an iPhone: nothing was heard or sung. The simulated singer was used.
+- Real iPhone Safari: safe-area insets, toolbars and the actual window height were only emulated.
+- The pass celebration and ring-fill motion, and reduced motion.
+- Review script steps 4, 5 (reset dialog), 6 on every screen and 8, Today's practice, range setup, mic check, the competition and import were not recaptured this turn.
+- Full end-to-end suite: by mistake it ran three times for this review. The last run, at about 21:51: 222 passed, 1 skipped, 0 failed (23.5 min). The first two overlapped: one passed with the same counts, the other had one failure, `stage1.spec.ts:252` "after a perfect Unit B run … (laptop)". That test passed in both other runs, so I take the failure to be caused by the load of two runs at once.
+
+### Screens reviewed
+
+| Screen / state | Laptop | iPhone | Screenshot files |
+|----------------|--------|--------|------------------|
+| Do–re–mi results: 70 cents low, three semitones high | OK | OK | `screenshots/s1b04-flat70-laptop-results.png`, `screenshots/s1b04-flat70-phone-results.png`, `screenshots/s1b04-sharp300-phone-results.png` |
+| Hot Cross Buns results: 70 cents low (phone in dark) | OK | OK | `screenshots/s301-flat70-laptop-results.png`, `screenshots/s301-flat70-phone-dark-results-full.png` |
+| Chips with the longest wording, "About a semitone high (100 cents)" (text swapped in by my script to test the layout) | OK | OK | `screenshots/s301-flat70-laptop-longest-wording.png`, `screenshots/s301-flat70-phone-dark-longest-wording.png` |
+| "Find one note" results: 70 cents low | OK | OK | `screenshots/match-flat70-laptop-results.png`, `screenshots/match-flat70-phone-results.png` |
+| Do–re–mi, You do running | OK | OK | `screenshots/s1b04-flat70-laptop-youdo-running.png`, `screenshots/s1b04-flat70-phone-youdo-running.png` |
+| Today, Lessons, Progress, Settings | OK | OK | `screenshots/tabs-phone-today.png`, `screenshots/tabs-phone-lessons.png`, `screenshots/tabs-laptop-dark-progress.png`, `screenshots/tabs-laptop-dark-settings.png` |
+
+### Screenshots
+
+- `comms/E19/turn-04/screenshots/match-flat70-laptop-results.png`
+- `comms/E19/turn-04/screenshots/match-flat70-phone-results.png`
+- `comms/E19/turn-04/screenshots/s1b04-flat70-laptop-results-full.png`
+- `comms/E19/turn-04/screenshots/s1b04-flat70-laptop-results.png`
+- `comms/E19/turn-04/screenshots/s1b04-flat70-laptop-youdo-running.png`
+- `comms/E19/turn-04/screenshots/s1b04-flat70-phone-longest-wording.png`
+- `comms/E19/turn-04/screenshots/s1b04-flat70-phone-results-full.png`
+- `comms/E19/turn-04/screenshots/s1b04-flat70-phone-results.png`
+- `comms/E19/turn-04/screenshots/s1b04-flat70-phone-youdo-running.png`
+- `comms/E19/turn-04/screenshots/s1b04-sharp300-phone-results-full.png`
+- `comms/E19/turn-04/screenshots/s1b04-sharp300-phone-results.png`
+- `comms/E19/turn-04/screenshots/s301-flat70-laptop-longest-wording.png`
+- `comms/E19/turn-04/screenshots/s301-flat70-laptop-results-full.png`
+- `comms/E19/turn-04/screenshots/s301-flat70-laptop-results.png`
+- `comms/E19/turn-04/screenshots/s301-flat70-phone-dark-longest-wording.png`
+- `comms/E19/turn-04/screenshots/s301-flat70-phone-dark-results-full.png`
+- `comms/E19/turn-04/screenshots/s301-flat70-phone-dark-results.png`
+- `comms/E19/turn-04/screenshots/tabs-laptop-dark-lessons.png`
+- `comms/E19/turn-04/screenshots/tabs-laptop-dark-progress.png`
+- `comms/E19/turn-04/screenshots/tabs-laptop-dark-settings.png`
+- `comms/E19/turn-04/screenshots/tabs-laptop-dark-today.png`
+- `comms/E19/turn-04/screenshots/tabs-phone-lessons.png`
+- `comms/E19/turn-04/screenshots/tabs-phone-progress.png`
+- `comms/E19/turn-04/screenshots/tabs-phone-settings.png`
+- `comms/E19/turn-04/screenshots/tabs-phone-today.png`
+
 ## S01 — Spike: local profiles
 
 Approved after turn 1, 2026-11-16. Review: `comms/S01/turn-01/ui-review.md`.

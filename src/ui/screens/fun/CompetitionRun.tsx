@@ -17,10 +17,12 @@ import { getTolerance } from '../../../core/scoring/tolerance';
 import { useAppStore } from '../../../storage/store';
 import { BeatIndicator } from '../../components/BeatIndicator';
 import { LessonHeader } from '../../components/LessonHeader';
+import { ActionBar, Button, Card } from '../../components/kit';
 import { NoteGuide } from '../../components/NoteGuide';
 import { PianoKeyboard } from '../../components/PianoKeyboard';
 import { SequenceStrip } from '../../components/SequenceStrip';
 import { useLiveAttempt } from '../../hooks/useLiveAttempt';
+import { usePianoKeyPx } from '../../hooks/usePianoKeyPx';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { CompetitionResults } from './CompetitionResults';
 import type { CompetitionMic } from './useCompetitionMic';
@@ -51,6 +53,7 @@ export function CompetitionRun({
   onNewCompetition: () => void;
 }) {
   const latencyMs = useAppStore((s) => s.settings.latencyOffsetMs);
+  const keyPx = usePianoKeyPx();
   const [state, dispatch] = useReducer(competitionReducer, names, createCompetition);
   const [handle, setHandle] = useState<PlaybackHandle | null>(null);
   const handleRef = useRef<PlaybackHandle | null>(null);
@@ -163,59 +166,52 @@ export function CompetitionRun({
     );
   }
 
-  const header = <LessonHeader title="Competition" onBack={onBack} />;
+  const header = <LessonHeader title="Competition" onBack={onBack} parent="/" />;
   const singerLine = `Singer ${index + 1} of ${state.names.length}`;
 
   if (phase === 'handoff') {
     return (
-      <main className="dev-page competition">
+      <main className="screen competition has-action-bar">
         {header}
-        <section className="competition-card" data-testid="turn-handoff">
+        <Card className="competition-card" data-testid="turn-handoff">
           <p className="competition-card__count">{singerLine}</p>
           <h2 className="competition-card__title">
             Pass to <strong>{name}</strong>
           </h2>
-          <p className="competition-actions">
-            <button
-              type="button"
-              className="btn btn--primary competition-ready"
-              data-testid="turn-ready"
-              onClick={() => void take()}
-            >
-              I&apos;m ready
-            </button>
-          </p>
-          <p className="competition-actions">
-            <button type="button" className="btn" data-testid="turn-skip" onClick={() => dispatch({ type: 'SKIP' })}>
-              Skip
-            </button>
-          </p>
-        </section>
+        </Card>
         {state.notice ? (
           <p className="tuner-error" role="alert">
             {state.notice}
           </p>
         ) : null}
+        <ActionBar>
+          <Button variant="primary" size="lg" icon="mic" data-testid="turn-ready" onClick={() => void take()}>
+            I&apos;m ready
+          </Button>
+          <Button data-testid="turn-skip" onClick={() => dispatch({ type: 'SKIP' })}>
+            Skip
+          </Button>
+        </ActionBar>
       </main>
     );
   }
 
   if (phase === 'silent') {
     return (
-      <main className="dev-page competition">
+      <main className="screen competition has-action-bar">
         {header}
-        <section className="competition-card" data-testid="turn-result">
+        <Card className="competition-card" data-testid="turn-result">
           <p className="competition-card__count">
             {singerLine}: <strong>{name}</strong>
           </p>
           <h2 className="competition-card__title">We couldn&apos;t hear you. Try again?</h2>
           <p>Sing out and stay close to the microphone. You get one more go.</p>
-          <p className="competition-actions">
-            <button type="button" className="btn btn--primary" data-testid="turn-retry" onClick={() => void take()}>
-              Try again
-            </button>
-          </p>
-        </section>
+        </Card>
+        <ActionBar>
+          <Button variant="primary" size="lg" data-testid="turn-retry" onClick={() => void take()}>
+            Try again
+          </Button>
+        </ActionBar>
       </main>
     );
   }
@@ -227,9 +223,9 @@ export function CompetitionRun({
     const percent = percentOf(score.accuracy);
     const nextName = state.names[index + 1];
     return (
-      <main className="dev-page competition">
+      <main className="screen competition has-action-bar">
         {header}
-        <section className="competition-card" data-testid="turn-result">
+        <Card className="competition-card" data-testid="turn-result">
           <p className="competition-card__count">{singerLine}</p>
           <h2 className="competition-card__score">
             {name}: {percent}%
@@ -239,12 +235,12 @@ export function CompetitionRun({
           </p>
           <SequenceStrip expanded notes={ex.notes} currentIndex={null} results={score.noteHits} />
           <p className="competition-card__line">{encouragement(percent)}</p>
-          <p className="competition-actions">
-            <button type="button" className="btn btn--primary" data-testid="turn-next" onClick={() => dispatch({ type: 'NEXT' })}>
-              {nextName === undefined ? 'See the leaderboard' : `Pass to ${nextName}`}
-            </button>
-          </p>
-        </section>
+        </Card>
+        <ActionBar>
+          <Button variant="primary" size="lg" data-testid="turn-next" onClick={() => dispatch({ type: 'NEXT' })}>
+            {nextName === undefined ? 'See the leaderboard' : `Pass to ${nextName}`}
+          </Button>
+        </ActionBar>
       </main>
     );
   }
@@ -256,7 +252,7 @@ export function CompetitionRun({
   const target = live.targetMidi ?? ex.notes[0].midi;
   const keyboard = displayRange({ lowMidi: ex.notes[0].midi, highMidi: ex.notes[ex.notes.length - 1].midi });
   return (
-    <main className="dev-page lesson-page competition">
+    <main className="screen lesson-page competition has-action-bar">
       {header}
       <p className="competition-card__count">
         {singerLine}: <strong>{name}</strong>
@@ -271,6 +267,7 @@ export function CompetitionRun({
       />
       <NoteGuide target={midiToName(target)} cents={cents} toleranceCents={tol.cents} showDot={!listening} />
       <PianoKeyboard
+        keyPx={keyPx}
         lowMidi={keyboard.lowMidi}
         highMidi={keyboard.highMidi}
         targetMidi={live.targetMidi ?? (handle ? null : ex.notes[0].midi)}
@@ -281,11 +278,11 @@ export function CompetitionRun({
         notes={ex.notes}
         currentIndex={live.currentNoteIndex ?? (live.position.phase === 'countIn' ? 0 : null)}
       />
-      <p className="lesson-controls">
-        <button type="button" className="btn btn--primary" onClick={() => cancel()}>
+      <ActionBar className="lesson-controls">
+        <Button variant="primary" size="lg" icon="stop" onClick={() => cancel()}>
           Stop
-        </button>
-      </p>
+        </Button>
+      </ActionBar>
     </main>
   );
 }

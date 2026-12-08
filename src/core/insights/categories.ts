@@ -333,9 +333,9 @@ export function evidenceOf(s: CategoryStat): string {
   const of = (n: number, t: number, what: string) => `${n} of ${t} ${what}`;
   switch (s.id) {
     case 'flat':
-      return `${of(s.count, s.total, 'notes were flat')}, by about ${s.cents ?? 0} cents.`;
+      return `${of(s.count, s.total, 'notes were low')}, by about ${s.cents ?? 0} cents.`;
     case 'sharp':
-      return `${of(s.count, s.total, 'notes were sharp')}, by about ${s.cents ?? 0} cents.`;
+      return `${of(s.count, s.total, 'notes were high')}, by about ${s.cents ?? 0} cents.`;
     case 'unsteady':
       return `${of(s.count, s.total, 'notes wobbled or faded before the end')}.`;
     case 'sliding':
