@@ -110,6 +110,29 @@ export function foldCents(cents: number): number {
 /** A take with fewer voiced frames than this share is silent. */
 const SILENT_BELOW = 0.1;
 
+/** The note due at `tSec`; outside every note's span, the one nearest in time. */
+function noteDueAt(ex: ResolvedExercise, tSec: number): ResolvedExercise['notes'][number] {
+  const spanning = ex.notes.find((n) => tSec >= n.startSec && tSec < n.startSec + n.durationSec);
+  if (spanning) return spanning;
+  const away = (n: ResolvedExercise['notes'][number]) => Math.max(n.startSec - tSec, tSec - (n.startSec + n.durationSec));
+  return ex.notes.reduce((best, n) => (away(n) < away(best) ? n : best));
+}
+
+/**
+ * For the live graph only (S14): a voiced frame moved by whole octaves to within 600 cents of the note due at its
+ * time, the same way `foldCents` folds the guide. Returns a copy; scoring gets the raw frames.
+ */
+export function foldFrameForDisplay<T extends AccuracyFrame>(frame: T, ex: ResolvedExercise): T {
+  if (frame.midi === null) return { ...frame };
+  const target = noteDueAt(ex, frame.tSec).midi;
+  return { ...frame, midi: target + foldCents((frame.midi - target) * 100) / 100 };
+}
+
+/** `foldFrameForDisplay` over a take. The input is not changed. */
+export function foldForDisplay<T extends AccuracyFrame>(frames: T[], ex: ResolvedExercise): T[] {
+  return frames.map((f) => foldFrameForDisplay(f, ex));
+}
+
 export interface TurnScore {
   /** Mean of the three notes' accuracies (S08), 0..1. */
   accuracy: number;

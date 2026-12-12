@@ -7,6 +7,7 @@ import {
   encouragement,
   finalNames,
   foldCents,
+  foldForDisplay,
   foldToTarget,
   KEY_NAMES,
   keyTonic,
@@ -326,5 +327,46 @@ describe('octave choice (S13)', () => {
     const again = competitionReducer(s, { type: 'PLAY_AGAIN' });
     expect(again).toMatchObject({ phase: 'handoff', index: 0, outcomes: [], octaves: ['low', 'high'] });
     expect(createCompetition(['A', 'B']).octaves).toEqual(['middle', 'middle']);
+  });
+});
+
+describe('the display fold (S14)', () => {
+  const ex = competitionExercise(60); // C4 0–1.5 s, D4 1.5–3 s, E4 3–4.5 s
+  const at = (midi: number | null, tSec = 0.5) => foldForDisplay([{ tSec, midi }], ex)[0].midi;
+
+  it('brings 0, ±1 and ±2 octaves back to the note due at that time', () => {
+    for (const k of [0, 1, -1, 2, -2]) {
+      expect(at(60.3 + 12 * k)).toBeCloseTo(60.3, 9);
+      expect(at(64 + 12 * k, 3.5)).toBe(64);
+    }
+  });
+
+  it('at the ±600 cent edge stays within 600, on the side foldCents picks, and folds just past it', () => {
+    expect(at(66)).toBe(60 + foldCents(600) / 100);
+    expect(at(54)).toBe(60 + foldCents(-600) / 100);
+    expect(at(65.99)).toBeCloseTo(65.99, 9);
+    expect(at(66.01)).toBeCloseTo(54.01, 9);
+    expect(at(53.99)).toBeCloseTo(65.99, 9);
+  });
+
+  it('uses the nearest note outside the spans', () => {
+    // Before the first note the target is C4; after the last it is E4.
+    expect(at(53.5, -1)).toBeCloseTo(65.5, 9);
+    expect(at(69.5, -1)).toBeCloseTo(57.5, 9);
+    expect(at(69.5, 5)).toBeCloseTo(69.5, 9);
+    expect(at(57.5, 5)).toBeCloseTo(69.5, 9);
+  });
+
+  it('keeps unvoiced frames unvoiced and does not change the input', () => {
+    const frames = [
+      { tSec: 0.5, midi: 48 },
+      { tSec: 0.6, midi: null },
+    ];
+    const before = structuredClone(frames);
+    const folded = foldForDisplay(frames, ex);
+    expect(folded.map((f) => f.midi)).toEqual([60, null]);
+    expect(folded[0]).not.toBe(frames[0]);
+    expect(folded[1]).not.toBe(frames[1]);
+    expect(frames).toEqual(before);
   });
 });
