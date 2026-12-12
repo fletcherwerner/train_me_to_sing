@@ -36,4 +36,4 @@ Maintained by the orchestrator. Status is one of: `Not started`, `In progress`, 
 | S12 | Spike: a retry keeps the key, and a Practise retry shows the guide | Approved | 1 | APPROVED / APPROVED | 2026-12-02 |
 | E19 | Polish: navigation, components, and a warm, consistent look | Approved | 4 | APPROVED / APPROVED | 2026-12-08 |
 | S13 | Spike: each singer picks their octave in Just for fun | Approved | 1 | APPROVED / APPROVED | 2026-12-08 |
-| S14 | Spike: Just for fun shows the same visualizations as the trainings | In progress | 0 | — | 2026-12-12 |
+| S14 | Spike: Just for fun shows the same visualizations as the trainings | Needs owner | 0 | — | 2026-12-12 |
