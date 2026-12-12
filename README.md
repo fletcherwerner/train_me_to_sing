@@ -258,6 +258,7 @@ Every epic ends with something you can open and review. "Depends on" means those
 | S12 | [Spike: a retry keeps the key, and a Practise retry shows the guide](planning/epics/S12-retry-same-key.md) | A failed You do is retried in the same key (a new key only after a pass); a Practise retry shows the full note guide from the start; Prove retries keep the key with no guide | E18 |
 | E19 | [Polish: navigation, components, and a warm, consistent look](planning/epics/E19-polish.md) | A tab bar (Today, Lessons, Progress, Settings) with one header pattern for focused screens; a token system and component kit; a warm look; every screen restyled, and the open UI findings fixed | S12 |
 | S13 | [Spike: each singer picks their octave in Just for fun](planning/epics/S13-fun-octave-choice.md) | Each hand-off screen has a Low / Middle / High octave choice that plays do–re–mi when tapped; the turn uses the octave still selected; scoring and folding are unchanged | E19 |
+| S14 | [Spike: Just for fun shows the same visualizations as the trainings](planning/epics/S14-fun-visualizations.md) | A competition turn shows everything a Learn-level run does, including the scrolling pitch graph; each result card shows the take as a graph; scoring is unchanged | S13 |
 
 ### How each epic file is laid out
 
