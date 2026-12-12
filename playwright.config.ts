@@ -7,7 +7,12 @@ const E2E_URL = 'https://localhost:5174';
 
 export default defineConfig({
   testDir: './tests/e2e',
-  use: { baseURL: E2E_URL, ignoreHTTPSErrors: true },
+  use: {
+    baseURL: E2E_URL,
+    ignoreHTTPSErrors: true,
+    // A fake audio output: the audio clock runs even when this machine's sound device does not.
+    launchOptions: { args: ['--disable-audio-output'] },
+  },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
