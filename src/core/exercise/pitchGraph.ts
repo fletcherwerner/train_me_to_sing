@@ -111,18 +111,27 @@ export function sungSegments(frames: GraphFrame[], maxGapSec = 0.1): SungPoint[]
   return out;
 }
 
-/** Semitone rows to label: every C, the range low and high, and the lowest and highest target notes. */
-export function labelledMidis(bounds: PitchBounds, range: StudentRange, notes: ResolvedNote[] = []): number[] {
+/**
+ * Semitone rows to label: every C, the range low and high, and the lowest and highest target notes.
+ * A C that is none of those ends and lies within `cGap` semitones of one is left out, so labels do not crowd.
+ */
+export function labelledMidis(
+  bounds: PitchBounds,
+  range: StudentRange,
+  notes: ResolvedNote[] = [],
+  cGap = 0,
+): number[] {
   const set = new Set<number>();
   if (notes.length) {
     set.add(Math.min(...notes.map((n) => n.midi)));
     set.add(Math.max(...notes.map((n) => n.midi)));
   }
-  for (let m = Math.ceil(bounds.lowMidi); m <= bounds.highMidi; m++) {
-    if (((m % 12) + 12) % 12 === 0) set.add(m);
-  }
   set.add(range.lowMidi);
   set.add(range.highMidi);
+  const ends = [...set];
+  for (let m = Math.ceil(bounds.lowMidi); m <= bounds.highMidi; m++) {
+    if (((m % 12) + 12) % 12 === 0 && ends.every((e) => e === m || Math.abs(e - m) > cGap)) set.add(m);
+  }
   return [...set].filter((m) => m >= bounds.lowMidi && m <= bounds.highMidi).sort((a, b) => a - b);
 }
 

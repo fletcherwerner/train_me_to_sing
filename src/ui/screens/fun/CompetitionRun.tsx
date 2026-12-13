@@ -185,7 +185,8 @@ export function CompetitionRun({
       h.startSec,
       h.endSec,
       latencyMs / 1000,
-      (f) => foldFrameForDisplay(f, ex),
+      // Nothing before beat 0: in the count-in the singer is not due to sing yet.
+      (f) => foldFrameForDisplay(f.tSec < 0 ? { ...f, midi: null } : f, ex),
       h.callEndSec ?? undefined,
     );
     const stopRecording = () => {
@@ -310,7 +311,7 @@ export function CompetitionRun({
           {takeFrames ? (
             <>
               <GraphLegend />
-              <ResultsGraph exercise={ex} range={graphRange} frames={takeFrames} />
+              <ResultsGraph exercise={ex} range={graphRange} frames={takeFrames} spaceLabels />
             </>
           ) : null}
           <p className="competition-card__line">{encouragement(percent)}</p>
@@ -337,6 +338,8 @@ export function CompetitionRun({
   // One folded value for the piano and the "Sung:" line, matching the guide.
   const sung = cents !== null && live.targetMidi !== null ? live.targetMidi + cents / 100 : null;
   const keyboard = displayRange(graphRange);
+  // During Listen the graph stands still, so all three notes stay in view; from the count-in it is timed to the sing-back.
+  const graphStartSec = !listening && handle && now() >= (handle.callEndSec ?? 0) ? handle.startSec : null;
   return (
     <main className="screen lesson-page competition has-action-bar">
       {header}
@@ -373,9 +376,10 @@ export function CompetitionRun({
       <PitchGraph
         exercise={ex}
         range={graphRange}
-        startSec={handle?.startSec ?? null}
+        startSec={graphStartSec}
         frames={liveFrames}
-        showSung={!listening}
+        showSung={!listening && live.position.phase !== 'countIn'}
+        spaceLabels
       />
       <div className="lesson-legend">
         <GraphLegend />

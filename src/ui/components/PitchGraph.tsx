@@ -62,16 +62,18 @@ function AxisLabels({
   notes,
   height,
   x = 2,
+  spaced = false,
 }: {
   bounds: PitchBounds;
   range: StudentRange;
   notes: ResolvedNote[];
   height: number;
   x?: number;
+  spaced?: boolean;
 }) {
   return (
     <g>
-      {labelledMidis(bounds, range, notes).map((m) => (
+      {labelledMidis(bounds, range, notes, spaced ? 1 : 0).map((m) => (
         <text key={m} className="pitch-graph__label" x={x} y={midiToY(m, bounds, height) + 3}>
           {midiToName(m)}
         </text>
@@ -135,6 +137,8 @@ export interface PitchGraphProps {
   showSung: boolean;
   /** The audio clock. Defaults to the app's single AudioContext. */
   clock?: () => number;
+  /** Leaves out a C label one semitone from a note label (competition, S14). */
+  spaceLabels?: boolean;
 }
 
 function prefersReducedMotion(): boolean {
@@ -144,7 +148,7 @@ function prefersReducedMotion(): boolean {
 }
 
 /** Live scrolling pitch graph. Targets come from the right, past a fixed "now" line. */
-export function PitchGraph({ exercise, range, startSec, frames, showSung, clock = audioNow }: PitchGraphProps) {
+export function PitchGraph({ exercise, range, startSec, frames, showSung, clock = audioNow, spaceLabels }: PitchGraphProps) {
   const [boxRef, { w, h }] = useBoxSize();
   const bounds = useMemo(() => graphPitchBounds(range, exercise.notes), [range, exercise.notes]);
   const pps = pxPerSec(w);
@@ -221,7 +225,7 @@ export function PitchGraph({ exercise, range, startSec, frames, showSung, clock 
           <path ref={offRef} className="pitch-graph__sung pitch-graph__sung--off" data-testid="graph-sung-off" d="" />
           <path ref={sungRef} className="pitch-graph__sung" data-testid="graph-sung" d="" />
         </g>
-        <AxisLabels bounds={bounds} range={range} notes={exercise.notes} height={h} />
+        <AxisLabels bounds={bounds} range={range} notes={exercise.notes} height={h} spaced={spaceLabels} />
         <text ref={upRef} className="pitch-graph__marker" x={nowX} y={12} textAnchor="middle" visibility="hidden">
           ▲
         </text>
@@ -237,10 +241,11 @@ export interface ResultsGraphProps {
   exercise: ResolvedExercise;
   range: StudentRange;
   frames: GraphFrame[];
+  spaceLabels?: boolean;
 }
 
 /** The whole You do attempt as one static graph. Scrolls sideways inside its own box past 30 s. */
-export function ResultsGraph({ exercise, range, frames }: ResultsGraphProps) {
+export function ResultsGraph({ exercise, range, frames, spaceLabels }: ResultsGraphProps) {
   const [boxRef, { w, h }] = useBoxSize();
   const bounds = useMemo(() => graphPitchBounds(range, exercise.notes), [range, exercise.notes]);
   const segs = useMemo(() => targetSegments(exercise.notes), [exercise.notes]);
@@ -253,7 +258,7 @@ export function ResultsGraph({ exercise, range, frames }: ResultsGraphProps) {
   return (
     <div className="pitch-graph pitch-graph--results" ref={boxRef} data-testid="results-graph" aria-hidden="true">
       <svg className="pitch-graph__labels" width={LABEL_W} height={h}>
-        <AxisLabels bounds={bounds} range={range} notes={exercise.notes} height={h} />
+        <AxisLabels bounds={bounds} range={range} notes={exercise.notes} height={h} spaced={spaceLabels} />
       </svg>
       <div className="pitch-graph__scroll" data-testid="results-graph-scroll" style={{ width: viewW }}>
         <svg width={contentW} height={h} viewBox={`0 0 ${contentW} ${h}`}>

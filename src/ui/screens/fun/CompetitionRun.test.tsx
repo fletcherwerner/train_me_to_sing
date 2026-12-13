@@ -175,7 +175,7 @@ describe('CompetitionRun: the pitch graph (S14)', () => {
     graph = null;
   });
 
-  it('draws no sung line during the call; during the take shows the chosen octave with the line folded', async () => {
+  it('holds still with no line in the call, draws none in the count-in, then folds the chosen octave', async () => {
     const listeners: ((f: PitchFrame) => void)[] = [];
     const heard = {
       ...source,
@@ -200,8 +200,18 @@ describe('CompetitionRun: the pitch graph (S14)', () => {
     });
     expect(screen.getByTestId('run-status')).toHaveTextContent('Listen…');
     expect(graph!.showSung).toBe(false);
-    expect(graph!.startSec).toBe(8);
+    // Standing still at beat 0, so the three notes are in view while the piano plays them.
+    expect(graph!.startSec).toBeNull();
     expect(screen.getByTestId('note-labels')).toHaveTextContent('Sung: —');
+    const hear = (tSec: number) => act(() => listeners.forEach((cb) => cb({ tSec, midi: 24, clarity: 1, rms: 0.1 })));
+
+    // The count-in: timed to the sing-back now, and a voice draws nothing.
+    clock = 6;
+    await waitFor(() => expect(graph!.startSec).toBe(8));
+    expect(graph!.showSung).toBe(false);
+    // Half a second before beat 0: recorded, but with no pitch.
+    hear(7.5);
+    expect(graph!.frames!.map((f) => f.midi)).toEqual([null]);
 
     clock = 8.5;
     await waitFor(() => expect(graph!.showSung).toBe(true));
@@ -209,8 +219,8 @@ describe('CompetitionRun: the pitch graph (S14)', () => {
     expect(graph!.range).toEqual({ lowMidi: 48, highMidi: 52 });
 
     // Two octaves below: the graph gets it folded onto the target.
-    act(() => listeners.forEach((cb) => cb({ tSec: 8.5, midi: 24, clarity: 1, rms: 0.1 })));
-    expect(graph!.frames!.map((f) => f.midi)).toEqual([48]);
+    hear(8.5);
+    expect(graph!.frames!.map((f) => f.midi)).toEqual([null, 48]);
     current.mockRestore();
   });
 });

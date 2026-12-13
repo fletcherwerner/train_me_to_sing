@@ -232,7 +232,18 @@ for (const size of SIZES) {
         expect(await noSideScroll(page)).toBe(true);
       };
 
-      await setUp(page, 'simSeq=octaveDown,silent,silent', ['Ana', 'Ben']);
+      /** How many target bars lie wholly inside the graph's box. */
+      const targetsInView = () =>
+        page.evaluate(() => {
+          const box = document.querySelector('[data-testid="pitch-graph"]')!.getBoundingClientRect();
+          return [...document.querySelectorAll('[data-testid="graph-target"]')].filter((bar) => {
+            const b = bar.getBoundingClientRect();
+            return b.left >= box.left - 1 && b.right <= box.right + 1;
+          }).length;
+        });
+      // The longest, widest name allowed goes on the "Pass to …" button.
+      const wide = 'W'.repeat(20);
+      await setUp(page, 'simSeq=octaveDown,silent,silent', ['Ana', wide]);
       await page.getByTestId('competition-start').click();
       await expect(handoff(page)).toContainText('Pass to Ana');
       const before = await everything();
@@ -244,6 +255,11 @@ for (const size of SIZES) {
       await expect(page.getByTestId('legend-you')).toBeVisible();
       await expect(sung).toHaveAttribute('d', '');
       await expect(labels).toContainText('Sung: —');
+      // All three notes are in view while the piano plays, from the first to the last.
+      expect(await targetsInView()).toBe(3);
+      await expect(page.getByTestId('note-guide-note')).toHaveText('E4', { timeout: 10000 });
+      expect(await targetsInView()).toBe(3);
+      await expect(status(page)).toHaveText('Listen…');
 
       await expect(status(page)).toHaveText('Your turn: sing it back', { timeout: 15000 });
       // Sung an octave below: the line is on the targets, and the label agrees with the target.
@@ -259,12 +275,14 @@ for (const size of SIZES) {
       await expect(page.getByTestId('graph-legend')).toBeVisible();
       await expect(sung).toHaveAttribute('d', /^M/);
       await expect(sungOff).toHaveAttribute('d', '');
-      await expect(page.getByTestId('turn-next')).toHaveText('Pass to Ben');
-      await expect(page.getByTestId('turn-next')).toBeInViewport();
+      const next = page.getByTestId('turn-next');
+      await expect(next).toHaveText(`Pass to ${wide}`);
+      await expect(next).toBeInViewport();
+      expect(await next.evaluate((b) => b.scrollWidth <= b.clientWidth)).toBe(true);
       expect(await noSideScroll(page)).toBe(true);
-      await page.getByTestId('turn-next').click();
+      await next.click();
 
-      await sing(page, 'Ben', 'Singer 2 of 2');
+      await sing(page, wide, 'Singer 2 of 2');
       await expect(result(page)).toContainText("We couldn't hear you. Try again?");
       await expect(page.getByTestId('results-graph')).toHaveCount(0);
       expect(await everything()).toBe(before);
