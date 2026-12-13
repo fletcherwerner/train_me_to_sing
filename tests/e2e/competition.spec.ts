@@ -184,7 +184,7 @@ for (const size of SIZES) {
       await expect(status(page)).toHaveText('Your turn: sing it back', { timeout: 15000 });
       await expect(page.getByTestId('note-guide-dot')).toBeVisible({ timeout: 10000 });
       await expect(page.locator('.sequence-chip')).toHaveCount(3);
-      await expect(page.locator('.pitch-graph')).toHaveCount(0);
+      await expect(page.getByTestId('pitch-graph')).toBeVisible();
       const stop = page.getByRole('button', { name: 'Stop' });
       const box = (await stop.boundingBox())!;
       expect(box.y + box.height).toBeLessThanOrEqual(size.height);
@@ -208,6 +208,84 @@ for (const size of SIZES) {
       // Nothing was scored by any of those, so leaving does not ask.
       await page.getByRole('link', { name: 'Back to today' }).click();
       await expect(page.getByTestId('home-week-ring')).toBeVisible();
+    });
+
+    test('a turn shows the training visualizations; an octave-down line sits on the targets (S14)', async ({ page }) => {
+      const everything = () =>
+        page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+      const sung = page.getByTestId('graph-sung');
+      const sungOff = page.getByTestId('graph-sung-off');
+      const labels = page.getByTestId('note-labels');
+      const stop = page.getByRole('button', { name: 'Stop' });
+      /** Everything a Learn-level You do shows, on one screen with Stop (and the legend above it). */
+      const fits = async () => {
+        for (const id of ['pitch-graph', 'graph-legend', 'note-labels', 'note-guide', 'run-status']) {
+          await expect(page.getByTestId(id)).toBeVisible();
+        }
+        await expect(page.locator('.piano')).toBeVisible();
+        await expect(page.locator('.sequence-chip')).toHaveCount(3);
+        const button = (await stop.boundingBox())!;
+        const legend = (await page.getByTestId('graph-legend').boundingBox())!;
+        expect(button.y + button.height).toBeLessThanOrEqual(size.height);
+        expect(legend.y + legend.height).toBeLessThanOrEqual(button.y);
+        expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
+        expect(await noSideScroll(page)).toBe(true);
+      };
+
+      /** How many target bars lie wholly inside the graph's box. */
+      const targetsInView = () =>
+        page.evaluate(() => {
+          const box = document.querySelector('[data-testid="pitch-graph"]')!.getBoundingClientRect();
+          return [...document.querySelectorAll('[data-testid="graph-target"]')].filter((bar) => {
+            const b = bar.getBoundingClientRect();
+            return b.left >= box.left - 1 && b.right <= box.right + 1;
+          }).length;
+        });
+      // The longest, widest name allowed goes on the "Pass to …" button.
+      const wide = 'W'.repeat(20);
+      await setUp(page, 'simSeq=octaveDown,silent,silent', ['Ana', wide]);
+      await page.getByTestId('competition-start').click();
+      await expect(handoff(page)).toContainText('Pass to Ana');
+      const before = await everything();
+
+      await page.getByTestId('turn-ready').click();
+      await expect(status(page)).toHaveText('Listen…');
+      await fits();
+      await expect(page.getByTestId('graph-target')).toHaveCount(3);
+      await expect(page.getByTestId('legend-you')).toBeVisible();
+      await expect(sung).toHaveAttribute('d', '');
+      await expect(labels).toContainText('Sung: —');
+      // All three notes are in view while the piano plays, from the first to the last.
+      expect(await targetsInView()).toBe(3);
+      await expect(page.getByTestId('note-guide-note')).toHaveText('E4', { timeout: 10000 });
+      expect(await targetsInView()).toBe(3);
+      await expect(status(page)).toHaveText('Listen…');
+
+      await expect(status(page)).toHaveText('Your turn: sing it back', { timeout: 15000 });
+      // Sung an octave below: the line is on the targets, and the label agrees with the target.
+      await expect(sung).toHaveAttribute('d', /^M/, { timeout: 10000 });
+      await expect(sungOff).toHaveAttribute('d', '');
+      await expect(labels).toHaveText(/Target: (\S+) · Sung: \1$/);
+      await expect(page.getByTestId('note-guide-dot')).toBeVisible();
+      await fits();
+
+      await expect(result(page)).toContainText('Ana: 100%', { timeout: 20000 });
+      await expect(result(page)).toContainText('3 of 3 notes');
+      await expect(page.getByTestId('results-graph')).toBeVisible();
+      await expect(page.getByTestId('graph-legend')).toBeVisible();
+      await expect(sung).toHaveAttribute('d', /^M/);
+      await expect(sungOff).toHaveAttribute('d', '');
+      const next = page.getByTestId('turn-next');
+      await expect(next).toHaveText(`Pass to ${wide}`);
+      await expect(next).toBeInViewport();
+      expect(await next.evaluate((b) => b.scrollWidth <= b.clientWidth)).toBe(true);
+      expect(await noSideScroll(page)).toBe(true);
+      await next.click();
+
+      await sing(page, wide, 'Singer 2 of 2');
+      await expect(result(page)).toContainText("We couldn't hear you. Try again?");
+      await expect(page.getByTestId('results-graph')).toHaveCount(0);
+      expect(await everything()).toBe(before);
     });
 
     test('leaving after a scored turn asks to confirm', async ({ page }) => {

@@ -22,6 +22,8 @@
 .competition-card__line { font-size: var(--text-lg); font-weight: var(--weight-semi); }
 /* The octave choice (S13) stays compact on the laptop; on the phone it fills the card. */
 .competition-octave { max-width: 420px; margin-inline: auto; }
+/* A long name wraps inside "Pass to …" (UR-21). */
+.competition .action-bar .btn { overflow-wrap: anywhere; padding-block: var(--space-2); }
 .competition-status { font-size: var(--text-lg); }
 .competition .sequence-strip { justify-content: center; }
 

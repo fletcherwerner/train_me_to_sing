@@ -103,4 +103,12 @@ describe('labelledMidis', () => {
       53, 56,
     ]);
   });
+  it('with a gap of 1, leaves out a C one semitone from a note label, but not one that is a note (S14)', () => {
+    const bounds = { lowMidi: 68, highMidi: 78 };
+    const range = { lowMidi: 71, highMidi: 75 };
+    const notes = [note(0, 71, 0), note(1, 75, 1)];
+    expect(labelledMidis(bounds, range, notes)).toEqual([71, 72, 75]);
+    expect(labelledMidis(bounds, range, notes, 1)).toEqual([71, 75]);
+    expect(labelledMidis({ lowMidi: 57, highMidi: 67 }, { lowMidi: 60, highMidi: 64 }, [], 1)).toEqual([60, 64]);
+  });
 });

@@ -2,11 +2,14 @@ import { useEffect, useMemo, useReducer, useRef, useState, type MouseEvent } fro
 import { now, unlockAudio, watchAudioClock } from '../../../audio/audioEngine';
 import { playCallClip, playExercise, type ClipHandle, type PlaybackHandle } from '../../../audio/exercisePlayer';
 import { advanceSimSeq, recordFrames, registerSimExercise } from '../../../audio/pitch';
+import type { PitchFrame } from '../../../audio/pitch/PitchSource';
 import {
   competitionExercise,
   COMPETITION_TOLERANCE_ID,
   encouragement,
   foldCents,
+  foldFrameForDisplay,
+  foldToTarget,
   octaveLabel,
   OCTAVES,
   octaveTonic,
@@ -25,6 +28,7 @@ import { LessonHeader } from '../../components/LessonHeader';
 import { ActionBar, Button, Card, ChoiceGroup } from '../../components/kit';
 import { NoteGuide } from '../../components/NoteGuide';
 import { PianoKeyboard } from '../../components/PianoKeyboard';
+import { GraphLegend, PitchGraph, ResultsGraph } from '../../components/PitchGraph';
 import { SequenceStrip } from '../../components/SequenceStrip';
 import { useLiveAttempt } from '../../hooks/useLiveAttempt';
 import { usePianoKeyPx } from '../../hooks/usePianoKeyPx';
@@ -61,6 +65,9 @@ export function CompetitionRun({
   const keyPx = usePianoKeyPx();
   const [state, dispatch] = useReducer(competitionReducer, names, createCompetition);
   const [handle, setHandle] = useState<PlaybackHandle | null>(null);
+  // For the graphs only, in memory only: the running take (filled live) and the last scored one, folded for display.
+  const [liveFrames, setLiveFrames] = useState<PitchFrame[] | null>(null);
+  const [takeFrames, setTakeFrames] = useState<PitchFrame[] | null>(null);
   const handleRef = useRef<PlaybackHandle | null>(null);
   const recordingRef = useRef<{ stop(): void } | null>(null);
   const runRef = useRef(0);
@@ -72,6 +79,11 @@ export function CompetitionRun({
   const turnTonic = octaveTonic(tonic, state.octaves[state.index]);
   const ex = useMemo(() => competitionExercise(turnTonic), [turnTonic]);
   const tol = getTolerance(COMPETITION_TOLERANCE_ID);
+  // The graph's axis comes from the turn's notes alone: the stored range is not the guest singer's.
+  const graphRange = useMemo(
+    () => ({ lowMidi: ex.notes[0].midi, highMidi: ex.notes[ex.notes.length - 1].midi }),
+    [ex],
+  );
   const { phase, index } = state;
   const running = phase === 'turn';
   const name = state.names[index];
@@ -107,6 +119,7 @@ export function CompetitionRun({
     handleRef.current?.stop();
     handleRef.current = null;
     setHandle(null);
+    setLiveFrames(null);
   };
   const cancel = (notice?: string) => {
     halt();
@@ -166,10 +179,25 @@ export function CompetitionRun({
     registerSimExercise(ex, h.startSec, false, true);
     // Frames heard while the piano plays are the piano (S06): they are dropped, never scored.
     const rec = recordFrames(source, h.startSec, h.endSec, latencyMs / 1000, undefined, h.callEndSec ?? undefined);
-    recordingRef.current = rec;
+    // A second recording for the live graph, so the frames that are scored stay raw.
+    const shown = recordFrames(
+      source,
+      h.startSec,
+      h.endSec,
+      latencyMs / 1000,
+      // Nothing before beat 0: in the count-in the singer is not due to sing yet.
+      (f) => foldFrameForDisplay(f.tSec < 0 ? { ...f, midi: null } : f, ex),
+      h.callEndSec ?? undefined,
+    );
+    const stopRecording = () => {
+      rec.stop();
+      shown.stop();
+    };
+    recordingRef.current = { stop: stopRecording };
+    setLiveFrames(shown.frames);
     await h.done;
     if (myRun !== runRef.current) return;
-    rec.stop();
+    stopRecording();
     recordingRef.current = null;
     handleRef.current = null;
     setHandle(null);
@@ -179,6 +207,9 @@ export function CompetitionRun({
       return;
     }
     const score = scoreTurn(ex, rec.frames, tol);
+    setLiveFrames(null);
+    // Exactly the frames that were scored: the whole take moved by one number of octaves.
+    setTakeFrames(foldToTarget(rec.frames, ex));
     advanceSimSeq();
     dispatch({ type: 'SCORED', score });
   };
@@ -277,10 +308,21 @@ export function CompetitionRun({
             {score.hits} of {score.notes} notes
           </p>
           <SequenceStrip expanded notes={ex.notes} currentIndex={null} results={score.noteHits} />
+          {takeFrames ? (
+            <>
+              <GraphLegend />
+              <ResultsGraph exercise={ex} range={graphRange} frames={takeFrames} spaceLabels />
+            </>
+          ) : null}
           <p className="competition-card__line">{encouragement(percent)}</p>
         </Card>
         <ActionBar>
-          <Button variant="primary" size="lg" data-testid="turn-next" onClick={() => dispatch({ type: 'NEXT' })}>
+          <Button variant="primary" size="lg" data-testid="turn-next"
+            onClick={() => {
+              setTakeFrames(null);
+              dispatch({ type: 'NEXT' });
+            }}
+          >
             {nextName === undefined ? 'See the leaderboard' : `Pass to ${nextName}`}
           </Button>
         </ActionBar>
@@ -293,34 +335,55 @@ export function CompetitionRun({
   // The singer may be an octave or two away: the display compares within the nearest octave, as the score does.
   const cents = listening || live.cents === null ? null : foldCents(live.cents);
   const target = live.targetMidi ?? ex.notes[0].midi;
-  const keyboard = displayRange({ lowMidi: ex.notes[0].midi, highMidi: ex.notes[ex.notes.length - 1].midi });
+  // One folded value for the piano and the "Sung:" line, matching the guide.
+  const sung = cents !== null && live.targetMidi !== null ? live.targetMidi + cents / 100 : null;
+  const keyboard = displayRange(graphRange);
+  // During Listen the graph stands still, so all three notes stay in view; from the count-in it is timed to the sing-back.
+  const graphStartSec = !listening && handle && now() >= (handle.callEndSec ?? 0) ? handle.startSec : null;
   return (
     <main className="screen lesson-page competition has-action-bar">
       {header}
       <p className="competition-card__count">
         {singerLine}: <strong>{name}</strong>
       </p>
-      <p className="lesson-status competition-status" data-testid="run-status" aria-live="polite">
-        {listening ? 'Listen…' : 'Your turn: sing it back'}
-      </p>
-      <BeatIndicator
-        beatsPerBar={ex.beatsPerBar}
-        beatInBar={live.position.beatInBar}
-        countInRemaining={live.position.countInRemaining}
-      />
+      <div className="lesson-toolbar">
+        <p className="lesson-status competition-status" data-testid="run-status" aria-live="polite">
+          {listening ? 'Listen…' : 'Your turn: sing it back'}
+        </p>
+        <BeatIndicator
+          beatsPerBar={ex.beatsPerBar}
+          beatInBar={live.position.beatInBar}
+          countInRemaining={live.position.countInRemaining}
+        />
+      </div>
       <NoteGuide target={midiToName(target)} cents={cents} toleranceCents={tol.cents} showDot={!listening} />
       <PianoKeyboard
         keyPx={keyPx}
         lowMidi={keyboard.lowMidi}
         highMidi={keyboard.highMidi}
         targetMidi={live.targetMidi ?? (handle ? null : ex.notes[0].midi)}
-        sungMidi={cents !== null && live.targetMidi !== null ? live.targetMidi + cents / 100 : null}
+        sungMidi={sung}
         matchCents={tol.cents}
       />
+      <p className="lesson-notes" data-testid="note-labels">
+        Target: {live.targetMidi === null ? '—' : midiToName(live.targetMidi)} · Sung:{' '}
+        {sung === null ? '—' : midiToName(sung)}
+      </p>
       <SequenceStrip
         notes={ex.notes}
         currentIndex={live.currentNoteIndex ?? (live.position.phase === 'countIn' ? 0 : null)}
       />
+      <PitchGraph
+        exercise={ex}
+        range={graphRange}
+        startSec={graphStartSec}
+        frames={liveFrames}
+        showSung={!listening && live.position.phase !== 'countIn'}
+        spaceLabels
+      />
+      <div className="lesson-legend">
+        <GraphLegend />
+      </div>
       <ActionBar className="lesson-controls">
         <Button variant="primary" size="lg" icon="stop" onClick={() => cancel()}>
           Stop

@@ -1,18 +1,32 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { playCallClip, playExercise } from '../../../audio/exercisePlayer';
+import type { PitchFrame } from '../../../audio/pitch/PitchSource';
 import type { ResolvedExercise } from '../../../core/exercise/types';
+import type { PitchGraphProps } from '../../components/PitchGraph';
 import { CompetitionRun } from './CompetitionRun';
 import type { CompetitionMic } from './useCompetitionMic';
 
 vi.mock('../../../audio/exercisePlayer', () => ({ playCallClip: vi.fn(), playExercise: vi.fn() }));
-// No Web Audio in jsdom: the clock stands still.
+// No Web Audio in jsdom: the clock stands still until a test moves it.
+let clock = 0;
 vi.mock('../../../audio/audioEngine', () => ({
-  now: () => 0,
+  now: () => clock,
   unlockAudio: () => Promise.resolve(),
   watchAudioClock: () => () => undefined,
   setLoseMicHook: () => undefined,
+}));
+
+/** The live graph's props at its last render (S14). The graph itself has its own tests. */
+let graph: PitchGraphProps | null = null;
+vi.mock('../../components/PitchGraph', () => ({
+  PitchGraph: (props: PitchGraphProps) => {
+    graph = props;
+    return null;
+  },
+  GraphLegend: () => null,
+  ResultsGraph: () => null,
 }));
 
 /** One entry per preview started: the notes asked for and its stop. */
@@ -152,5 +166,61 @@ describe('CompetitionRun: the octave choice (S13)', () => {
     // The preview's stop silences the whole piano, so it must not run again and cut the turn off.
     unmount();
     expect(previews[0].stop).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('CompetitionRun: the pitch graph (S14)', () => {
+  beforeEach(() => {
+    clock = 0;
+    graph = null;
+  });
+
+  it('holds still with no line in the call, draws none in the count-in, then folds the chosen octave', async () => {
+    const listeners: ((f: PitchFrame) => void)[] = [];
+    const heard = {
+      ...source,
+      subscribe: (cb: (f: PitchFrame) => void) => {
+        listeners.push(cb);
+        return () => undefined;
+      },
+    };
+    vi.mocked(playExercise).mockReturnValue({
+      startSec: 8,
+      callStartSec: 0,
+      callEndSec: 5,
+      endSec: 13,
+      stop: () => undefined,
+      done: new Promise<void>(() => undefined),
+    });
+    const current = vi.spyOn(mic, 'current').mockReturnValue(heard);
+    render(view());
+    fireEvent.click(option('Low · C3'));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('turn-ready'));
+    });
+    expect(screen.getByTestId('run-status')).toHaveTextContent('Listen…');
+    expect(graph!.showSung).toBe(false);
+    // Standing still at beat 0, so the three notes are in view while the piano plays them.
+    expect(graph!.startSec).toBeNull();
+    expect(screen.getByTestId('note-labels')).toHaveTextContent('Sung: —');
+    const hear = (tSec: number) => act(() => listeners.forEach((cb) => cb({ tSec, midi: 24, clarity: 1, rms: 0.1 })));
+
+    // The count-in: timed to the sing-back now, and a voice draws nothing.
+    clock = 6;
+    await waitFor(() => expect(graph!.startSec).toBe(8));
+    expect(graph!.showSung).toBe(false);
+    // Half a second before beat 0: recorded, but with no pitch.
+    hear(7.5);
+    expect(graph!.frames!.map((f) => f.midi)).toEqual([null]);
+
+    clock = 8.5;
+    await waitFor(() => expect(graph!.showSung).toBe(true));
+    expect(graph!.exercise.notes.map((n) => n.midi)).toEqual([48, 50, 52]);
+    expect(graph!.range).toEqual({ lowMidi: 48, highMidi: 52 });
+
+    // Two octaves below: the graph gets it folded onto the target.
+    hear(8.5);
+    expect(graph!.frames!.map((f) => f.midi)).toEqual([null, 48]);
+    current.mockRestore();
   });
 });
