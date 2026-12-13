@@ -1337,3 +1337,184 @@ I also counted the sounds the app schedules (`ui-scripts/audio-check.mjs`). In C
 - `comms/S13/turn-01/screenshots/laptop-17-dark-keyboard-focus.png`
 - `comms/S13/turn-01/screenshots/laptop-18-silent.png`
 - `comms/S13/turn-01/screenshots/laptop-19-dev-ui.png`
+
+## S14 — Spike: Just for fun shows the same visualizations as the trainings
+
+Approved after turn 2, 2026-12-13. Review: `comms/S14/turn-02/ui-review.md`.
+
+### Not verified by the UI reviewer
+
+- Review script steps 1–4 with real sound and a real voice. I ran them with the simulated singer and a fake audio output. That the piano and clicks are heard, and that the graph stays in time with them, is for the owner.
+- Whether the still graph during Listen, followed by the switch to scrolling at the count-in, reads clearly in motion. Screenshots and position samples cannot settle this. If the owner wants it to scroll with the piano, as a lesson's I do does, that belongs in `OWNER-NOTES.md`.
+- A real iPhone: Safari toolbars, safe areas, performance of the scrolling graph, and legibility at arm's length.
+- Reduced-motion mode.
+- Stop, lost microphone and paused-sound states.
+
+### Screens reviewed
+
+| Screen / state | Laptop | iPhone | Screenshot files |
+|----------------|--------|--------|------------------|
+| Setup | OK | OK | `screenshots/laptop-setup.png`, `screenshots/phone-setup.png` |
+| Hand-off | OK | OK | `screenshots/laptop-handoff.png`, `screenshots/phone-handoff.png` |
+| Turn: Listen | OK | OK | `screenshots/phone-listen-late-c.png`, `screenshots/laptop-listen-late-cs.png` |
+| Turn: count-in | OK | OK | `screenshots/short-perfect-2-countin.png` |
+| Turn: singing, on and off target | OK | OK | `screenshots/short-sharp300-3-sing-early.png`, `screenshots/laptop-sharp300-4-sing-late-dark.png` |
+| High octave, sung an octave below | OK | OK | `screenshots/short-high-octavedown-3-sing-early.png`, `screenshots/laptop-high-octavedown-4-sing-late.png` |
+| Result card with graph, long names | OK | OK | `screenshots/short-sharp300-5-result.png`, `screenshots/phone-sharp300-5-result-dark.png`, `screenshots/laptop-wobble-longname-5-result.png` |
+| Silent take card (no graph) | OK | OK | `screenshots/laptop-silent-card.png`, `screenshots/phone-silent-card.png` |
+| Leaderboard | OK | OK | `screenshots/laptop-leaderboard.png`, `screenshots/short-leaderboard.png` |
+| Lesson You do at Learn, for comparison | OK | OK | `screenshots/laptop-ref-lesson-youdo.png`, `screenshots/phone-ref-lesson-youdo.png` |
+
+"short" is 393×750, "phone" is 393×852, "laptop" is 1280×800. No captured state measured wider than its window, and the turn screen did not scroll at any of the three sizes.
+
+### Screenshots
+
+- `comms/S14/turn-02/screenshots/laptop-handoff-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-handoff.png`
+- `comms/S14/turn-02/screenshots/laptop-high-octavedown-1-listen-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-high-octavedown-1-listen.png`
+- `comms/S14/turn-02/screenshots/laptop-high-octavedown-2-countin-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-high-octavedown-2-countin.png`
+- `comms/S14/turn-02/screenshots/laptop-high-octavedown-3-sing-early-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-high-octavedown-3-sing-early.png`
+- `comms/S14/turn-02/screenshots/laptop-high-octavedown-4-sing-late-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-high-octavedown-4-sing-late.png`
+- `comms/S14/turn-02/screenshots/laptop-high-octavedown-5-result-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-high-octavedown-5-result-full-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-high-octavedown-5-result-full.png`
+- `comms/S14/turn-02/screenshots/laptop-high-octavedown-5-result.png`
+- `comms/S14/turn-02/screenshots/laptop-leaderboard.png`
+- `comms/S14/turn-02/screenshots/laptop-listen-late-c.png`
+- `comms/S14/turn-02/screenshots/laptop-listen-late-cs.png`
+- `comms/S14/turn-02/screenshots/laptop-perfect-1-listen-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-perfect-1-listen.png`
+- `comms/S14/turn-02/screenshots/laptop-perfect-2-countin-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-perfect-2-countin.png`
+- `comms/S14/turn-02/screenshots/laptop-perfect-3-sing-early-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-perfect-3-sing-early.png`
+- `comms/S14/turn-02/screenshots/laptop-perfect-4-sing-late-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-perfect-4-sing-late.png`
+- `comms/S14/turn-02/screenshots/laptop-perfect-5-result-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-perfect-5-result-full-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-perfect-5-result-full.png`
+- `comms/S14/turn-02/screenshots/laptop-perfect-5-result.png`
+- `comms/S14/turn-02/screenshots/laptop-ref-lesson-youdo.png`
+- `comms/S14/turn-02/screenshots/laptop-result-axis-c.png`
+- `comms/S14/turn-02/screenshots/laptop-result-axis-cs.png`
+- `comms/S14/turn-02/screenshots/laptop-setup.png`
+- `comms/S14/turn-02/screenshots/laptop-sharp300-1-listen-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-sharp300-1-listen.png`
+- `comms/S14/turn-02/screenshots/laptop-sharp300-2-countin-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-sharp300-2-countin.png`
+- `comms/S14/turn-02/screenshots/laptop-sharp300-3-sing-early-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-sharp300-3-sing-early.png`
+- `comms/S14/turn-02/screenshots/laptop-sharp300-4-sing-late-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-sharp300-4-sing-late.png`
+- `comms/S14/turn-02/screenshots/laptop-sharp300-5-result-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-sharp300-5-result-full-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-sharp300-5-result-full.png`
+- `comms/S14/turn-02/screenshots/laptop-sharp300-5-result.png`
+- `comms/S14/turn-02/screenshots/laptop-silent-card-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-silent-card.png`
+- `comms/S14/turn-02/screenshots/laptop-solo-result.png`
+- `comms/S14/turn-02/screenshots/laptop-wobble-longname-1-listen-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-wobble-longname-1-listen.png`
+- `comms/S14/turn-02/screenshots/laptop-wobble-longname-2-countin-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-wobble-longname-2-countin.png`
+- `comms/S14/turn-02/screenshots/laptop-wobble-longname-3-sing-early-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-wobble-longname-3-sing-early.png`
+- `comms/S14/turn-02/screenshots/laptop-wobble-longname-4-sing-late-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-wobble-longname-4-sing-late.png`
+- `comms/S14/turn-02/screenshots/laptop-wobble-longname-5-result-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-wobble-longname-5-result-full-dark.png`
+- `comms/S14/turn-02/screenshots/laptop-wobble-longname-5-result-full.png`
+- `comms/S14/turn-02/screenshots/laptop-wobble-longname-5-result.png`
+- `comms/S14/turn-02/screenshots/phone-handoff-dark.png`
+- `comms/S14/turn-02/screenshots/phone-handoff.png`
+- `comms/S14/turn-02/screenshots/phone-high-octavedown-1-listen-dark.png`
+- `comms/S14/turn-02/screenshots/phone-high-octavedown-1-listen.png`
+- `comms/S14/turn-02/screenshots/phone-high-octavedown-2-countin-dark.png`
+- `comms/S14/turn-02/screenshots/phone-high-octavedown-2-countin.png`
+- `comms/S14/turn-02/screenshots/phone-high-octavedown-3-sing-early-dark.png`
+- `comms/S14/turn-02/screenshots/phone-high-octavedown-3-sing-early.png`
+- `comms/S14/turn-02/screenshots/phone-high-octavedown-4-sing-late-dark.png`
+- `comms/S14/turn-02/screenshots/phone-high-octavedown-4-sing-late.png`
+- `comms/S14/turn-02/screenshots/phone-high-octavedown-5-result-dark.png`
+- `comms/S14/turn-02/screenshots/phone-high-octavedown-5-result-full-dark.png`
+- `comms/S14/turn-02/screenshots/phone-high-octavedown-5-result-full.png`
+- `comms/S14/turn-02/screenshots/phone-high-octavedown-5-result.png`
+- `comms/S14/turn-02/screenshots/phone-leaderboard.png`
+- `comms/S14/turn-02/screenshots/phone-listen-late-c.png`
+- `comms/S14/turn-02/screenshots/phone-listen-late-cs.png`
+- `comms/S14/turn-02/screenshots/phone-perfect-1-listen-dark.png`
+- `comms/S14/turn-02/screenshots/phone-perfect-1-listen.png`
+- `comms/S14/turn-02/screenshots/phone-perfect-2-countin-dark.png`
+- `comms/S14/turn-02/screenshots/phone-perfect-2-countin.png`
+- `comms/S14/turn-02/screenshots/phone-perfect-3-sing-early-dark.png`
+- `comms/S14/turn-02/screenshots/phone-perfect-3-sing-early.png`
+- `comms/S14/turn-02/screenshots/phone-perfect-4-sing-late-dark.png`
+- `comms/S14/turn-02/screenshots/phone-perfect-4-sing-late.png`
+- `comms/S14/turn-02/screenshots/phone-perfect-5-result-dark.png`
+- `comms/S14/turn-02/screenshots/phone-perfect-5-result-full-dark.png`
+- `comms/S14/turn-02/screenshots/phone-perfect-5-result-full.png`
+- `comms/S14/turn-02/screenshots/phone-perfect-5-result.png`
+- `comms/S14/turn-02/screenshots/phone-ref-lesson-youdo.png`
+- `comms/S14/turn-02/screenshots/phone-result-axis-c.png`
+- `comms/S14/turn-02/screenshots/phone-result-axis-cs.png`
+- `comms/S14/turn-02/screenshots/phone-setup.png`
+- `comms/S14/turn-02/screenshots/phone-sharp300-1-listen-dark.png`
+- `comms/S14/turn-02/screenshots/phone-sharp300-1-listen.png`
+- `comms/S14/turn-02/screenshots/phone-sharp300-2-countin-dark.png`
+- `comms/S14/turn-02/screenshots/phone-sharp300-2-countin.png`
+- `comms/S14/turn-02/screenshots/phone-sharp300-3-sing-early-dark.png`
+- `comms/S14/turn-02/screenshots/phone-sharp300-3-sing-early.png`
+- `comms/S14/turn-02/screenshots/phone-sharp300-4-sing-late-dark.png`
+- `comms/S14/turn-02/screenshots/phone-sharp300-4-sing-late.png`
+- `comms/S14/turn-02/screenshots/phone-sharp300-5-result-dark.png`
+- `comms/S14/turn-02/screenshots/phone-sharp300-5-result-full-dark.png`
+- `comms/S14/turn-02/screenshots/phone-sharp300-5-result-full.png`
+- `comms/S14/turn-02/screenshots/phone-sharp300-5-result.png`
+- `comms/S14/turn-02/screenshots/phone-silent-card-dark.png`
+- `comms/S14/turn-02/screenshots/phone-silent-card.png`
+- `comms/S14/turn-02/screenshots/phone-solo-result.png`
+- `comms/S14/turn-02/screenshots/phone-wobble-longname-1-listen-dark.png`
+- `comms/S14/turn-02/screenshots/phone-wobble-longname-1-listen.png`
+- `comms/S14/turn-02/screenshots/phone-wobble-longname-2-countin-dark.png`
+- `comms/S14/turn-02/screenshots/phone-wobble-longname-2-countin.png`
+- `comms/S14/turn-02/screenshots/phone-wobble-longname-3-sing-early-dark.png`
+- `comms/S14/turn-02/screenshots/phone-wobble-longname-3-sing-early.png`
+- `comms/S14/turn-02/screenshots/phone-wobble-longname-4-sing-late-dark.png`
+- `comms/S14/turn-02/screenshots/phone-wobble-longname-4-sing-late.png`
+- `comms/S14/turn-02/screenshots/phone-wobble-longname-5-result-dark.png`
+- `comms/S14/turn-02/screenshots/phone-wobble-longname-5-result-full-dark.png`
+- `comms/S14/turn-02/screenshots/phone-wobble-longname-5-result-full.png`
+- `comms/S14/turn-02/screenshots/phone-wobble-longname-5-result.png`
+- `comms/S14/turn-02/screenshots/short-handoff.png`
+- `comms/S14/turn-02/screenshots/short-high-octavedown-1-listen.png`
+- `comms/S14/turn-02/screenshots/short-high-octavedown-2-countin.png`
+- `comms/S14/turn-02/screenshots/short-high-octavedown-3-sing-early.png`
+- `comms/S14/turn-02/screenshots/short-high-octavedown-4-sing-late.png`
+- `comms/S14/turn-02/screenshots/short-high-octavedown-5-result-full.png`
+- `comms/S14/turn-02/screenshots/short-high-octavedown-5-result.png`
+- `comms/S14/turn-02/screenshots/short-leaderboard.png`
+- `comms/S14/turn-02/screenshots/short-perfect-1-listen.png`
+- `comms/S14/turn-02/screenshots/short-perfect-2-countin.png`
+- `comms/S14/turn-02/screenshots/short-perfect-3-sing-early.png`
+- `comms/S14/turn-02/screenshots/short-perfect-4-sing-late.png`
+- `comms/S14/turn-02/screenshots/short-perfect-5-result-full.png`
+- `comms/S14/turn-02/screenshots/short-perfect-5-result.png`
+- `comms/S14/turn-02/screenshots/short-setup.png`
+- `comms/S14/turn-02/screenshots/short-sharp300-1-listen.png`
+- `comms/S14/turn-02/screenshots/short-sharp300-2-countin.png`
+- `comms/S14/turn-02/screenshots/short-sharp300-3-sing-early.png`
+- `comms/S14/turn-02/screenshots/short-sharp300-4-sing-late.png`
+- `comms/S14/turn-02/screenshots/short-sharp300-5-result-full.png`
+- `comms/S14/turn-02/screenshots/short-sharp300-5-result.png`
+- `comms/S14/turn-02/screenshots/short-silent-card.png`
+- `comms/S14/turn-02/screenshots/short-solo-result.png`
+- `comms/S14/turn-02/screenshots/short-wobble-longname-1-listen.png`
+- `comms/S14/turn-02/screenshots/short-wobble-longname-2-countin.png`
+- `comms/S14/turn-02/screenshots/short-wobble-longname-3-sing-early.png`
+- `comms/S14/turn-02/screenshots/short-wobble-longname-4-sing-late.png`
+- `comms/S14/turn-02/screenshots/short-wobble-longname-5-result-full.png`
+- `comms/S14/turn-02/screenshots/short-wobble-longname-5-result.png`
