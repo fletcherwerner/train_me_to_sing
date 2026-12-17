@@ -259,6 +259,8 @@ Every epic ends with something you can open and review. "Depends on" means those
 | E19 | [Polish: navigation, components, and a warm, consistent look](planning/epics/E19-polish.md) | A tab bar (Today, Lessons, Progress, Settings) with one header pattern for focused screens; a token system and component kit; a warm look; every screen restyled, and the open UI findings fixed | S12 |
 | S13 | [Spike: each singer picks their octave in Just for fun](planning/epics/S13-fun-octave-choice.md) | Each hand-off screen has a Low / Middle / High octave choice that plays do–re–mi when tapped; the turn uses the octave still selected; scoring and folding are unchanged | E19 |
 | S14 | [Spike: Just for fun shows the same visualizations as the trainings](planning/epics/S14-fun-visualizations.md) | A competition turn shows everything a Learn-level run does, including the scrolling pitch graph; each result card shows the take as a graph; scoring is unchanged | S13 |
+| S15 | [Spike: a "Happy Birthday" training](planning/epics/S15-happy-birthday.md) | A sixth Stage 3 song, Happy Birthday, in three beats a bar with lyrics and four practice lines; sung and graded like the other songs | S14 |
+| S16 | [Spike: the three most popular holiday singalongs](planning/epics/S16-holiday-singalongs.md) | Three more Stage 3 songs: Jingle Bells, Silent Night and Deck the Halls, sung and graded like the others; melodies flagged for the owner to check by ear | S15 |
 
 ### How each epic file is laid out
 

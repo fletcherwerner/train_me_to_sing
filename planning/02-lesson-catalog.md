@@ -1,6 +1,6 @@
 # Lesson Catalog
 
-Lesson data for E07 (Stage 1), E08 (Stage 2) and E09 (Stage 3). Notation is defined in [01-architecture.md](01-architecture.md): `offset:beats`, beats default to 1, `r` is a rest. Offsets are semitones from the tonic.
+Lesson data for E07 (Stage 1), E08 (Stage 2), E09 (Stage 3) and S15 (Happy Birthday). Notation is defined in [01-architecture.md](01-architecture.md): `offset:beats`, beats default to 1, `r` is a rest. Offsets are semitones from the tonic.
 
 All lessons: `passScore: 0.8`, `beatsPerBar: 4` unless stated.
 
@@ -74,6 +74,12 @@ Lyrics: Twin / kle / twin / kle / lit / tle / star / how / I / won / der / what 
 Notes: `0 2 4 0 0 2 4 0 4 5 7:2 4 5 7:2 7:.5 9:.5 7:.5 5:.5 4 0 7:.5 9:.5 7:.5 5:.5 4 0 0 -5 0:2 0 -5 0:2`
 
 Lyrics: Frè / re / Jac / ques / Frè / re / Jac / ques / dor / mez / vous / dor / mez / vous / son / nez / les / ma / ti / nes / son / nez / les / ma / ti / nes / ding / dang / dong / ding / dang / dong
+
+### s3-06 Happy Birthday — 96 bpm, `t4`, `beatsPerBar: 3`, span 12
+
+Notes: `0:.75 0:.25 2 0 5 4:3 0:.75 0:.25 2 0 7 5:3 0:.75 0:.25 12 9 5 4 2:2 12:.75 12:.25 9 5 7 5:3`
+
+Lyrics: Hap / py / birth / day / to / you / Hap / py / birth / day / to / you / Hap / py / birth / day / dear / bud / dy / Hap / py / birth / day / to / you
 
 ## Rules for adding lessons
 
