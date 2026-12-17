@@ -37,3 +37,5 @@ Maintained by the orchestrator. Status is one of: `Not started`, `In progress`, 
 | E19 | Polish: navigation, components, and a warm, consistent look | Approved | 4 | APPROVED / APPROVED | 2026-12-08 |
 | S13 | Spike: each singer picks their octave in Just for fun | Approved | 1 | APPROVED / APPROVED | 2026-12-08 |
 | S14 | Spike: Just for fun shows the same visualizations as the trainings | Approved | 2 | APPROVED / APPROVED | 2026-12-13 |
+| S15 | Spike: a "Happy Birthday" training | Not started | 0 | — | — |
+| S16 | Spike: the three most popular holiday singalongs | Not started | 0 | — | — |
