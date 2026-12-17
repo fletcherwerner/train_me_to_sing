@@ -1032,7 +1032,6 @@ export function LessonRun({
                 variant={nextIsPrimary ? 'primary' : 'secondary'}
                 size={nextIsPrimary ? 'lg' : 'md'}
                 onClick={() => dispatch({ type: 'NEXT' })}
-                disabled={session.iDoPlays < 1}
               >
                 Next: We do
               </Button>

@@ -41,7 +41,8 @@ for (const size of SIZES) {
       // I do: Play is primary until played once; then "Next: We do" is.
       await expect(button(page, 'Play')).toHaveClass(/btn--primary/);
       await expect(page.getByTestId('run-button')).toHaveText('Play');
-      await expect(button(page, 'Next: We do')).toBeDisabled();
+      await expect(button(page, 'Next: We do')).toBeEnabled();
+      await expect(button(page, 'Next: We do')).not.toHaveClass(/btn--primary/);
       await button(page, 'Play').click();
       await expect(button(page, 'Play again')).toBeVisible({ timeout: 40000 });
       await expect(button(page, 'Next: We do')).toHaveClass(/btn--primary/);

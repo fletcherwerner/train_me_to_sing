@@ -81,7 +81,8 @@ export function reduce(state: SessionState, event: SessionEvent): SessionState {
     case 'NEXT': {
       if (running) return state;
       if (state.step === 'iDo') {
-        return state.iDoPlays >= 1 ? { ...state, step: 'weDo', activity: 'idle' } : state;
+        // The singer may skip straight to We do without playing I do first.
+        return { ...state, step: 'weDo', activity: 'idle' };
       }
       if (state.step === 'weDo') return { ...state, step: 'youDo', activity: 'idle' };
       return state;

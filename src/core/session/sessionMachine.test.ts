@@ -21,9 +21,9 @@ describe('sessionMachine', () => {
     expect(s.youDoResult?.score).toBe(1);
   });
 
-  it('NEXT from iDo before any play is ignored', () => {
+  it('NEXT from iDo before any play skips to We do', () => {
     const s = run(INITIAL_SESSION, { type: 'BEGIN' });
-    expect(reduce(s, { type: 'NEXT' })).toBe(s);
+    expect(reduce(s, { type: 'NEXT' })).toMatchObject({ step: 'weDo', activity: 'idle', iDoPlays: 0 });
   });
 
   it('STOP returns to idle without a result', () => {
