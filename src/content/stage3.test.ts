@@ -2,17 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { getLesson } from './registry';
 import { fit } from '../core/exercise/fit';
 import { slicePhrase } from '../core/exercise/phrases';
+import { buildTimeline } from '../core/exercise/timeline';
+import { BeatIndicator } from '../ui/components/BeatIndicator';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
-const IDS = ['s3-01', 's3-02', 's3-03', 's3-04', 's3-05'];
-const BEATS: Record<string, number> = { 's3-01': 16, 's3-02': 32, 's3-03': 32, 's3-04': 48, 's3-05': 32 };
+const IDS = ['s3-01', 's3-02', 's3-03', 's3-04', 's3-05', 's3-06'];
+const BEATS: Record<string, number> = { 's3-01': 16, 's3-02': 32, 's3-03': 32, 's3-04': 48, 's3-05': 32, 's3-06': 28 };
 
 describe('stage 3 content', () => {
-  it('has five songs with the listed tolerances and tempi', () => {
-    expect(IDS.map((i) => getLesson(i)?.toleranceId)).toEqual(['t3', 't3', 't3', 't4', 't4']);
-    expect(IDS.map((i) => getLesson(i)?.exercise.tempoBpm)).toEqual([72, 80, 80, 80, 88]);
+  it('has six songs with the listed tolerances and tempi', () => {
+    expect(IDS.map((i) => getLesson(i)?.toleranceId)).toEqual(['t3', 't3', 't3', 't4', 't4', 't4']);
+    expect(IDS.map((i) => getLesson(i)?.exercise.tempoBpm)).toEqual([72, 80, 80, 80, 88, 96]);
   });
   it('note counts match the catalog and every note has a lyric', () => {
-    expect(IDS.map((i) => getLesson(i)!.exercise.notes.length)).toEqual([17, 26, 30, 42, 32]);
+    expect(IDS.map((i) => getLesson(i)!.exercise.notes.length)).toEqual([17, 26, 30, 42, 32, 25]);
     for (const i of IDS) expect(getLesson(i)!.exercise.notes.every((n) => n.lyric !== undefined)).toBe(true);
   });
   for (const id of IDS) {
@@ -41,6 +45,26 @@ describe('stage 3 content', () => {
     expect(span('s3-04')).toBe(9);
     expect(span('s3-05')).toBe(14);
     expect(fit(getLesson('s3-05')!.exercise, { lowMidi: 45, highMidi: 58 }).ok).toBe(false);
+  });
+  it('Happy Birthday: three beats a bar, span 12, four lines each slicing from 0', () => {
+    const lesson = getLesson('s3-06')!;
+    expect(lesson.exercise.beatsPerBar).toBe(3);
+    const o = lesson.exercise.notes.map((n) => n.offset);
+    expect(Math.max(...o) - Math.min(...o)).toBe(12);
+    const f = fit(lesson.exercise, { lowMidi: 45, highMidi: 64 });
+    if (!f.ok) throw new Error('fit');
+    const ph = lesson.exercise.phrases!;
+    expect(ph.map((p) => p.endNote - p.startNote + 1)).toEqual([6, 6, 7, 6]);
+    for (const p of ph) expect(slicePhrase(f.exercise, p).notes[0].startSec).toBe(0);
+  });
+  it('a three-beat lesson accents every third click and shows three beat dots; the lead-in stays 4 clicks', () => {
+    const f = fit(getLesson('s3-06')!.exercise, { lowMidi: 45, highMidi: 64 });
+    if (!f.ok) throw new Error('fit');
+    const tl = buildTimeline(f.exercise, { playStartNote: false, metronome: true }, 0);
+    expect(tl.leadInClicks).toHaveLength(4);
+    expect(tl.exerciseClicks.slice(0, 7).map((c) => c.accent)).toEqual([true, false, false, true, false, false, true]);
+    const html = renderToStaticMarkup(createElement(BeatIndicator, { beatsPerBar: 3, beatInBar: 0, countInRemaining: 0 }));
+    expect(html.match(/data-testid="beat-dot-\d"/g)).toHaveLength(3);
   });
   it('slicing a real phrase gives its length', () => {
     const lesson = getLesson('s3-01')!;

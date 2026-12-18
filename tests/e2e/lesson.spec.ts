@@ -20,7 +20,8 @@ test.setTimeout(90_000);
 async function throughSession(page: Page) {
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByTestId('instruction')).toHaveText('Listen and watch.');
-  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
+  // Since S07 "Next: We do" is always available in I do (a secondary button until the listen is done).
+  await expect(page.getByRole('button', { name: 'Next' })).toBeEnabled();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByRole('button', { name: /^(Play|Sing along) again$/ })).toBeVisible({ timeout: 25000 });
   await page.getByRole('button', { name: 'Next' }).click();
