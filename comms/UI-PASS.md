@@ -1556,3 +1556,41 @@ Approved after turn 1, 2026-12-18. Review: `comms/S15/turn-01/ui-review.md`.
 - `comms/S15/turn-01/screenshots/wedo-lead-phone.png`
 - `comms/S15/turn-01/screenshots/wedo-line3-laptop.png`
 - `comms/S15/turn-01/screenshots/wedo-line3-phone.png`
+
+## S16 — Spike: the three most popular holiday singalongs
+
+Approved after turn 1, 2026-12-18. Review: `comms/S16/turn-01/ui-review.md`.
+
+### Not verified by the UI reviewer
+
+- Whether each tune is recognisable (review script step 2). It needs speakers, so it is left to the owner. The coder lists Deck the Halls' "fa la la" line as the least certain.
+- Silent Night's beat indicator counting to three while playing. I saw three dots, not the count.
+- We do and You do on these songs, and the pass result, which I did not click through. The Playwright test covers passing `s3-07` with `?sim=perfect`.
+- Singing with a real microphone.
+
+### Screens reviewed
+
+| Screen / state | Laptop | iPhone | Screenshot files |
+|----------------|--------|--------|------------------|
+| Lessons, Stage 3 collapsed ("0 of 9") | OK | OK | `screenshots/lessons-laptop.png`, `screenshots/lessons-iphone.png` |
+| Lessons, Stage 3 expanded (nine songs) | OK | OK | `screenshots/songs-laptop.png`, `screenshots/songs-iphone.png` |
+| Jingle Bells, Silent Night, Deck the Halls: I do | OK | OK | `screenshots/s3-07-ido-laptop.png` to `screenshots/s3-09-ido-iphone.png` |
+
+### Screenshots
+
+- `comms/S16/turn-01/screenshots/lessons-iphone.png`
+- `comms/S16/turn-01/screenshots/lessons-laptop.png`
+- `comms/S16/turn-01/screenshots/s3-07-ido-iphone.png`
+- `comms/S16/turn-01/screenshots/s3-07-ido-laptop.png`
+- `comms/S16/turn-01/screenshots/s3-07-iphone.png`
+- `comms/S16/turn-01/screenshots/s3-07-laptop.png`
+- `comms/S16/turn-01/screenshots/s3-08-ido-iphone.png`
+- `comms/S16/turn-01/screenshots/s3-08-ido-laptop.png`
+- `comms/S16/turn-01/screenshots/s3-08-iphone.png`
+- `comms/S16/turn-01/screenshots/s3-08-laptop.png`
+- `comms/S16/turn-01/screenshots/s3-09-ido-iphone.png`
+- `comms/S16/turn-01/screenshots/s3-09-ido-laptop.png`
+- `comms/S16/turn-01/screenshots/s3-09-iphone.png`
+- `comms/S16/turn-01/screenshots/s3-09-laptop.png`
+- `comms/S16/turn-01/screenshots/songs-iphone.png`
+- `comms/S16/turn-01/screenshots/songs-laptop.png`
