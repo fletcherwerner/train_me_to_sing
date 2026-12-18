@@ -1518,3 +1518,41 @@ Approved after turn 2, 2026-12-13. Review: `comms/S14/turn-02/ui-review.md`.
 - `comms/S14/turn-02/screenshots/short-wobble-longname-4-sing-late.png`
 - `comms/S14/turn-02/screenshots/short-wobble-longname-5-result-full.png`
 - `comms/S14/turn-02/screenshots/short-wobble-longname-5-result.png`
+
+## S15 — Spike: a "Happy Birthday" training
+
+Approved after turn 1, 2026-12-18. Review: `comms/S15/turn-01/ui-review.md`.
+
+### Not verified by the UI reviewer
+
+- Listening to the tune in I do, including the jump on line 3 ("dear") and the high start of line 4. I could not hear it. The Line 3 chips read C#3 C#3 C#4 A#3 F#3 F3 D#3, which matches the catalog data.
+- Singing the whole song in You do with a real microphone and checking that misses are grouped by line. I did not capture the You do results screen.
+- The audible beat count. Three beat dots are shown, but I did not hear the clicks. The lead-in is four clicks by the architecture file.
+- Dark mode and a real iPhone.
+
+### Screens reviewed
+
+| Screen / state | Laptop | iPhone | Screenshot files |
+|----------------|--------|--------|------------------|
+| Lessons overview, Stage 3 "0 of 6" | OK | OK | `screenshots/lessons-laptop.png`, `screenshots/lessons-phone.png` |
+| Stage 3 list, Happy Birthday last | OK | OK | `screenshots/songs-list-laptop.png`, `screenshots/songs-list-phone.png` |
+| Lesson intro | OK | OK | `screenshots/lesson-s3-06-laptop.png`, `screenshots/lesson-s3-06-phone.png` |
+| I do, playing | OK | OK | `screenshots/ido-mid-laptop.png`, `screenshots/ido-mid-phone.png` |
+| We do, Line 3 selected, then lead-in | OK | OK | `screenshots/wedo-line3-phone.png`, `screenshots/wedo-lead-phone.png`, `screenshots/wedo-line3-laptop.png`, `screenshots/wedo-lead-laptop.png` |
+
+### Screenshots
+
+- `comms/S15/turn-01/screenshots/ido-laptop.png`
+- `comms/S15/turn-01/screenshots/ido-mid-laptop.png`
+- `comms/S15/turn-01/screenshots/ido-mid-phone.png`
+- `comms/S15/turn-01/screenshots/ido-phone.png`
+- `comms/S15/turn-01/screenshots/lesson-s3-06-laptop.png`
+- `comms/S15/turn-01/screenshots/lesson-s3-06-phone.png`
+- `comms/S15/turn-01/screenshots/lessons-laptop.png`
+- `comms/S15/turn-01/screenshots/lessons-phone.png`
+- `comms/S15/turn-01/screenshots/songs-list-laptop.png`
+- `comms/S15/turn-01/screenshots/songs-list-phone.png`
+- `comms/S15/turn-01/screenshots/wedo-lead-laptop.png`
+- `comms/S15/turn-01/screenshots/wedo-lead-phone.png`
+- `comms/S15/turn-01/screenshots/wedo-line3-laptop.png`
+- `comms/S15/turn-01/screenshots/wedo-line3-phone.png`
