@@ -88,4 +88,41 @@ export const stage3Lessons: Lesson[] = [
     linesFromLengths([6, 6, 7, 6]),
     3,
   ),
+  song(
+    7,
+    'Jingle Bells',
+    'Sing the chorus with its words, including the held note on "way".',
+    112,
+    't4',
+    '4 4 4:2 4 4 4:2 4 7 0:1.5 2:.5 4:4 5 5 5:1.5 5:.5 5 4 4 4 4 2 2 4 2:2 7:2',
+    words(
+      'Jin / gle / bells / jin / gle / bells / jin / gle / all / the / way / oh / what / fun / it / is / to / ride / in / a / one / horse / o / pen / sleigh',
+    ),
+    linesFromLengths([6, 5, 7, 7]),
+  ),
+  song(
+    8,
+    'Silent Night',
+    'Sing the first verse in three beats a bar, holding the long notes.',
+    66,
+    't4',
+    '7:1.5 9:.5 7 4:3 7:1.5 9:.5 7 4:3 14:2 14 11:3 12:2 12 7:3 9:2 9 12:1.5 11:.5 9 7:1.5 9:.5 7 4:3 9:2 9 12:1.5 11:.5 9 7:1.5 9:.5 7 4:3',
+    words(
+      'Si / lent / night / – / Ho / ly / night / – / All / is / calm / All / is / bright / Round / yon / vir / gin / moth / er / and / child / – / Ho / ly / in / fant / so / ten / der / and / mild',
+    ),
+    linesFromLengths([4, 4, 3, 3, 9, 9]),
+    3,
+  ),
+  song(
+    9,
+    'Deck the Halls',
+    'Sing the verse and the "fa la la" line, twice through.',
+    108,
+    't4',
+    '12:1.5 11:.5 9 7 5 7 9 5 7:1.5 9:.5 11 7 9:1.5 11:.5 12 9 12:4 12:1.5 11:.5 9 7 5 7 9 5 7:1.5 9:.5 11 7 9:1.5 11:.5 12 9 12:4',
+    words(
+      'Deck / the / halls / with / boughs / of / hol / ly / Fa / la / la / la / la / la / la / la / la / ’Tis / the / sea / son / to / be / jol / ly / Fa / la / la / la / la / la / la / la / la',
+    ),
+    linesFromLengths([8, 9, 8, 9]),
+  ),
 ];

@@ -7,16 +7,39 @@ import { BeatIndicator } from '../ui/components/BeatIndicator';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-const IDS = ['s3-01', 's3-02', 's3-03', 's3-04', 's3-05', 's3-06'];
-const BEATS: Record<string, number> = { 's3-01': 16, 's3-02': 32, 's3-03': 32, 's3-04': 48, 's3-05': 32, 's3-06': 28 };
+const IDS = ['s3-01', 's3-02', 's3-03', 's3-04', 's3-05', 's3-06', 's3-07', 's3-08', 's3-09'];
+const BEATS: Record<string, number> = {
+  's3-01': 16,
+  's3-02': 32,
+  's3-03': 32,
+  's3-04': 48,
+  's3-05': 32,
+  's3-06': 28,
+  's3-07': 32,
+  's3-08': 48,
+  's3-09': 40,
+};
 
 describe('stage 3 content', () => {
-  it('has six songs with the listed tolerances and tempi', () => {
-    expect(IDS.map((i) => getLesson(i)?.toleranceId)).toEqual(['t3', 't3', 't3', 't4', 't4', 't4']);
-    expect(IDS.map((i) => getLesson(i)?.exercise.tempoBpm)).toEqual([72, 80, 80, 80, 88, 96]);
+  it('has nine songs with the listed tolerances and tempi', () => {
+    expect(IDS.map((i) => getLesson(i)?.toleranceId)).toEqual(['t3', 't3', 't3', 't4', 't4', 't4', 't4', 't4', 't4']);
+    expect(IDS.map((i) => getLesson(i)?.exercise.tempoBpm)).toEqual([72, 80, 80, 80, 88, 96, 112, 66, 108]);
+  });
+  it('holiday songs: meters, line lengths, every line slices from 0', () => {
+    const lines: Record<string, number[]> = { 's3-07': [6, 5, 7, 7], 's3-08': [4, 4, 3, 3, 9, 9], 's3-09': [8, 9, 8, 9] };
+    for (const id of ['s3-07', 's3-08', 's3-09']) {
+      const lesson = getLesson(id)!;
+      expect(lesson.exercise.beatsPerBar).toBe(id === 's3-08' ? 3 : 4);
+      expect(BEATS[id] % lesson.exercise.beatsPerBar).toBe(0);
+      const f = fit(lesson.exercise, { lowMidi: 45, highMidi: 64 });
+      if (!f.ok) throw new Error('fit');
+      const ph = lesson.exercise.phrases!;
+      expect(ph.map((p) => p.endNote - p.startNote + 1)).toEqual(lines[id]);
+      for (const p of ph) expect(slicePhrase(f.exercise, p).notes[0].startSec).toBe(0);
+    }
   });
   it('note counts match the catalog and every note has a lyric', () => {
-    expect(IDS.map((i) => getLesson(i)!.exercise.notes.length)).toEqual([17, 26, 30, 42, 32, 25]);
+    expect(IDS.map((i) => getLesson(i)!.exercise.notes.length)).toEqual([17, 26, 30, 42, 32, 25, 25, 32, 34]);
     for (const i of IDS) expect(getLesson(i)!.exercise.notes.every((n) => n.lyric !== undefined)).toBe(true);
   });
   for (const id of IDS) {
