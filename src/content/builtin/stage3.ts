@@ -12,7 +12,9 @@ const song = (
   notation: string,
   lyrics: string[],
   phrases: Phrase[],
-): Lesson => makeLesson({ id: `s3-0${order}`, stage: 3, order, title, goal, tempoBpm, notation, lyrics, toleranceId, phrases });
+  beatsPerBar = 4,
+): Lesson =>
+  makeLesson({ id: `s3-0${order}`, stage: 3, order, title, goal, tempoBpm, beatsPerBar, notation, lyrics, toleranceId, phrases });
 
 const words = (text: string): string[] => text.split('/').map((w) => w.trim());
 
@@ -72,5 +74,18 @@ export const stage3Lessons: Lesson[] = [
       'Frè / re / Jac / ques / Frè / re / Jac / ques / dor / mez / vous / dor / mez / vous / son / nez / les / ma / ti / nes / son / nez / les / ma / ti / nes / ding / dang / dong / ding / dang / dong',
     ),
     linesFromLengths([8, 6, 12, 6]),
+  ),
+  song(
+    6,
+    'Happy Birthday',
+    'Sing the birthday song with its words, including the jump up on the third line.',
+    96,
+    't4',
+    '0:.75 0:.25 2 0 5 4:3 0:.75 0:.25 2 0 7 5:3 0:.75 0:.25 12 9 5 4 2:2 12:.75 12:.25 9 5 7 5:3',
+    words(
+      'Hap / py / birth / day / to / you / Hap / py / birth / day / to / you / Hap / py / birth / day / dear / bud / dy / Hap / py / birth / day / to / you',
+    ),
+    linesFromLengths([6, 6, 7, 6]),
+    3,
   ),
 ];
